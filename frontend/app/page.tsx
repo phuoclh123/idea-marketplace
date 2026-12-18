@@ -112,38 +112,51 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Idea-tree hero visual: logo tree centre, orbit rings, 4 glass cards */}
-        <div className="relative mx-auto h-[380px] w-full max-w-[480px] sm:h-[430px]" aria-hidden>
-          <svg viewBox="0 0 480 430" className="absolute inset-0 h-full w-full">
+        {/* Idea-tree hero visual: Wave Flow (mau 05) - tree blended, halo, waves, 4 cards */}
+        <div className="relative mx-auto h-[400px] w-full max-w-[520px] sm:h-[460px]" aria-hidden>
+          <svg viewBox="0 0 520 460" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <linearGradient id="vaultRing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#8B7CF6" /><stop offset="55%" stopColor="#7C5CFF" /><stop offset="100%" stopColor="#22D3EE" />
+              <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#22D3EE" stopOpacity="0" /><stop offset="35%" stopColor="#22D3EE" />
+                <stop offset="70%" stopColor="#8B7CF6" /><stop offset="100%" stopColor="#C026D3" stopOpacity="0" />
               </linearGradient>
+              <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#8B7CF6" stopOpacity="0" /><stop offset="40%" stopColor="#7C5CFF" />
+                <stop offset="75%" stopColor="#22D3EE" /><stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="treeGlow" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stopColor="rgba(124,92,255,.38)" /><stop offset="60%" stopColor="rgba(34,211,238,.14)" />
+                <stop offset="100%" stopColor="rgba(13,19,34,0)" />
+              </radialGradient>
             </defs>
-            <ellipse cx="240" cy="215" rx="222" ry="168" fill="none" stroke="rgba(139,124,246,.28)" strokeWidth="1.5" strokeDasharray="5 7" />
-            <ellipse cx="240" cy="215" rx="178" ry="132" fill="none" stroke="url(#vaultRing)" strokeWidth="2" opacity=".8" />
-            <ellipse cx="240" cy="215" rx="132" ry="96" fill="none" stroke="rgba(34,211,238,.4)" strokeWidth="1.5" strokeDasharray="3 6" />
-            <circle cx="418" cy="128" r="5" fill="#22D3EE" />
-            <circle cx="64" cy="300" r="4" fill="#8B7CF6" />
-            <circle cx="118" cy="72" r="3.5" fill="#2DD4A7" />
-            <circle cx="376" cy="330" r="3.5" fill="#EABF62" />
+            <ellipse cx="260" cy="215" rx="245" ry="205" fill="url(#treeGlow)" />
+            <circle cx="260" cy="200" r="168" fill="none" stroke="rgba(167,139,250,.45)" strokeWidth="1.5" strokeDasharray="2 7" strokeLinecap="round" />
+            <circle cx="260" cy="200" r="196" fill="none" stroke="rgba(34,211,238,.22)" strokeWidth="1.2" strokeDasharray="2 9" strokeLinecap="round" />
+            <path d="M-10 348 C 90 300, 160 392, 260 352 C 360 312, 430 392, 530 330" fill="none" stroke="url(#waveA)" strokeWidth="2.5" opacity=".9" />
+            <path d="M-10 372 C 100 326, 170 410, 270 372 C 370 334, 440 408, 530 356" fill="none" stroke="url(#waveB)" strokeWidth="2" opacity=".75" />
+            <path d="M-10 396 C 110 356, 190 428, 290 394 C 390 360, 450 424, 530 382" fill="none" stroke="url(#waveA)" strokeWidth="1.6" opacity=".55" />
+            <path d="M-10 330 C 80 292, 150 366, 250 332 C 350 298, 420 368, 530 312" fill="none" stroke="url(#waveB)" strokeWidth="1.4" opacity=".5" />
+            <circle cx="92" cy="86" r="2.5" fill="#22D3EE" /><circle cx="438" cy="70" r="2" fill="#B7A6FF" />
+            <circle cx="472" cy="180" r="2.5" fill="#2DD4A7" /><circle cx="48" cy="210" r="2" fill="#EABF62" />
+            <circle cx="150" cy="40" r="1.8" fill="#F1F5F9" /><circle cx="380" cy="42" r="1.8" fill="#22D3EE" />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={256} height={256}
-            className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-[30px] object-cover shadow-[0_24px_60px_-18px_rgba(124,92,255,.75)] ring-1 ring-white/15 sm:h-64 sm:w-64" />
-          <div className="absolute left-0 top-0 max-w-[46%] rounded-xl border border-white/10 bg-white/[.07] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <img src="/logo.svg" alt="" width={340} height={340}
+            className="absolute left-1/2 top-[46%] h-[285px] w-[285px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[350px] sm:w-[350px]"
+            style={{ WebkitMaskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)", maskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)" }} />
+          <div className="absolute left-0 top-[13%] max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#22D3EE] sm:text-[11px]">{t("home.vaultSealedBid")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">•••••• euint64</p>
           </div>
-          <div className="absolute right-0 top-0 max-w-[46%] rounded-xl border border-white/10 bg-white/[.07] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute right-0 top-[13%] max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#EABF62] sm:text-[11px]">{t("home.vaultLosingBids")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultNeverRevealed")}</p>
           </div>
-          <div className="absolute bottom-0 left-0 max-w-[46%] rounded-xl border border-white/10 bg-white/[.07] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[1%] left-0 max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#2DD4A7] sm:text-[11px]">{t("home.vaultUnlock")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultUnlockSub")}</p>
           </div>
-          <div className="absolute bottom-0 right-0 max-w-[46%] rounded-xl border border-white/10 bg-white/[.07] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[1%] right-0 max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#B7A6FF] sm:text-[11px]">{t("home.vaultHash")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">{t("home.vaultOnChain")}</p>
           </div>
