@@ -1,0 +1,9 @@
+node_modules/
+.next/
+artifacts/
+cache/
+.env
+.env.*
+!.env.example
+
+!.env.production

@@ -1,0 +1,346 @@
+"use client";
+import { use, useState } from "react";
+import Link from "next/link";
+import { useAccount, useReadContract, useWriteContract } from "wagmi";
+import { formatEther } from "viem";
+import { categoryName } from "@/lib/categories";
+import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
+import { demoToListing } from "@/lib/listing";
+import CategoryArt, { categoryArt } from "@/components/CategoryArt";
+import IdeaCard from "@/components/IdeaCard";
+import { DemoBadge, EmptyState, ErrorState, QualityRing, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
+import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, escrowAbi, registryAbi } from "@/lib/contracts";
+import { useLang } from "@/lib/i18n";
+
+const ZERO = "0x0000000000000000000000000000000000000000";
+const trimNum = (v: string) => (v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v);
+
+export default function IdeaDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { lang, t } = useLang();
+  const locale = lang === "zh" ? "zh-CN" : lang === "fr" ? "fr-FR" : lang === "vi" ? "vi-VN" : "en-US";
+  const { id } = use(params);
+  const idValid = /^\d+$/.test(id) && BigInt(id) > 0n;
+  const ideaId = idValid ? BigInt(id) : 0n;
+  const { address, isConnected } = useAccount();
+  const { writeContractAsync, isPending } = useWriteContract();
+  const [status, setStatus] = useState("");
+  const [selected, setSelected] = useState<1 | 2 | 3>(2);
+  const [gallery, setGallery] = useState(0);
+  const { data: idea, isLoading, isError, refetch } = useReadContract({
+    address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "getIdea", args: [ideaId],
+    query: { enabled: CONTRACTS_DEPLOYED && idValid },
+  });
+  const { data: level } = useReadContract({
+    address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "accessLevel",
+    args: [ideaId, address ?? ZERO],
+    query: { enabled: CONTRACTS_DEPLOYED && idValid && isConnected },
+  });
+  const demo = idValid ? demoById(Number(id)) : undefined;
+  const myLevel = level ?? 0;
+
+  async function unlock(lvl: 1 | 2) {
+    try {
+      if (!idea) return;
+      if (!isConnected) { setStatus(t("detail.connectFirst")); return; }
+      const price = lvl === 1 ? idea.level1Price : idea.level2Price;
+      setStatus(t("detail.unlockingLevel", { lvl }));
+      const hash = await writeContractAsync({
+        address: ESCROW_ADDRESS!, abi: escrowAbi, functionName: "unlockLevel",
+        args: [ideaId, lvl], value: price,
+      });
+      setStatus(t("detail.levelUnlockedTx", { lvl, hash }));
+    } catch (e) { setStatus(e instanceof Error ? e.message : t("detail.unlockFailed")); }
+  }
+
+  if (!idValid) return (
+    <EmptyState title={t("detail.invalidIdTitle")} body={t("detail.invalidIdBody")}
+      action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>} />
+  );
+  if (!CONTRACTS_DEPLOYED) return (
+    <EmptyState title={t("detail.notDeployedTitle")} body={t("detail.notDeployedBody")}
+      action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>} />
+  );
+  if (isLoading) return (
+    <div className="grid gap-6 lg:grid-cols-2" aria-label={t("detail.loadingIdeaAria")}>
+      <SkeletonCard /><div className="space-y-4"><div className="skeleton h-10 w-2/3 rounded-2xl" /><div className="skeleton h-24 rounded-3xl" /><div className="skeleton h-48 rounded-3xl" /></div>
+    </div>
+  );
+  if (isError || !idea) return (
+    <ErrorState title={t("detail.readErrorTitle", { id })} body={t("detail.readErrorBody")}
+      action={<button onClick={() => refetch()} className="btn-primary px-5 py-2.5 text-sm">{t("detail.retry")}</button>} />
+  );
+  if (idea.creator === ZERO) return (
+    <EmptyState title={t("detail.notExistTitle", { id })} body={t("detail.notExistBody")}
+      action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.browseSealed")}</Link>} />
+  );
+
+  const art = categoryArt(idea.category);
+  const statusKey = idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive";
+  const created = idea.createdAt > 0n ? new Date(Number(idea.createdAt) * 1000) : null;
+  const related = DEMO_IDEAS.filter((d) => d.id !== Number(id))
+    .sort((a, b) => Number(b.categoryIndex === idea.category) - Number(a.categoryIndex === idea.category))
+    .slice(0, 3);
+
+  const tiers = [
+    { lvl: 1 as const, name: t("detail.tier1Name"), price: `${trimNum(formatEther(idea.level1Price))} tBNB`, blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null },
+    { lvl: 2 as const, name: t("detail.tier2Name"), price: `${trimNum(formatEther(idea.level2Price))} tBNB`, blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular") },
+    { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: null, tag: t("detail.tagSealedBid") },
+  ];
+
+  const timeline = [
+    { t: t("detail.tl1Title"), b: created ? created.toLocaleString(locale) : t("detail.tl1Fallback"), done: true },
+    { t: t("detail.tl2Title"), b: t("detail.tl2Body"), done: idea.active || idea.soldExclusive },
+    { t: t("detail.tl3Title"), b: t("detail.tl3Body"), done: idea.soldExclusive },
+    { t: t("detail.tl4Title"), b: t("detail.tl4Body"), done: idea.soldExclusive },
+  ];
+
+  const proof: [string, string, string?][] = [
+    ["IdeaRegistry", REGISTRY_ADDRESS ?? "—", REGISTRY_ADDRESS ? `https://testnet.bscscan.com/address/${REGISTRY_ADDRESS}` : undefined],
+    [t("detail.proofSeller"), idea.creator, `https://testnet.bscscan.com/address/${idea.creator}`],
+    [t("detail.proofContentHash"), idea.contentHash],
+    [t("detail.proofHookHash"), idea.hookHash],
+    [t("detail.proofCiphertextUri"), idea.ciphertextURI],
+    [t("detail.proofListedAt"), created ? t("detail.listedAtValue", { date: created.toLocaleString(locale), ts: idea.createdAt.toString() }) : "—"],
+    ["EscrowManager", ESCROW_ADDRESS ?? "—", ESCROW_ADDRESS ? `https://testnet.bscscan.com/address/${ESCROW_ADDRESS}` : undefined],
+  ];
+
+  return (
+    <div>
+      <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-slate-400" aria-label={t("detail.breadcrumbAria")}>
+        <Link href="/" className="transition hover:text-white">{t("detail.home")}</Link><span aria-hidden>/</span>
+        <Link href="/explore" className="transition hover:text-white">{t("detail.explore")}</Link><span aria-hidden>/</span>
+        <Link href={`/explore?cat=${idea.category}`} className="transition hover:text-white">{categoryName(idea.category, lang)}</Link><span aria-hidden>/</span>
+        <span className="font-semibold text-white">{t("detail.ideaCrumb", { id })}</span>
+      </nav>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_.95fr]">
+        {/* ------- gallery + document ------- */}
+        <div className="min-w-0">
+          <div className="group glass relative overflow-hidden rounded-[1.8rem] shadow-card">
+            <CategoryArt index={idea.category} seed={Number(id)} variant={gallery} className="h-72 w-full sm:h-96" label={t("detail.artworkLabel", { id })} />
+            <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-1.5">
+              <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
+                {categoryName(idea.category, lang)}
+              </span>
+              {demo && <DemoBadge />}
+              <span className="ml-auto"><StatusBadge status={statusKey} /></span>
+            </div>
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-ink/75 py-1.5 pl-3 pr-4 font-mono text-xs font-semibold text-slate-100 backdrop-blur">
+              <span className="anim-pulse-ring h-2 w-2 rounded-full bg-mint" /> {t("detail.sealedOnBsc", { id })}
+            </div>
+            {demo && <div className="absolute bottom-4 right-4"><QualityRing score={demo.quality} size={62} /></div>}
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-3" role="tablist" aria-label={t("detail.galleryAria")}>
+            {([[t("detail.galleryVault"), t("detail.galleryVaultSub")], [t("detail.galleryLayers"), t("detail.galleryLayersSub")], [t("detail.galleryProof"), t("detail.galleryProofSub")]] as const).map(([name, sub], i) => (
+              <button key={name} role="tab" aria-selected={gallery === i} onClick={() => setGallery(i)}
+                className={`group overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-0.5 ${gallery === i ? "border-accent/70 shadow-glow" : "border-white/10 hover:border-accent/40"}`}>
+                <CategoryArt index={idea.category} seed={Number(id)} variant={i} compact className="h-16 w-full sm:h-20" />
+                <span className="block bg-ink/70 px-3 py-2">
+                  <span className="block text-xs font-bold text-white">{name}</span>
+                  <span className="block truncate text-[11px] text-slate-500">{sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* document structure / sealed notice */}
+          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+            <h2 className="text-lg font-extrabold text-white">{demo ? t("detail.demoDocTitle") : t("detail.sealedDocTitle")}</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
+              {demo
+                ? t("detail.demoDocBody")
+                : t("detail.sealedDocBody")}
+            </p>
+            {demo ? (
+              <div className="mt-5 space-y-4">
+                {([[t("detail.sectionSituation"), demo.sections.situation], [t("detail.sectionConsequences"), demo.sections.consequences],
+                   [t("detail.sectionRootCause"), demo.sections.rootCause], [t("detail.sectionSolution"), demo.sections.solution],
+                   [t("detail.sectionVision"), demo.sections.vision]] as const).map(([h, body], i) => (
+                  <div key={h} className="flex gap-3.5">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/[.04] font-mono text-xs font-bold" style={{ color: art.to }}>{i + 1}</span>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-white">{h}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-300">{body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                {[t("detail.sectionSituation"), t("detail.sectionConsequences"), t("detail.sectionRootCause"), t("detail.sectionSolution"), t("detail.sectionHowItWorks"), t("detail.sectionMarketRoadmap")].map((s) => (
+                  <div key={s} className="flex items-center gap-2.5 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-3 text-sm text-slate-300">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                    {s}<span className="ml-auto font-mono text-[11px] text-slate-600">▓▓▓▓</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* on-chain proof */}
+          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
+              <svg viewBox="0 0 24 24" className="h-5 w-5 text-mint" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
+              {t("detail.proofTitle")}
+            </h2>
+            <dl className="mt-4 divide-y divide-white/[.06]">
+              {proof.map(([k, v, href]) => (
+                <div key={k} className="grid gap-1 py-3 sm:grid-cols-[150px_1fr] sm:gap-4">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{k}</dt>
+                  <dd className="min-w-0 break-all font-mono text-[13px] text-slate-200">
+                    {href ? <a href={href} target="_blank" rel="noreferrer" className="text-accent transition hover:text-white hover:underline">{v} ↗</a> : v}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
+
+        {/* ------- buy column ------- */}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-[.2em]" style={{ color: art.to }}>{categoryName(idea.category, lang)}</span>
+            {demo && <DemoBadge />}
+            <StatusBadge status={statusKey} />
+          </div>
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+            {demo && myLevel >= 1 ? demo.title : t("detail.sealedIdeaTitle", { id })}
+          </h1>
+          <p className="mt-3 leading-relaxed text-slate-300">
+            {demo ? demo.hook : t("detail.hookFallback")}
+          </p>
+
+          {/* access progress */}
+          <div className="glass mt-5 rounded-2xl p-4" aria-label={t("detail.accessAria", { level: myLevel })}>
+            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
+              <span className="text-slate-400">{t("detail.yourAccess")}</span>
+              <span className="text-white">{isConnected ? t("detail.accessLevelValue", { level: myLevel }) : t("detail.walletNotConnected")}</span>
+            </div>
+            <div className="mt-3 flex gap-1.5">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-2 flex-1 rounded-full transition-all duration-500"
+                  style={{ background: isConnected && myLevel >= i ? `linear-gradient(90deg, ${art.from}, ${art.to})` : "rgba(255,255,255,.08)" }} />
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between text-[11px] font-semibold text-slate-500">
+              <span>{t("detail.l0Hook")}</span><span>{t("detail.l1Title")}</span><span>{t("detail.l2Preview")}</span><span>{t("detail.l3Full")}</span>
+            </div>
+          </div>
+
+          {/* configurator */}
+          <section id="unlock" className="glass-strong mt-5 scroll-mt-36 rounded-[1.8rem] p-5 shadow-glow sm:p-6">
+            <h2 className="font-extrabold text-white">{t("detail.chooseLevel")}</h2>
+            <p className="mt-1 text-[13px] text-slate-400">{t("detail.chooseLevelSub")}</p>
+            <div className="mt-4 space-y-3" role="radiogroup" aria-label={t("detail.revealLevelAria")}>
+              {tiers.map((tier) => {
+                const on = selected === tier.lvl;
+                return (
+                  <button key={tier.lvl} role="radio" aria-checked={on} onClick={() => setSelected(tier.lvl)}
+                    className={`relative block w-full rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.13] shadow-glow" : "border-white/10 bg-white/[.03] hover:border-accent/40"}`}>
+                    {tier.tag && <span className="absolute -top-2.5 right-4 rounded-full bg-gradient-to-r from-accent to-violet2 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white">{tier.tag}</span>}
+                    <span className="flex items-start gap-3">
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${on ? "border-accent" : "border-slate-600"}`}>
+                        {on && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span className="font-bold text-white">{t("detail.levelTierName", { lvl: tier.lvl, name: tier.name })}</span>
+                          <span className="font-extrabold text-white">{tier.price}</span>
+                        </span>
+                        <span className="mt-1 block text-[13px] leading-relaxed text-slate-400">{tier.blurb}</span>
+                        {tier.owned && <span className="mt-2 inline-flex rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-mint">{t("detail.unlockedForWallet")}</span>}
+                        {tier.reveal && <span className="mt-2 block rounded-xl bg-ink/60 px-3 py-2 text-[13px] leading-relaxed text-slate-200">{tier.reveal}</span>}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {selected === 3 ? (
+              <Link href="/auctions" className="btn-primary mt-5 w-full px-6 py-3.5">
+                {t("detail.placeSealedBid")}
+              </Link>
+            ) : (
+              <button onClick={() => unlock(selected)} disabled={isPending || myLevel >= selected || !idea.active}
+                className="btn-primary mt-5 w-full px-6 py-3.5">
+                {myLevel >= selected
+                  ? t("detail.alreadyUnlocked", { lvl: selected })
+                  : !idea.active
+                    ? t("detail.listingNotActive")
+                    : isPending
+                      ? t("detail.unlocking")
+                      : t("detail.unlockButton", { lvl: selected, price: tiers[selected - 1].price })}
+              </button>
+            )}
+            <p className="mt-3 text-center text-xs text-slate-500">
+              {isConnected ? <>{t("detail.payingFrom")} <span className="font-mono text-slate-300">{shortAddr(address)}</span> {t("detail.payingSuffix")}</> : t("detail.connectToUnlock")}
+            </p>
+            {status && <p className="mt-3 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
+          </section>
+
+          {/* seller card */}
+          <section className="glass mt-5 rounded-[1.8rem] p-5 sm:p-6">
+            <h2 className="text-xs font-bold uppercase tracking-[.2em] text-slate-400">{t("detail.seller")}</h2>
+            <div className="mt-3.5 flex items-center gap-3.5">
+              <SellerAvatar label={idea.creator} size={52} />
+              <div className="min-w-0">
+                <p className="truncate font-extrabold text-white">{demo ? demo.seller : t("detail.pseudonymousCreator")}</p>
+                <a href={`https://testnet.bscscan.com/address/${idea.creator}`} target="_blank" rel="noreferrer"
+                  className="break-all font-mono text-xs text-accent transition hover:text-white hover:underline">{shortAddr(idea.creator)} ↗</a>
+              </div>
+              {demo && <div className="ml-auto"><QualityRing score={demo.quality} size={54} /></div>}
+            </div>
+            <dl className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-3 text-center">
+              <div><dd className="font-extrabold text-white">{demo ? demo.deals : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.dealsClosed")}</dt></div>
+              <div><dd className="font-extrabold text-white">{demo ? `${demo.quality}/100` : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.ideaQuality")}</dt></div>
+              <div><dd className="font-extrabold text-white">{t(statusKey === "sold" ? "detail.statusSold" : statusKey === "active" ? "detail.statusActive" : "detail.statusInactive")}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt></div>
+            </dl>
+            <p className="mt-3 text-[12px] leading-relaxed text-slate-500">
+              {demo
+                ? t("detail.demoSellerNote")
+                : t("detail.realSellerNote")}
+            </p>
+          </section>
+
+          {/* auction timeline */}
+          <section className="glass mt-5 rounded-[1.8rem] p-5 sm:p-6">
+            <h2 className="text-xs font-bold uppercase tracking-[.2em] text-slate-400">{t("detail.dealTimeline")}</h2>
+            <ol className="relative mt-5 space-y-5 before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-gradient-to-b before:from-mint before:via-accent before:to-violet2 before:opacity-40">
+              {timeline.map((s) => (
+                <li key={s.t} className="relative flex gap-3.5">
+                  <span className={`z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold ${s.done ? "border-mint/60 bg-mint/15 text-mint" : "border-white/15 bg-ink text-slate-500"}`}>
+                    {s.done ? "✓" : "·"}
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <p className={`text-sm font-bold ${s.done ? "text-white" : "text-slate-400"}`}>{s.t}</p>
+                    <p className="text-[13px] text-slate-500">{s.b}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link href="/auctions" className="btn-ghost mt-5 w-full px-5 py-2.5 text-sm">{t("detail.openAuctions")}</Link>
+          </section>
+
+          <p className="mt-5 text-xs leading-relaxed text-slate-500">
+            {t("detail.fheNote")}
+          </p>
+        </div>
+      </div>
+
+      {/* related */}
+      <section className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("detail.keepBrowsing")}</p>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-white">{t("detail.moreSealed")}</h2>
+          </div>
+          <Link href="/explore" className="btn-ghost px-5 py-2.5 text-sm">{t("detail.viewAll")}</Link>
+        </div>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {related.map((d) => <IdeaCard key={d.id} listing={demoToListing(d)} />)}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,22 @@
+{
+  "name": "idea-marketplace-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@fhevm/hardhat-plugin-v3": "0.14.2",
+    "@fhevm/sdk": "^0.13.9",
+    "@fhevm/solidity": "0.14.9",
+    "@nomicfoundation/hardhat-ignition-viem": "^3.0.0",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@nomicfoundation/hardhat-viem": "^3.0.0",
+    "chai": "^6.3.0",
+    "hardhat": "^3.0.0",
+    "typescript": "^5.0.0",
+    "viem": "^2.0.0"
+  }
+}

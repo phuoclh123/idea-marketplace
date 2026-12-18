@@ -1,0 +1,59 @@
+"use client";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { common } from "./locales/common";
+import { home } from "./locales/home";
+import { explore } from "./locales/explore";
+import { detail } from "./locales/detail";
+import { auctions } from "./locales/auctions";
+import { submit } from "./locales/submit";
+
+export type Lang = "en" | "fr" | "zh" | "vi";
+export const LANGS: { code: Lang; label: string; short: string }[] = [
+  { code: "en", label: "English", short: "EN" },
+  { code: "fr", label: "Français", short: "FR" },
+  { code: "zh", label: "中文", short: "中文" },
+  { code: "vi", label: "Tiếng Việt", short: "VI" },
+];
+
+const fragments = [common, home, explore, detail, auctions, submit] as const;
+type Dict = Record<string, string>;
+const DICTS: Record<Lang, Dict> = { en: {}, fr: {}, zh: {}, vi: {} };
+for (const f of fragments) {
+  for (const lang of ["en", "fr", "zh", "vi"] as Lang[]) {
+    Object.assign(DICTS[lang], (f as Record<Lang, Dict>)[lang]);
+  }
+}
+
+type Ctx = {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+};
+const LangCtx = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k) => k });
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("idea-lang");
+      if (saved === "en" || saved === "fr" || saved === "zh" || saved === "vi") setLangState(saved);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  }, [lang]);
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try { window.localStorage.setItem("idea-lang", l); } catch {}
+  };
+  const t = (key: string, vars?: Record<string, string | number>) => {
+    let s = DICTS[lang][key] ?? DICTS.en[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    return s;
+  };
+  return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>;
+}
+
+export function useLang() {
+  return useContext(LangCtx);
+}
