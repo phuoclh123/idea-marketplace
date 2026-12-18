@@ -189,7 +189,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
       <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_.95fr]">
         {/* ------- gallery + document ------- */}
         <div className="min-w-0">
-          <div className="group glass relative overflow-hidden rounded-[1.8rem] shadow-card">
+          <div className="group glass relative overflow-hidden rounded-2xl shadow-card">
             <CategoryArt index={idea.category} seed={Number(id)} variant={gallery} className="h-72 w-full sm:h-96" label={t("detail.artworkLabel", { id })} />
             <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-1.5">
               <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
@@ -206,7 +206,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           <div className="mt-3 grid grid-cols-3 gap-3" role="tablist" aria-label={t("detail.galleryAria")}>
             {([[t("detail.galleryVault"), t("detail.galleryVaultSub")], [t("detail.galleryLayers"), t("detail.galleryLayersSub")], [t("detail.galleryProof"), t("detail.galleryProofSub")]] as const).map(([name, sub], i) => (
               <button key={name} role="tab" aria-selected={gallery === i} onClick={() => setGallery(i)}
-                className={`group overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-0.5 ${gallery === i ? "border-accent/70 shadow-glow" : "border-white/10 hover:border-accent/40"}`}>
+                className={`group overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-0.5 ${gallery === i ? "border-accent/70" : "border-white/10 hover:border-accent/40"}`}>
                 <CategoryArt index={idea.category} seed={Number(id)} variant={i} compact className="h-16 w-full sm:h-20" />
                 <span className="block bg-ink/70 px-3 py-2">
                   <span className="block text-xs font-bold text-white">{name}</span>
@@ -217,7 +217,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           </div>
 
           {/* document structure / sealed notice */}
-          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+          <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
             <h2 className="text-lg font-extrabold text-white">{demo ? t("detail.demoDocTitle") : t("detail.sealedDocTitle")}</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
               {demo
@@ -251,7 +251,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           </section>
 
           {/* opportunity profile */}
-          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+          <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
             <h2 className="text-lg font-extrabold text-white">{t("detail.oppTitle")}</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("detail.oppSub")}</p>
             <div className="mt-5 space-y-5">
@@ -301,7 +301,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           <ScorePanel listing={listing} />
 
           {/* on-chain proof */}
-          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+          <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-mint" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
               {t("detail.proofTitle")}
@@ -388,7 +388,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           </div>
 
           {/* configurator */}
-          <section id="unlock" className="glass-strong mt-5 scroll-mt-36 rounded-[1.8rem] p-5 shadow-glow sm:p-6">
+          <section id="unlock" className="glass-strong mt-5 scroll-mt-36 rounded-2xl p-5 sm:p-6">
             <h2 className="font-extrabold text-white">{t("detail.chooseLevel")}</h2>
             <p className="mt-1 text-[13px] text-slate-400">{t("detail.chooseLevelSub")}</p>
             <div className="mt-4 space-y-3" role="radiogroup" aria-label={t("detail.revealLevelAria")}>
@@ -396,8 +396,8 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 const on = selected === tier.lvl;
                 return (
                   <button key={tier.lvl} role="radio" aria-checked={on} onClick={() => setSelected(tier.lvl)}
-                    className={`relative block w-full rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.13] shadow-glow" : "border-white/10 bg-white/[.03] hover:border-accent/40"}`}>
-                    {tier.tag && <span className="absolute -top-2.5 right-4 rounded-full bg-gradient-to-r from-accent to-violet2 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white">{tier.tag}</span>}
+                    className={`relative block w-full rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.13]" : "border-white/10 bg-white/[.03] hover:border-accent/40"}`}>
+                    {tier.tag && <span className="absolute -top-2.5 right-4 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white">{tier.tag}</span>}
                     <span className="flex items-start gap-3">
                       <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${on ? "border-accent" : "border-slate-600"}`}>
                         {on && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
@@ -454,7 +454,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           </section>
 
           {/* seller card */}
-          <section className="glass mt-5 rounded-[1.8rem] p-5 sm:p-6">
+          <section className="glass mt-5 rounded-2xl p-5 sm:p-6">
             <h2 className="text-xs font-bold uppercase tracking-[.2em] text-slate-400">{t("detail.seller")}</h2>
             <div className="mt-3.5 flex items-center gap-3.5">
               <SellerAvatar label={idea.creator} size={52} />
@@ -481,9 +481,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           </section>
 
           {/* auction timeline */}
-          <section className="glass mt-5 rounded-[1.8rem] p-5 sm:p-6">
+          <section className="glass mt-5 rounded-2xl p-5 sm:p-6">
             <h2 className="text-xs font-bold uppercase tracking-[.2em] text-slate-400">{t("detail.dealTimeline")}</h2>
-            <ol className="relative mt-5 space-y-5 before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-gradient-to-b before:from-mint before:via-accent before:to-violet2 before:opacity-40">
+            <ol className="relative mt-5 space-y-5 before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-[#273247]">
               {timeline.map((s) => (
                 <li key={s.t} className="relative flex gap-3.5">
                   <span className={`z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold ${s.done ? "border-mint/60 bg-mint/15 text-mint" : "border-white/15 bg-ink text-slate-500"}`}>

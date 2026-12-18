@@ -11,23 +11,25 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}
-        className="glass-strong max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-3xl p-5 shadow-lift sm:p-6">
+        className="max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#273247] bg-[#111827] p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,.8)] sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-white">{t("auth.title")}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-300">{t("auth.sub")}</p>
+            <h2 className="text-lg font-extrabold text-[#F1F5F9]">{t("auth.title")}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#A5B1C2]">{t("auth.sub")}</p>
           </div>
           <button onClick={onClose} aria-label={t("auth.close")}
-            className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-sm text-slate-300 hover:text-white">✕</button>
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[#273247] text-sm text-[#A5B1C2] transition-colors hover:border-[#8B7CF6]/60 hover:text-white">✕</button>
         </div>
         {children}
-        <p className="mt-4 text-xs leading-relaxed text-slate-400">{t("auth.privacy")}</p>
+        <p className="mt-4 text-xs leading-relaxed text-[#A5B1C2]">{t("auth.privacy")}</p>
       </div>
     </div>
   );
 }
 
-const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-white/[.06] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/[.12] disabled:opacity-50";
+const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#273247] bg-white/[.03] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50";
+const btnPrimaryCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#8B7CF6] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7C6CF0] disabled:cursor-not-allowed disabled:opacity-50";
+const triggerCls = "flex h-9 min-w-0 max-w-[84px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#273247] bg-white/[.03] px-2.5 text-xs font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[150px] sm:px-3.5 sm:text-[13px]";
 
 function ExternalWalletOption({ onDone }: { onDone: () => void }) {
   const { t } = useLang();
@@ -46,12 +48,12 @@ function FallbackAuth() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn-ghost shrink-0 px-3.5 py-2 text-[13px] font-semibold sm:px-4 sm:text-sm">
-        {t("auth.login")}
+      <button onClick={() => setOpen(true)} className={triggerCls} title={t("auth.login")}>
+        <span className="truncate">{t("auth.login")}</span>
       </button>
       {open && (
         <Modal onClose={() => setOpen(false)}>
-          <p className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>
+          <p className="mt-4 rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>
           <div className="mt-3 grid gap-2.5">
             <button disabled className={btnCls}><span aria-hidden className="font-extrabold">G</span>{t("auth.google")}</button>
             <button disabled className={btnCls}><span aria-hidden>✉️</span>{t("auth.email")}</button>
@@ -108,21 +110,21 @@ function PrivyAuth() {
     setBusy(false);
   }
 
-  if (!ready) return <button disabled className="btn-ghost shrink-0 px-3.5 py-2 text-[13px] sm:px-4 sm:text-sm">{t("auth.loading")}</button>;
+  if (!ready) return <button disabled className={triggerCls} title={t("auth.loading")}><span className="truncate">{t("auth.loading")}</span></button>;
 
   if (authenticated) {
     return (
       <div className="relative shrink-0" ref={menuRef}>
-        <button onClick={() => setMenu(!menu)} className="btn-ghost flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold sm:px-4 sm:text-sm">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet2 to-rose2 text-[11px] font-extrabold text-white">
+        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={triggerCls} title={label}>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8B7CF6] text-[11px] font-extrabold text-white">
             {label.replace("@", "").slice(0, 1).toUpperCase()}
           </span>
-          <span className="max-w-[110px] truncate">{label}</span>
+          <span className="min-w-0 truncate">{label}</span>
         </button>
         {menu && (
-          <div className="glass-strong absolute right-0 top-full z-[70] mt-2 w-64 rounded-2xl p-4 shadow-lift">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">{t("auth.embeddedWallet")}</p>
-            <p className="mt-1 break-all font-mono text-xs text-white">{wallet || "—"}</p>
+          <div className="absolute left-1/2 top-full z-[70] mt-2 w-[min(16rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-[#273247] bg-[#111827] p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] sm:left-auto sm:right-0 sm:translate-x-0">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">{t("auth.embeddedWallet")}</p>
+            <p className="mt-1 break-all font-mono text-xs text-[#F1F5F9]">{wallet || "—"}</p>
             <button className={`${btnCls} mt-3`} onClick={async () => {
               try { await navigator.clipboard.writeText(wallet); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
             }}>{copied ? t("auth.copied") : t("auth.copy")}</button>
@@ -136,8 +138,8 @@ function PrivyAuth() {
   return (
     <>
       <button onClick={() => { setOpen(true); setStage("choose"); setError(""); }}
-        className="btn-ghost shrink-0 px-3.5 py-2 text-[13px] font-semibold sm:px-4 sm:text-sm">
-        {t("auth.login")}
+        className={triggerCls} title={t("auth.login")}>
+        <span className="truncate">{t("auth.login")}</span>
       </button>
       {open && (
         <Modal onClose={() => setOpen(false)}>
@@ -154,19 +156,19 @@ function PrivyAuth() {
             {stage === "email" && (<>
               <input type="email" inputMode="email" autoComplete="email" value={email}
                 onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.emailPlaceholder")}
-                className="w-full rounded-2xl border border-white/15 bg-white/[.06] px-4 py-3 text-sm text-white placeholder:text-slate-500" />
-              <button disabled={busy || !email.includes("@")} className={btnCls} onClick={emailSend}>
+                className="w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-4 py-3 text-sm text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+              <button disabled={busy || !email.includes("@")} className={btnPrimaryCls} onClick={emailSend}>
                 {busy ? t("auth.loading") : t("auth.sendCode")}</button>
             </>)}
             {stage === "code" && (<>
-              <p className="text-sm text-slate-300">{t("auth.codeSent")}</p>
+              <p className="text-sm text-[#A5B1C2]">{t("auth.codeSent")}</p>
               <input inputMode="numeric" autoComplete="one-time-code" value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder={t("auth.codePlaceholder")}
-                className="w-full rounded-2xl border border-white/15 bg-white/[.06] px-4 py-3 text-center font-mono text-lg tracking-[.3em] text-white placeholder:text-slate-500" />
-              <button disabled={busy || code.length < 6} className={btnCls} onClick={emailVerify}>
+                className="w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-4 py-3 text-center font-mono text-lg tracking-[.3em] text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+              <button disabled={busy || code.length < 6} className={btnPrimaryCls} onClick={emailVerify}>
                 {busy ? t("auth.loading") : t("auth.verify")}</button>
             </>)}
-            {error && <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
+            {error && <p className="rounded-[10px] border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
           </div>
         </Modal>
       )}

@@ -1,134 +1,199 @@
 "use client";
 import Link from "next/link";
-import CategoryArt, { categoryArt } from "./CategoryArt";
-import { DemoBadge, QualityRing, SellerAvatar, StatusBadge, shortAddr } from "./ui";
+import CategoryArt from "./CategoryArt";
+import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import BookmarkButton from "./BookmarkButton";
 
+/**
+ * Flat-token idea card: bg #141B2B, border #273247 (hover #344158, lift 2px),
+ * radius 16. Image carries at most one small DEMO badge; category/status (and
+ * deal type when present) live in the content badge row — max 3 badges total.
+ * Pricing + actions are pinned with mt-auto so cards share one height per row.
+ */
 export default function IdeaCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
   const { lang, t } = useLang();
   const { fmt } = useCurrency();
-  const art = categoryArt(listing.categoryIndex);
+
+  const meta = [
+    `#${listing.id}`,
+    listing.complexity
+      ? `${t("card.complexity")}: ${t(`complexity.${listing.complexity.toLowerCase()}`)}`
+      : null,
+    listing.mvpTime ? `${t("card.mvp")}: ${listing.mvpTime}` : null,
+    listing.readiness ? `${t("card.readiness")}: ${listing.readiness}` : null,
+  ].filter(Boolean) as string[];
+
   return (
-    <article className="group glass card-hover relative flex flex-col overflow-hidden rounded-3xl shadow-card">
-      <Link href={`/idea/${listing.id}`} className="relative block" aria-label={t("card.viewAria", { id: listing.id })}>
-        <CategoryArt index={listing.categoryIndex} seed={listing.id} className={compact ? "h-24 w-full" : "h-40 w-full"} />
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-start gap-1.5">
-          <span className="max-w-[62%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
-            {categoryName(listing.categoryIndex, lang)}
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B] transition duration-200 hover:-translate-y-0.5 hover:border-[#344158]">
+      <Link
+        href={`/idea/${listing.id}`}
+        className="relative block shrink-0"
+        aria-label={t("card.viewAria", { id: listing.id })}
+      >
+        <CategoryArt
+          index={listing.categoryIndex}
+          seed={listing.id}
+          className={compact ? "h-28 w-full" : "h-[160px] w-full"}
+        />
+        {listing.isDemo && (
+          <span className="absolute right-3 top-3">
+            <DemoBadge />
           </span>
-          {listing.isDemo && <DemoBadge />}
-          <span className="ml-auto"><StatusBadge status={listing.status} /></span>
-        </div>
-        <div className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200 backdrop-blur">
-          {t("card.ideaLabel", { id: listing.id })}
-        </div>
-        {listing.quality !== null && (
-          <div className="absolute -bottom-1 right-3 translate-y-1/3"><QualityRing score={listing.quality} /></div>
         )}
       </Link>
 
-      <div className={`flex flex-1 flex-col ${compact ? "p-3.5 pt-3" : "p-5 pt-4"}`}>
-        <div className="flex items-start gap-2">
-          <Link href={`/idea/${listing.id}`} className="block min-w-0 flex-1">
-            <p className={`${compact ? "line-clamp-2 min-h-[2.6rem] text-sm" : "line-clamp-3 min-h-[4.5rem]"} font-medium leading-relaxed text-slate-100 transition group-hover:text-white`}>
-              {listing.hook}
-            </p>
-          </Link>
-          <BookmarkButton id={listing.id} className={compact ? "!h-8 !w-8 text-base" : ""} />
+      <div className={`flex min-w-0 flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
+        {/* badge row: category (neutral) + status + deal type — max 3 */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            className="min-w-0 truncate rounded-full border border-[#273247] bg-[#1A2338] px-2.5 py-1 text-[11px] font-medium text-[#A5B1C2]"
+            title={categoryName(listing.categoryIndex, lang)}
+          >
+            {categoryName(listing.categoryIndex, lang)}
+          </span>
+          <span className="shrink-0">
+            <StatusBadge status={listing.status} />
+          </span>
+          {!compact && listing.dealType && (
+            <span className="shrink-0 rounded-full border border-[#7C5CFF]/40 bg-[#7C5CFF]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B7A6FF]">
+              {t(`deal.${listing.dealType}`)}
+            </span>
+          )}
+          <BookmarkButton id={listing.id} className="ml-auto !h-8 !w-8 shrink-0 !border-[#273247] text-base" />
         </div>
 
-        {!compact && (
-          <div className="mt-3 space-y-1.5 text-[13px] leading-relaxed">
-            <p className="line-clamp-2 text-slate-400">
-              <span className="font-bold text-slate-300">{t("card.problem")}: </span>
-              {listing.problem ?? <span className="italic text-slate-500">{t("card.notProvided")}</span>}
-            </p>
-            {(listing.targetMarket || listing.businessModel) && (
-              <p className="line-clamp-2 text-slate-400">
-                {listing.targetMarket && (
-                  <><span className="font-bold text-slate-300">{t("card.target")}: </span>{listing.targetMarket}</>
-                )}
-                {listing.targetMarket && listing.businessModel && <span className="text-slate-600"> · </span>}
-                {listing.businessModel && (
-                  <><span className="font-bold text-slate-300">{t("card.businessModel")}: </span>{listing.businessModel}</>
-                )}
-              </p>
-            )}
-          </div>
-        )}
+        <Link href={`/idea/${listing.id}`} className="mt-3 block min-w-0">
+          <h3
+            className={
+              compact
+                ? "line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug text-white"
+                : "line-clamp-2 min-h-[52px] text-[19px] font-semibold leading-snug text-white"
+            }
+            title={listing.hook}
+          >
+            {listing.hook}
+          </h3>
+        </Link>
 
-        {(listing.complexity || listing.mvpTime || listing.readiness || listing.dealType) && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {listing.dealType && (
-              <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                {t(`deal.${listing.dealType}`)}
+        <p
+          className={
+            compact
+              ? "mt-1.5 line-clamp-2 min-h-[40px] text-[13px] leading-5 text-[#A5B1C2]"
+              : "mt-2 line-clamp-3 min-h-[63px] text-sm leading-relaxed text-[#A5B1C2]"
+          }
+        >
+          {listing.problem ?? <span className="italic text-[#7E8CA3]">{t("card.notProvided")}</span>}
+        </p>
+
+        {/* quality: small violet progress bar + x/100, explicit when unscored */}
+        <div className={compact ? "mt-3" : "mt-4"}>
+          <div className="flex items-baseline justify-between gap-2 text-xs">
+            <span className="font-medium text-[#7E8CA3]">{t("card.qualityScore")}</span>
+            {listing.quality !== null ? (
+              <span className="shrink-0 font-semibold text-white">
+                {listing.quality}
+                <span className="font-normal text-[#7E8CA3]">/100</span>
               </span>
-            )}
-            {listing.complexity && (
-              <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                {t("card.complexity")}: {t(`complexity.${listing.complexity.toLowerCase()}`)}
-              </span>
-            )}
-            {listing.mvpTime && (
-              <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                {t("card.mvp")}: {listing.mvpTime}
-              </span>
-            )}
-            {!compact && listing.readiness && (
-              <span className="max-w-full truncate rounded-full border border-mint/30 bg-mint/[.07] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mint" title={listing.readiness}>
-                {t("card.readiness")}: {listing.readiness}
+            ) : (
+              <span className="min-w-0 truncate text-right font-medium text-[#7E8CA3]" title={t("card.qualityNotScored")}>
+                {t("card.qualityNotScored")}
               </span>
             )}
           </div>
-        )}
-
-        {listing.quality !== null ? (
-          <div className="mt-3">
-            <div className="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>{t("card.qualityScore")}</span><span className="text-slate-300">{listing.quality}/100</span>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[.07]">
-              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${listing.quality}%`, background: `linear-gradient(90deg, ${art.from}, ${art.to})` }} />
-            </div>
+          <div
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#232E47]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={listing.quality ?? undefined}
+            aria-label={t("card.qualityScore")}
+          >
+            {listing.quality !== null && (
+              <div
+                className="h-full rounded-full bg-[#7C5CFF]"
+                style={{ width: `${Math.max(0, Math.min(100, listing.quality))}%` }}
+              />
+            )}
           </div>
-        ) : (
-          <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("card.qualityNotScored")}</p>
-        )}
+        </div>
 
-        <div className="mt-4 flex min-w-0 items-center gap-2.5">
-          <SellerAvatar label={listing.sellerAddress ?? listing.sellerLabel} size={32} />
+        {/* metadata: one small line, no long badges */}
+        <p className="mt-3 truncate text-xs text-[#7E8CA3]" title={meta.join(" · ")}>
+          {meta.join(" · ")}
+        </p>
+
+        {/* seller */}
+        <div className="mt-3 flex min-w-0 items-center gap-2.5">
+          <SellerAvatar label={listing.sellerAddress ?? listing.sellerLabel} size={compact ? 26 : 30} />
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-semibold text-slate-100">{listing.sellerLabel}</p>
-            <p className="truncate font-mono text-[11px] text-slate-500">
-              {listing.sellerAddress ? shortAddr(listing.sellerAddress) : t("card.pseudonymous")}
-              {listing.deals !== null && <span className="font-sans"> · {t(listing.deals === 1 ? "card.dealsOne" : "card.dealsOther", { count: listing.deals })}</span>}
+            <p className="truncate text-sm font-medium text-white">{listing.sellerLabel}</p>
+            <p className="truncate text-xs text-[#7E8CA3]">
+              <span className="font-mono">
+                {listing.sellerAddress ? shortAddr(listing.sellerAddress) : t("card.pseudonymous")}
+              </span>
+              {listing.deals !== null && (
+                <> · {t(listing.deals === 1 ? "card.dealsOne" : "card.dealsOther", { count: listing.deals })}</>
+              )}
             </p>
           </div>
-          <span className="ml-auto shrink-0 rounded-full border border-mint/30 bg-mint/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mint">{t("card.sealed")}</span>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-2.5 text-center">
-          {([[t("card.l1Title"), fmt(listing.price.l1)], [t("card.l2Preview"), fmt(listing.price.l2)], [t("card.reserve"), fmt(listing.price.full)]] as const).map(([k, v]) => (
-            <div key={k} className="min-w-0 px-1">
-              <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500">{k}</p>
-              <p className="truncate text-[13px] font-extrabold tracking-tight text-white">{v}</p>
+        {/* pricing + actions pinned to the card foot */}
+        <div className="mt-auto pt-4">
+          <div className="grid grid-cols-2 gap-3 border-t border-[#273247] pt-3.5">
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3]">
+                {t("card.preview")}
+              </p>
+              <p className={`truncate font-semibold text-white ${compact ? "text-sm" : "text-base"}`}>
+                {fmt(listing.price.l2)}
+              </p>
             </div>
-          ))}
-        </div>
+            <div className="min-w-0 text-right">
+              <p
+                className="truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3]"
+                title={t("card.reserve")}
+              >
+                {t("card.fullAccess")}
+              </p>
+              <p className={`truncate font-semibold text-white ${compact ? "text-sm" : "text-base"}`}>
+                {fmt(listing.price.full)}
+              </p>
+            </div>
+          </div>
 
-        <div className="mt-4 flex gap-2">
-          <Link href={`/idea/${listing.id}`} className="btn-ghost flex-1 px-4 py-2.5 text-sm">{t("card.viewIdea")}</Link>
-          <Link href={`/idea/${listing.id}#unlock`} className="btn-primary flex-1 px-4 py-2.5 text-sm">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 7.5-2" /></svg>
-            {t("card.unlock")}
-          </Link>
+          <div className="mt-3.5 flex gap-2">
+            <Link
+              href={`/idea/${listing.id}`}
+              className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-[10px] border border-[#344158] px-3 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]"
+            >
+              <span className="truncate">{t("card.viewIdea")}</span>
+            </Link>
+            <Link
+              href={`/idea/${listing.id}#unlock`}
+              className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#7C5CFF] px-3 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                aria-hidden
+              >
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 7.5-2" />
+              </svg>
+              <span className="truncate">{t("card.unlock")}</span>
+            </Link>
+          </div>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
     </article>
   );
 }

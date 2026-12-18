@@ -51,13 +51,15 @@ export default function BookmarkButton({ id, className = "" }: { id: number; cla
       aria-pressed={on}
       aria-label={t(on ? "card.bookmarked" : "card.bookmark", { id })}
       title={t(on ? "card.bookmarked" : "card.bookmark", { id })}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-lg leading-none transition duration-200 hover:-translate-y-0.5 ${
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-200 ${
         on
-          ? "border-gold/60 bg-gold/15 text-gold shadow-glow"
-          : "border-white/12 bg-white/[.04] text-slate-400 hover:border-gold/50 hover:text-gold"
+          ? "border-accent/60 bg-accent/15 text-accent-soft"
+          : "border-border bg-card text-fg3 hover:border-border-strong hover:text-fg2"
       } ${className}`}
     >
-      <span aria-hidden>{on ? "★" : "☆"}</span>
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M6 3.5h12V21l-6-4.2L6 21z" />
+      </svg>
     </button>
   );
 }

@@ -188,7 +188,7 @@ export default function Hunter() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#160f33] px-5 py-8 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-8 shadow-card sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
         <div className="relative">
@@ -362,7 +362,7 @@ export default function Hunter() {
                       </div>
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[.07]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-accent via-violet2 to-mint transition-all duration-700"
+                          className="h-full rounded-full bg-accent transition-all duration-700"
                           style={{ width: `${r.score}%` }}
                         />
                       </div>
@@ -392,7 +392,7 @@ export default function Hunter() {
                           <div key={part.key} className="flex items-center gap-2 text-[12px]">
                             <dt className="w-28 shrink-0 text-slate-400">{t(part.key)}</dt>
                             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[.07]">
-                              <span className="block h-full rounded-full bg-gradient-to-r from-accent to-mint" style={{ width: `${part.possible ? Math.round((part.score / part.possible) * 100) : 0}%` }} />
+                              <span className="block h-full rounded-full bg-accent" style={{ width: `${part.possible ? Math.round((part.score / part.possible) * 100) : 0}%` }} />
                             </span>
                             <dd className="w-12 shrink-0 text-right font-mono font-bold text-slate-200">{part.score}/{part.possible}</dd>
                           </div>

@@ -7,7 +7,7 @@ export default function Whitepaper() {
   const wp = WHITEPAPER[lang] ?? WHITEPAPER.en;
   return (
     <div className="mx-auto max-w-3xl">
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#0d2130] px-5 py-9 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 shadow-card sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="relative">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">{wp.title}</h1>

@@ -9,7 +9,7 @@ import { useListings } from "@/components/useListings";
 import { useBookmarks } from "@/components/BookmarkButton";
 import IdeaCard from "@/components/IdeaCard";
 import IdeaList, { ViewModeToggle, type ListSortColumn, type ViewMode } from "@/components/IdeaList";
-import { CategoryIcon, categoryArt } from "@/components/CategoryArt";
+import { CategoryIcon } from "@/components/CategoryArt";
 import { EmptyState, ErrorState, SkeletonCard } from "@/components/ui";
 import { CONTRACTS_DEPLOYED } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
@@ -140,38 +140,40 @@ function ExploreInner() {
     apply(next);
   };
 
+  const chip = "inline-flex items-center gap-1.5 rounded-full border border-[#273247] bg-[#1A2338] px-3 py-1.5 text-xs font-medium text-[#A5B1C2] transition duration-200 hover:border-[#344158] hover:text-white";
+  const chipOn = "!border-[#7C5CFF] !bg-[#7C5CFF]/15 !text-white";
+  const inputCls = "w-full rounded-[10px] border border-[#273247] bg-[#0D1322] px-4 py-3 text-white placeholder:text-[#7E8CA3] outline-none transition duration-200 focus:border-[#7C5CFF]";
   const levelLabel = { l1: t("explore.levelL1"), l2: t("explore.levelL2"), full: t("explore.levelFull") } as const;
   const statusLabel = (st: StatusKey) => t(st === "sold" ? "explore.statusSold" : st === "active" ? "explore.statusActive" : "explore.statusInactive");
 
   const filterPanel = (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.search")}</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.search")}</h3>
         <div className="relative mt-2.5">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden>
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7E8CA3]" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
           </span>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("explore.searchPlaceholder")}
-            className="input !py-2.5 !pl-10 text-sm" aria-label={t("explore.searchAria")} />
+            className={`${inputCls} !py-2.5 !pl-10 text-sm`} aria-label={t("explore.searchAria")} />
           {query && (
             <button onClick={() => setQuery("")} aria-label={t("explore.clearSearch")}
-              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-xs text-slate-300 transition hover:bg-white/20 hover:text-white">✕</button>
+              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#1A2338] text-xs text-[#A5B1C2] transition hover:bg-[#232E47] hover:text-white">✕</button>
           )}
         </div>
       </div>
 
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.category")}</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.category")}</legend>
         <div className="mt-2.5 max-h-72 space-y-1 overflow-y-auto pr-1">
           {CATEGORIES.map((c, i) => {
             const on = cats.has(i);
-            const art = categoryArt(i);
             return (
-              <label key={c} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-[13px] transition duration-200 ${on ? "border-accent/60 bg-accent/15 text-white" : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/[.04]"}`}>
-                <input type="checkbox" checked={on} onChange={() => toggle(cats, i, setCats)} className="h-4 w-4 shrink-0 accent-[#6d7cff]" />
-                <span style={{ color: art.to }}><CategoryIcon index={i} className="h-[18px] w-[18px]" /></span>
+              <label key={c} className={`flex cursor-pointer items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-[13px] transition duration-200 ${on ? "border-[#7C5CFF]/60 bg-[#7C5CFF]/10 text-white" : "border-transparent text-[#A5B1C2] hover:border-[#273247] hover:bg-[#1A2338]"}`}>
+                <input type="checkbox" checked={on} onChange={() => toggle(cats, i, setCats)} className="h-4 w-4 shrink-0 accent-[#7C5CFF]" />
+                <span className="shrink-0 text-[#A5B1C2]"><CategoryIcon index={i} className="h-[18px] w-[18px]" /></span>
                 <span className="min-w-0 flex-1 leading-snug">{categoryName(i, lang)}</span>
-                <span className="shrink-0 rounded-full bg-white/[.07] px-1.5 py-0.5 font-mono text-[11px] text-slate-400">{catCounts.get(i) ?? 0}</span>
+                <span className="shrink-0 rounded-full bg-[#1A2338] px-1.5 py-0.5 font-mono text-[11px] text-[#7E8CA3]">{catCounts.get(i) ?? 0}</span>
               </label>
             );
           })}
@@ -179,22 +181,22 @@ function ExploreInner() {
       </fieldset>
 
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.priceLevel")}</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.priceLevel")}</legend>
         <div className="mt-2.5 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("explore.priceLevelAria")}>
           {(Object.keys(levelLabel) as LevelKey[]).map((k) => (
             <button key={k} role="radio" aria-checked={level === k} onClick={() => setLevel(k)}
-              className={`rounded-xl border px-2 py-2 text-xs font-bold transition duration-200 ${level === k ? "border-accent/70 bg-accent/20 text-white shadow-glow" : "border-white/10 bg-white/[.03] text-slate-300 hover:border-accent/40 hover:text-white"}`}>
+              className={`rounded-[10px] border px-2 py-2 text-xs font-semibold transition duration-200 ${level === k ? "border-[#7C5CFF] bg-[#7C5CFF]/15 text-white" : "border-[#273247] bg-[#1A2338] text-[#A5B1C2] hover:border-[#344158] hover:text-white"}`}>
               {k === "full" ? t("explore.levelFullShort") : k.toUpperCase()}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-[11px] text-slate-500">{t("explore.levelPriceUnit", { level: levelLabel[level], unit })}</p>
+        <p className="mt-1.5 text-[11px] text-[#7E8CA3]">{t("explore.levelPriceUnit", { level: levelLabel[level], unit })}</p>
         <div className="mt-2.5 flex items-center gap-2">
           <input value={minPrice} onChange={(e) => setMinPrice(e.target.value)} inputMode="decimal" placeholder={t("explore.min")}
-            className="input !px-3 !py-2.5 text-sm" aria-label={t("explore.minPriceAria", { level: levelLabel[level], unit })} />
-          <span className="text-slate-500">–</span>
+            className={`${inputCls} !px-3 !py-2.5 text-sm`} aria-label={t("explore.minPriceAria", { level: levelLabel[level], unit })} />
+          <span className="text-[#7E8CA3]">–</span>
           <input value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} inputMode="decimal" placeholder={t("explore.max")}
-            className="input !px-3 !py-2.5 text-sm" aria-label={t("explore.maxPriceAria", { level: levelLabel[level], unit })} />
+            className={`${inputCls} !px-3 !py-2.5 text-sm`} aria-label={t("explore.maxPriceAria", { level: levelLabel[level], unit })} />
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(CONTRACTS_DEPLOYED
@@ -202,49 +204,49 @@ function ExploreInner() {
             : [["≤ $2", "", "2"], ["≤ $5", "", "5"], [t("explore.anyPrice"), "", ""]] as const
           ).map(([label, mn, mx]) => (
             <button key={label} onClick={() => { setMinPrice(mn); setMaxPrice(mx); }}
-              className={`chip !px-2.5 !py-1 ${maxPrice === mx && minPrice === mn ? "chip-on" : ""}`}>{label} {mx ? unit : ""}</button>
+              className={`${chip} !px-2.5 !py-1 ${maxPrice === mx && minPrice === mn ? chipOn : ""}`}>{label} {mx ? unit : ""}</button>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.status")}</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.status")}</legend>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(["active", "sold", "inactive"] as StatusKey[]).map((s) => (
             <button key={s} onClick={() => toggle(statuses, s, setStatuses)} aria-pressed={statuses.has(s)}
-              className={`chip ${statuses.has(s) ? "chip-on" : ""}`}>
+              className={`${chip} ${statuses.has(s) ? chipOn : ""}`}>
               {statusLabel(s)}
             </button>
           ))}
           <button onClick={() => setOnlyDemo(!onlyDemo)} aria-pressed={onlyDemo}
-            className={`chip ${onlyDemo ? "!border-amber-300/60 !bg-amber-400/15 !text-amber-200" : ""}`}>{t("explore.demoOnly")}</button>
+            className={`${chip} ${onlyDemo ? chipOn : ""}`}>{t("explore.demoOnly")}</button>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.dealType")}</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.dealType")}</legend>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(["exclusive", "license", "auction"] as const).map((d) => (
             <button key={d} onClick={() => toggle(dealTypes, d, setDealTypes)} aria-pressed={dealTypes.has(d)}
-              className={`chip ${dealTypes.has(d) ? "chip-on" : ""}`}>{t(`deal.${d}`)}</button>
+              className={`${chip} ${dealTypes.has(d) ? chipOn : ""}`}>{t(`deal.${d}`)}</button>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.complexity")}</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[.18em] text-[#7E8CA3]">{t("explore.complexity")}</legend>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(["Low", "Medium", "High"] as const).map((c) => (
             <button key={c} onClick={() => toggle(complexities, c, setComplexities)} aria-pressed={complexities.has(c)}
-              className={`chip ${complexities.has(c) ? "chip-on" : ""}`}>{t(`complexity.${c.toLowerCase()}`)}</button>
+              className={`${chip} ${complexities.has(c) ? chipOn : ""}`}>{t(`complexity.${c.toLowerCase()}`)}</button>
           ))}
           <button onClick={() => setOnlyBookmarked(!onlyBookmarked)} aria-pressed={onlyBookmarked}
-            className={`chip ${onlyBookmarked ? "!border-gold/60 !bg-gold/15 !text-gold" : ""}`}>{t("explore.bookmarkedOnly")}</button>
+            className={`${chip} ${onlyBookmarked ? chipOn : ""}`}>{t("explore.bookmarkedOnly")}</button>
         </div>
       </fieldset>
 
       {activeFilterCount > 0 && (
-        <button onClick={clearAll} className="btn-ghost w-full px-4 py-2.5 text-sm">
+        <button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 w-full">
           {t("explore.clearAllFiltersCount", { count: activeFilterCount })}
         </button>
       )}
@@ -252,16 +254,15 @@ function ExploreInner() {
   );
 
   return (
-    <div>
+    <div className="mx-auto w-full max-w-[1280px] min-w-0">
       {/* header band */}
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#160f33] px-5 py-8 shadow-card sm:px-8">
-        <div className="grid-pattern absolute inset-0" />
-        <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-violet2/25 blur-3xl" />
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#0D1322] px-5 py-8 sm:px-8">
+        <div className="grid-pattern absolute inset-0 opacity-40" aria-hidden />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("explore.eyebrow")}</p>
-            <h1 className="mt-1.5 text-3xl font-extrabold text-white sm:text-4xl">{t("explore.title")}</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("explore.eyebrow")}</p>
+            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("explore.title")}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A5B1C2]">
               {CONTRACTS_DEPLOYED
                 ? loading
                   ? t("explore.headerLoading")
@@ -271,7 +272,7 @@ function ExploreInner() {
                 : t("explore.headerNotDeployed")}
             </p>
           </div>
-          <Link href="/submit" className="btn-primary shrink-0 px-5 py-3 text-sm">{t("explore.sealYourIdea")}</Link>
+          <Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF] shrink-0">{t("explore.sealYourIdea")}</Link>
         </div>
       </section>
 
@@ -279,11 +280,11 @@ function ExploreInner() {
         <section key={rail.key} className="mt-8 min-w-0" aria-label={rail.title}>
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-xl font-extrabold text-white">{rail.title}</h2>
-              <p className="mt-0.5 text-[13px] text-slate-400">{rail.sub}</p>
+              <h2 className="text-xl font-semibold tracking-tight text-white">{rail.title}</h2>
+              <p className="mt-0.5 text-[13px] text-[#A5B1C2]">{rail.sub}</p>
             </div>
           </div>
-          <div className="mt-4 flex snap-x gap-4 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch]">
+          <div className="mt-4 flex snap-x gap-5 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch]">
             {rail.rows.map((l) => (
               <div key={l.id} className="w-[280px] shrink-0 snap-start sm:w-[320px]">
                 <IdeaCard listing={l} compact />
@@ -295,35 +296,35 @@ function ExploreInner() {
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* sidebar */}
-        <aside className="glass sticky top-32 hidden rounded-3xl p-5 shadow-card lg:block" aria-label={t("explore.filtersAria")}>
+        <aside className="sticky top-32 hidden rounded-2xl border border-[#273247] bg-[#141B2B] p-5 lg:block" aria-label={t("explore.filtersAria")}>
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-extrabold text-white">
-              <svg viewBox="0 0 24 24" className="h-5 w-5 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            <h2 className="flex items-center gap-2 font-semibold text-white">
+              <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#B7A6FF]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               {t("explore.filters")}
             </h2>
-            {activeFilterCount > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold text-white">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="rounded-full bg-[#7C5CFF] px-2 py-0.5 text-[11px] font-semibold text-white">{activeFilterCount}</span>}
           </div>
           {filterPanel}
         </aside>
 
         <section className="min-w-0" aria-label={t("explore.resultsAria")}>
           {/* toolbar */}
-          <div className="glass flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#273247] bg-[#141B2B] px-4 py-3">
             <button onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}
-              className="btn-ghost px-4 py-2 text-sm lg:hidden">
+              className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 lg:hidden">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               {t("explore.filters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
             </button>
-            <p className="text-sm text-slate-300" role="status">
+            <p className="text-sm text-[#A5B1C2]" role="status">
               {loading ? t("explore.readingListings") : <><b className="text-white">{filtered.length}</b> {t("explore.ofTotal", { total: all.length, word: t(all.length === 1 ? "explore.ideaSingular" : "explore.ideaPlural") })}</>}
-              {activeFilterCount > 0 && !loading && <button onClick={clearAll} className="ml-2 font-semibold text-accent underline-offset-4 hover:underline">{t("explore.clearFilters")}</button>}
+              {activeFilterCount > 0 && !loading && <button onClick={clearAll} className="ml-2 font-semibold text-[#B7A6FF] underline-offset-4 hover:underline">{t("explore.clearFilters")}</button>}
             </p>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               <ViewModeToggle value={view} onChange={setView} />
-            <label className="flex items-center gap-2 text-sm text-slate-400">
+            <label className="flex items-center gap-2 text-sm text-[#A5B1C2]">
               <span className="hidden sm:inline">{t("explore.sortBy")}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label={t("explore.sortAria")}
-                className="rounded-xl border border-white/10 bg-ink px-3 py-2 text-sm font-semibold text-white outline-none transition focus:border-accent/70">
+                className="rounded-[10px] border border-[#273247] bg-[#0D1322] px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-[#7C5CFF]">
                 <option value="newest">{t("explore.sortNewest")}</option>
                 <option value="price-asc">{t("explore.sortPriceAsc", { level: levelLabel[level] })}</option>
                 <option value="price-desc">{t("explore.sortPriceDesc", { level: levelLabel[level] })}</option>
@@ -336,79 +337,79 @@ function ExploreInner() {
           {/* active filter chips */}
           {activeFilterCount > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {query.trim() && <button className="chip chip-on" onClick={() => setQuery("")}>“{query.trim()}” ✕</button>}
+              {query.trim() && <button className={`${chip} ${chipOn}`} onClick={() => setQuery("")}>“{query.trim()}” ✕</button>}
               {[...cats].map((i) => (
-                <button key={i} className="chip chip-on" onClick={() => toggle(cats, i, setCats)}>{categoryName(i, lang)} ✕</button>
+                <button key={i} className={`${chip} ${chipOn}`} onClick={() => toggle(cats, i, setCats)}>{categoryName(i, lang)} ✕</button>
               ))}
               {[...statuses].map((s) => (
-                <button key={s} className="chip chip-on" onClick={() => toggle(statuses, s, setStatuses)}>{statusLabel(s)} ✕</button>
+                <button key={s} className={`${chip} ${chipOn}`} onClick={() => toggle(statuses, s, setStatuses)}>{statusLabel(s)} ✕</button>
               ))}
               {(minPrice !== "" || maxPrice !== "") && (
-                <button className="chip chip-on" onClick={() => { setMinPrice(""); setMaxPrice(""); }}>
+                <button className={`${chip} ${chipOn}`} onClick={() => { setMinPrice(""); setMaxPrice(""); }}>
                   {levelLabel[level]} {minPrice || "0"}–{maxPrice || "∞"} {unit} ✕
                 </button>
               )}
-              {onlyDemo && <button className="chip chip-on" onClick={() => setOnlyDemo(false)}>{t("explore.demoOnly")} ✕</button>}
+              {onlyDemo && <button className={`${chip} ${chipOn}`} onClick={() => setOnlyDemo(false)}>{t("explore.demoOnly")} ✕</button>}
               {[...dealTypes].map((d) => (
-                <button key={d} className="chip chip-on" onClick={() => toggle(dealTypes, d, setDealTypes)}>{t(`deal.${d}`)} ✕</button>
+                <button key={d} className={`${chip} ${chipOn}`} onClick={() => toggle(dealTypes, d, setDealTypes)}>{t(`deal.${d}`)} ✕</button>
               ))}
               {[...complexities].map((c) => (
-                <button key={c} className="chip chip-on" onClick={() => toggle(complexities, c, setComplexities)}>{t(`complexity.${c.toLowerCase()}`)} ✕</button>
+                <button key={c} className={`${chip} ${chipOn}`} onClick={() => toggle(complexities, c, setComplexities)}>{t(`complexity.${c.toLowerCase()}`)} ✕</button>
               ))}
-              {onlyBookmarked && <button className="chip chip-on" onClick={() => setOnlyBookmarked(false)}>{t("explore.bookmarkedOnly")} ✕</button>}
+              {onlyBookmarked && <button className={`${chip} ${chipOn}`} onClick={() => setOnlyBookmarked(false)}>{t("explore.bookmarkedOnly")} ✕</button>}
             </div>
           )}
 
           {/* mobile filter drawer */}
           {filtersOpen && (
-            <div className="glass anim-rise mt-4 rounded-3xl p-5 lg:hidden">{filterPanel}</div>
+            <div className="anim-rise mt-4 rounded-2xl border border-[#273247] bg-[#141B2B] p-5 lg:hidden">{filterPanel}</div>
           )}
 
           {/* results */}
           <div className="mt-5 min-w-0">
             {loading ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("explore.loadingListingsAria")}>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6 2xl:grid-cols-4" aria-label={t("explore.loadingListingsAria")}>
                 {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
               </div>
             ) : rpcError ? (
               <ErrorState
                 title={t("explore.rpcTitle")}
                 body={t("explore.rpcBody")}
-                action={<button onClick={() => refetchCount()} className="btn-primary px-5 py-2.5 text-sm">{t("explore.retryConnection")}</button>}
+                action={<button onClick={() => refetchCount()} className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.retryConnection")}</button>}
               />
             ) : all.length === 0 ? (
               <EmptyState
                 title={t("explore.emptyVaultTitle")}
                 body={t("explore.emptyVaultBody")}
-                action={<Link href="/submit" className="btn-primary px-5 py-2.5 text-sm">{t("explore.sealFirstIdea")}</Link>}
+                action={<Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.sealFirstIdea")}</Link>}
               />
             ) : filtered.length === 0 ? (
               <EmptyState
                 title={t("explore.noMatchTitle")}
                 body={t("explore.noMatchBody")}
-                action={<button onClick={clearAll} className="btn-primary px-5 py-2.5 text-sm">{t("explore.clearAllFilters")}</button>}
+                action={<button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.clearAllFilters")}</button>}
               />
             ) : view === "list" ? (
               <IdeaList listings={paged} sort={sort} level={level} onSortColumn={onSortColumn} />
             ) : view === "grid-small" ? (
-              <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {paged.map((l) => <IdeaCard key={l.id} listing={l} compact />)}
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6 2xl:grid-cols-4">
                 {paged.map((l) => <IdeaCard key={l.id} listing={l} />)}
               </div>
             )}
           </div>
           {!loading && !rpcError && filtered.length > PER_PAGE && (
             <nav className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label={t("explore.pageOf", { page: safePage, pages: pageCount })}>
-              <button disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="btn-ghost px-4 py-2 text-sm">{t("explore.prev")}</button>
+              <button disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.prev")}</button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                 <button key={n} onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined}
-                  className={`chip font-mono ${n === safePage ? "chip-on" : ""}`}>{n}</button>
+                  className={`${chip} font-mono ${n === safePage ? chipOn : ""}`}>{n}</button>
               ))}
-              <button disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="btn-ghost px-4 py-2 text-sm">{t("explore.next")}</button>
-              <span className="w-full text-center text-xs text-slate-500 sm:w-auto">{t("explore.pageOf", { page: safePage, pages: pageCount })} · {t("explore.perPage", { count: PER_PAGE })}</span>
+              <button disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.next")}</button>
+              <span className="w-full text-center text-xs text-[#7E8CA3] sm:w-auto">{t("explore.pageOf", { page: safePage, pages: pageCount })} · {t("explore.perPage", { count: PER_PAGE })}</span>
             </nav>
           )}
         </section>
@@ -421,7 +422,7 @@ export default function Explore() {
   const { t } = useLang();
   return (
     <Suspense fallback={
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("explore.loadingExploreAria")}>
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6 2xl:grid-cols-4" aria-label={t("explore.loadingExploreAria")}>
         {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
       </div>
     }>

@@ -232,7 +232,7 @@ export default function Submit() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#0d2130] px-5 py-9 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 shadow-card sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-mint/20 blur-3xl" />
         <div className="relative">
@@ -246,7 +246,7 @@ export default function Submit() {
               <span className="text-white">{t("submit.fieldsProgress", { filled, total: TOTAL_FIELDS, progress })}</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.08]">
-              <div className="h-full rounded-full bg-gradient-to-r from-accent via-violet2 to-mint transition-all duration-500" style={{ width: `${progress}%` }} />
+              <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </div>
@@ -272,8 +272,8 @@ export default function Submit() {
           return (
             <li key={s.nameKey}>
               <button onClick={() => { setStep(i); setAttempted(false); }} aria-current={on ? "step" : undefined}
-                className={`flex w-full items-center gap-2.5 rounded-2xl border px-3 py-3 text-left sm:gap-3 sm:px-4 transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "glass hover:border-accent/40"}`}>
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-gradient-to-br from-accent to-violet2 text-white" : "bg-white/[.06] text-slate-400"}`}>
+                className={`flex w-full items-center gap-2.5 rounded-2xl border px-3 py-3 text-left sm:gap-3 sm:px-4 transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "glass hover:border-accent/40"}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-accent text-white" : "bg-white/[.06] text-slate-400"}`}>
                   {done ? "✓" : i + 1}
                 </span>
                 <span className="min-w-0">
@@ -292,7 +292,7 @@ export default function Submit() {
 
       <div className="mt-6 grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* ------- form column ------- */}
-        <section className="glass rounded-[1.8rem] p-5 shadow-card sm:p-7">
+        <section className="glass rounded-2xl p-5 shadow-card sm:p-7">
           {step < 4 && (
             <div className="anim-rise" key={step}>
               <h2 className="text-lg font-extrabold text-white">{t(STEPS[step].nameKey)}</h2>
@@ -306,7 +306,7 @@ export default function Submit() {
                       const on = category === i;
                       return (
                         <button key={c} role="radio" aria-checked={on} onClick={() => setCategory(i)}
-                          className={`relative overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
+                          className={`relative overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
                           <span style={{ color: a.to }}><CategoryIcon index={i} className="h-6 w-6" /></span>
                           <span className="mt-2 block text-[13px] font-bold leading-snug text-slate-100">{categoryName(i, lang)}</span>
                           {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-white">✓</span>}
@@ -382,7 +382,7 @@ export default function Submit() {
               <ol className="mt-5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" aria-label={t("submit.sealingAria")}>
                 {[t("submit.phaseEncrypt"), t("submit.phaseConfirm"), t("submit.phaseListed")].map((label, i) => (
                   <li key={label} className="flex-1">
-                    <span className={`block rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-gradient-to-r from-accent to-violet2 text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
+                    <span className={`block rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-accent text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
                   </li>
                 ))}
               </ol>

@@ -107,7 +107,7 @@ export default function Auctions() {
   return (
     <div>
       {/* header */}
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-[#1c1140] via-ink2 to-panel2/80 px-5 py-9 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 shadow-card sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="absolute -left-20 -top-28 h-72 w-72 rounded-full bg-violet2/30 blur-3xl" />
         <div className="absolute -bottom-32 right-0 h-72 w-72 rounded-full bg-rose2/20 blur-3xl" />
@@ -151,7 +151,7 @@ export default function Auctions() {
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_400px]">
           {/* ------- auction room ------- */}
-          <section className="glass rounded-[1.8rem] p-5 shadow-card sm:p-7" aria-label={t("auctions.roomAria")}>
+          <section className="glass rounded-2xl p-5 shadow-card sm:p-7" aria-label={t("auctions.roomAria")}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-xl font-extrabold text-white">{t("auctions.roomTitle")}</h2>
@@ -180,7 +180,7 @@ export default function Auctions() {
                     return (
                       <li key={id}>
                         <button onClick={() => { setSelectedId(id); setReviewing(false); setPhase(0); setStatus(null); }} aria-pressed={on}
-                          className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "border-white/[.08] bg-ink/50 hover:border-accent/40"}`}>
+                          className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-ink/50 hover:border-accent/40"}`}>
                           <span className="font-mono text-sm font-extrabold text-white">#{id}</span>
                           <span className="text-[13px] font-semibold text-slate-200">{t("auctions.ideaLink", { id: data!.ideaId.toString() })}</span>
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${label === t("auctions.stateLive") ? "border-mint/50 bg-mint/10 text-mint" : "border-white/15 bg-white/5 text-slate-300"}`}>{label}</span>
@@ -231,7 +231,7 @@ export default function Auctions() {
 
                   {/* lifecycle timeline */}
                   <ol className="relative mt-7 grid gap-5 sm:grid-cols-4 sm:gap-3" aria-label={t("auctions.lifecycleAria")}>
-                    <span className="absolute left-0 right-0 top-[13px] hidden h-px bg-gradient-to-r from-mint via-accent to-violet2 opacity-40 sm:block" aria-hidden />
+                    <span className="absolute left-0 right-0 top-[13px] hidden h-px bg-[#273247] sm:block" aria-hidden />
                     {([
                       [t("auctions.lifeSealed"), true],
                       [t("auctions.lifeCloses"), Boolean(auction.closed || ended)],
@@ -257,7 +257,7 @@ export default function Auctions() {
           </section>
 
           {/* ------- bid panel ------- */}
-          <section className="glass-strong rounded-[1.8rem] p-5 shadow-glow sm:p-6 lg:sticky lg:top-32" aria-label={t("auctions.bidPanelAria")}>
+          <section className="glass-strong rounded-2xl p-5 sm:p-6 lg:sticky lg:top-32" aria-label={t("auctions.bidPanelAria")}>
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
               {t("auctions.yourBid")}
@@ -298,7 +298,7 @@ export default function Auctions() {
             <ol className="mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" aria-label={t("auctions.progressAria")}>
               {[t("auctions.phaseEncrypt"), t("auctions.phaseConfirm"), t("auctions.phaseSealed")].map((label, i) => (
                 <li key={label} className="flex flex-1 items-center gap-1.5">
-                  <span className={`flex-1 rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-gradient-to-r from-accent to-violet2 text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
+                  <span className={`flex-1 rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-accent text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
                 </li>
               ))}
             </ol>

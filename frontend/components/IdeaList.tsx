@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import CategoryArt, { categoryArt } from "./CategoryArt";
+import CategoryArt from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
@@ -43,11 +43,11 @@ export function ViewModeToggle({ value, onChange }: { value: ViewMode; onChange:
     },
   ];
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-ink p-1" role="radiogroup" aria-label={t("explore.viewModeAria")}>
+    <div className="flex shrink-0 items-center gap-1 rounded-[10px] border border-[#273247] bg-[#141B2B] p-1" role="radiogroup" aria-label={t("explore.viewModeAria")}>
       {opts.map((o) => (
         <button key={o.key} role="radio" aria-checked={value === o.key} aria-label={o.label} title={o.label}
           onClick={() => onChange(o.key)}
-          className={`flex h-8 w-9 items-center justify-center rounded-lg transition duration-200 ${value === o.key ? "bg-accent/25 text-white shadow-glow ring-1 ring-accent/60" : "text-slate-400 hover:bg-white/[.06] hover:text-white"}`}>
+          className={`flex h-8 w-9 items-center justify-center rounded-[8px] transition duration-200 ${value === o.key ? "bg-[#7C5CFF] text-white" : "text-[#A5B1C2] hover:bg-[#1A2338] hover:text-white"}`}>
           {o.icon}
         </button>
       ))}
@@ -75,18 +75,18 @@ export default function IdeaList({
   };
   const thBtn = (col: ListSortColumn, label: string, align = "text-right") => (
     <button onClick={() => onSortColumn(col)}
-      className={`whitespace-nowrap font-bold uppercase tracking-wider transition hover:text-white ${align} ${arrow(col) ? "text-accent" : ""}`}
+      className={`whitespace-nowrap font-bold uppercase tracking-wider transition hover:text-white ${align} ${arrow(col) ? "text-[#B7A6FF]" : ""}`}
       aria-label={`${t("explore.sortBy")}: ${label}`}>
       {label}<span aria-hidden>{arrow(col) || " ↕"}</span>
     </button>
   );
 
   return (
-    <div className="glass max-w-full min-w-0 overflow-hidden rounded-3xl shadow-card">
+    <div className="max-w-full min-w-0 overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-[11px] text-slate-400">
+            <tr className="border-b border-[#273247] text-[11px] text-[#7E8CA3]">
               <th scope="col" className="px-4 py-3 text-left">{thBtn("newest", t("explore.colIdea"), "text-left")}</th>
               <th scope="col" className="hidden px-2 py-3 text-left font-bold uppercase tracking-wider 2xl:table-cell">{t("explore.colCategory")}</th>
               <th scope="col" className="px-2 py-3 text-right">{thBtn("quality", t("explore.colQuality"))}</th>
@@ -100,61 +100,60 @@ export default function IdeaList({
           </thead>
           <tbody>
             {listings.map((l) => {
-              const art = categoryArt(l.categoryIndex);
               return (
                 <tr key={l.id} onClick={() => router.push(`/idea/${l.id}`)}
-                  className="group cursor-pointer border-b border-white/[.06] transition last:border-0 hover:bg-white/[.04]"
+                  className="group cursor-pointer border-b border-[#273247]/60 transition last:border-0 hover:bg-[#1A2338]"
                   aria-label={t("card.viewAria", { id: l.id })}>
                   <td className="max-w-[235px] px-4 py-2.5">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10">
+                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border border-[#273247]">
                         <CategoryArt index={l.categoryIndex} seed={l.id} className="h-full w-full" />
                       </span>
                       <span className="min-w-0">
                         <span className="flex items-center gap-2">
                           <Link href={`/idea/${l.id}`} onClick={(e) => e.stopPropagation()}
-                            className="shrink-0 font-mono text-[13px] font-extrabold text-white group-hover:text-accent">
+                            className="shrink-0 font-mono text-[13px] font-semibold text-white group-hover:text-[#B7A6FF]">
                             #{l.id}
                           </Link>
                           {l.isDemo && <DemoBadge />}
                         </span>
-                        <span className="mt-0.5 block truncate text-[13px] leading-snug text-slate-300" title={l.hook}>{l.hook}</span>
-                        <span className="mt-0.5 block truncate text-[11px] font-semibold uppercase tracking-wider 2xl:hidden" style={{ color: art.to }}>
+                        <span className="mt-0.5 block truncate text-[13px] leading-snug text-[#A5B1C2]" title={l.hook}>{l.hook}</span>
+                        <span className="mt-0.5 block truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3] 2xl:hidden">
                           {categoryName(l.categoryIndex, lang)}
                         </span>
                       </span>
                     </div>
                   </td>
                   <td className="hidden max-w-[170px] px-2 py-2.5 2xl:table-cell">
-                    <span className="block truncate text-[13px] font-semibold" style={{ color: art.to }} title={categoryName(l.categoryIndex, lang)}>
+                    <span className="block truncate text-[13px] font-medium text-[#A5B1C2]" title={categoryName(l.categoryIndex, lang)}>
                       {categoryName(l.categoryIndex, lang)}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
                     {l.quality !== null ? (
-                      <span className="font-mono font-extrabold" style={{ color: l.quality >= 85 ? "#2ee6a8" : l.quality >= 70 ? "#f5c451" : "#ff6b9d" }}>
-                        {l.quality}<span className="text-[11px] font-semibold text-slate-500">/100</span>
+                      <span className="font-mono font-semibold text-white">
+                        {l.quality}<span className="text-[11px] font-normal text-[#7E8CA3]">/100</span>
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-500">{t("explore.qualityNA")}</span>
+                      <span className="text-xs text-[#7E8CA3]">{t("explore.qualityNA")}</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{fmt(l.price.l1)}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{fmt(l.price.l2)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{fmt(l.price.l1)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{fmt(l.price.l2)}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
-                    <span className="inline-block rounded-full border border-white/15 bg-white/[.05] px-2.5 py-1 font-mono text-[13px] font-extrabold text-white">{fmt(l.price.full)}</span>
+                    <span className="inline-block rounded-full border border-[#344158] bg-[#1A2338] px-2.5 py-1 font-mono text-[13px] font-semibold text-white">{fmt(l.price.full)}</span>
                   </td>
                   <td className="hidden max-w-[180px] px-2 py-2.5 2xl:table-cell">
                     <span className="flex min-w-0 items-center gap-2">
                       <SellerAvatar label={l.sellerAddress ?? l.sellerLabel} size={26} />
                       <span className="min-w-0 leading-tight">
-                        <span className="block truncate text-[13px] font-semibold text-slate-100">{l.sellerLabel}</span>
-                        {l.sellerAddress && <span className="block truncate font-mono text-[11px] text-slate-500">{shortAddr(l.sellerAddress)}</span>}
+                        <span className="block truncate text-[13px] font-medium text-white">{l.sellerLabel}</span>
+                        {l.sellerAddress && <span className="block truncate font-mono text-[11px] text-[#7E8CA3]">{shortAddr(l.sellerAddress)}</span>}
                       </span>
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-2.5"><StatusBadge status={l.status} /></td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right text-[13px] text-slate-400">
+                  <td className="whitespace-nowrap px-4 py-2.5 text-right text-[13px] text-[#A5B1C2]">
                     {listedLabel(l.createdAt, lang, t("explore.listedNA"))}
                   </td>
                 </tr>

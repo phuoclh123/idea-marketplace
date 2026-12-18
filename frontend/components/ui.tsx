@@ -5,8 +5,8 @@ import { useLang } from "@/lib/i18n";
 export function DemoBadge() {
   const { t } = useLang();
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> {t("ui.demo")}
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-gold">
+      <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {t("ui.demo")}
     </span>
   );
 }
@@ -14,42 +14,58 @@ export function DemoBadge() {
 export function StatusBadge({ status }: { status: "active" | "sold" | "inactive" }) {
   const { t } = useLang();
   const map = {
-    active: "border-mint/40 bg-mint/10 text-mint",
-    sold: "border-violet2/50 bg-violet2/15 text-violet-300",
-    inactive: "border-white/15 bg-white/5 text-slate-400",
+    active: "border-mint/30 bg-mint/10 text-mint",
+    sold: "border-border-strong bg-elevated text-fg2",
+    inactive: "border-border bg-card text-fg3",
   } as const;
   const label = { active: t("ui.statusActive"), sold: t("ui.statusSold"), inactive: t("ui.statusInactive") } as const;
-  return <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${map[status]}`}>{label[status]}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${map[status]}`}>
+      {status === "active" && <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden />}
+      {label[status]}
+    </span>
+  );
 }
 
+/** Kept for existing callers; single violet tone, no glow. */
 export function QualityRing({ score, size = 52 }: { score: number; size?: number }) {
   const { t } = useLang();
   const r = 20;
   const c = 2 * Math.PI * r;
   const filled = Math.max(0, Math.min(100, score)) / 100;
-  const color = score >= 85 ? "#2ee6a8" : score >= 70 ? "#f5c451" : "#ff6b9d";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} title={t("ui.qualityTitle", { score })}>
       <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90">
-        <circle cx="24" cy="24" r={r} fill="rgba(7,11,24,.72)" stroke="rgba(255,255,255,.12)" strokeWidth="4" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
-          strokeDasharray={`${c * filled} ${c}`} style={{ filter: `drop-shadow(0 0 5px ${color})` }} />
+        <circle cx="24" cy="24" r={r} fill="#141B2B" stroke="#273247" strokeWidth="3.5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#8B7CF6" strokeWidth="3.5" strokeLinecap="round"
+          strokeDasharray={`${c * filled} ${c}`} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="text-sm font-extrabold text-white">{score}</span>
-        <span className="text-[8px] font-semibold uppercase tracking-wider text-slate-400">{t("ui.quality")}</span>
+        <span className="text-sm font-bold text-fg">{score}</span>
+        <span className="text-[8px] font-medium uppercase tracking-wider text-fg3">{t("ui.quality")}</span>
       </div>
     </div>
   );
 }
 
+/** Restrained gray–violet avatar; hash only picks among neutral pairs. */
+const AVATAR_PAIRS: [string, string][] = [
+  ["#2A3350", "#3B3566"],
+  ["#232B3D", "#344158"],
+  ["#2E2A4A", "#453D6E"],
+  ["#1B2435", "#2F3A52"],
+  ["#262E47", "#3A4470"],
+  ["#2B2A44", "#3F3B5C"],
+];
+
 export function SellerAvatar({ label, size = 34 }: { label: string; size?: number }) {
   let h = 0;
-  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) % 360;
+  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
+  const [from, to] = AVATAR_PAIRS[h % AVATAR_PAIRS.length];
   const initials = label.replace(/^0x/, "").slice(0, 2).toUpperCase();
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/25 font-extrabold text-white shadow-card"
-      style={{ width: size, height: size, fontSize: size * 0.34, background: `linear-gradient(135deg, hsl(${h} 85% 58%), hsl(${(h + 70) % 360} 85% 46%))` }}
+    <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 font-semibold text-fg"
+      style={{ width: size, height: size, fontSize: size * 0.34, background: `linear-gradient(135deg, ${from}, ${to})` }}
       aria-hidden>
       {initials}
     </span>
@@ -58,7 +74,7 @@ export function SellerAvatar({ label, size = 34 }: { label: string; size?: numbe
 
 export function SkeletonCard() {
   return (
-    <div className="glass overflow-hidden rounded-3xl" aria-hidden>
+    <div className="glass overflow-hidden rounded-2xl" aria-hidden>
       <div className="skeleton h-40" />
       <div className="space-y-3 p-5">
         <div className="skeleton h-3 w-1/3 rounded-full" />
@@ -72,12 +88,16 @@ export function SkeletonCard() {
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="glass relative overflow-hidden rounded-3xl px-6 py-14 text-center">
+    <div className="glass relative overflow-hidden rounded-2xl px-6 py-14 text-center">
       <div className="grid-pattern absolute inset-0" />
       <div className="relative mx-auto max-w-md">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/[.05] text-3xl text-accent shadow-glow">⌕</div>
-        <h3 className="text-lg font-bold text-white">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">{body}</p>
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-fg2">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" />
+          </svg>
+        </div>
+        <h3 className="text-base font-semibold text-fg">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-fg2">{body}</p>
         {action && <div className="mt-5 flex justify-center">{action}</div>}
       </div>
     </div>
@@ -86,11 +106,15 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 
 export function ErrorState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-amber-300/30 bg-amber-400/[.06] px-6 py-12 text-center">
+    <div className="relative overflow-hidden rounded-2xl border border-rose2/30 bg-rose2/[.05] px-6 py-12 text-center">
       <div className="relative mx-auto max-w-md">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-400/10 text-3xl text-amber-300">⚠</div>
-        <h3 className="text-lg font-bold text-amber-200">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-amber-100/70">{body}</p>
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-rose2/30 bg-rose2/10 text-rose2">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 4 2.8 20h18.4z" /><path d="M12 10v4.5M12 17.4h.01" />
+          </svg>
+        </div>
+        <h3 className="text-base font-semibold text-fg">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-fg2">{body}</p>
         {action && <div className="mt-5 flex justify-center">{action}</div>}
       </div>
     </div>

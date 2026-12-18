@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en"><body>
       <Providers>
         <Nav />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:pt-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 pb-16 pt-8 sm:pt-10">{children}</main>
         <Footer />
       </Providers>
     </body></html>

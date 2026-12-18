@@ -39,9 +39,16 @@ export function useCurrency() { return useContext(CurrencyCtx); }
 export function CurrencySwitcher() {
   const { currency, setCurrency } = useCurrency();
   return (
-    <select aria-label="Display currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}
-      className="shrink-0 rounded-full border border-white/15 bg-white/[.06] px-2.5 py-2 text-[12px] font-bold text-white outline-none sm:text-[13px]">
-      {CURRENCIES.map((c) => <option key={c} value={c} className="bg-ink2">{c}</option>)}
-    </select>
+    <span className="relative inline-flex shrink-0 items-center">
+      <select aria-label="Display currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}
+        className="h-9 cursor-pointer appearance-none rounded-[10px] border border-[#273247] bg-[#111827] pl-2.5 pr-7 text-[13px] font-semibold text-[#F1F5F9] outline-none transition-colors hover:border-[#8B7CF6]/60 focus:border-[#8B7CF6]">
+        {CURRENCIES.map((c) => <option key={c} value={c} className="bg-[#111827] text-[#F1F5F9]">{c}</option>)}
+      </select>
+      <svg viewBox="0 0 24 24" aria-hidden
+        className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#A5B1C2]"
+        fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
   );
 }

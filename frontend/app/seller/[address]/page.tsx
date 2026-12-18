@@ -59,7 +59,7 @@ export default function SellerProfile({ params }: { params: Promise<{ address: s
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#160f33] px-5 py-8 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-8 shadow-card sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-violet2/25 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-5">
