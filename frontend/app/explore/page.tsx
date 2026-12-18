@@ -2,16 +2,16 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useReadContract, useReadContracts } from "wagmi";
-import { formatEther } from "viem";
 import { CATEGORIES, categoryName } from "@/lib/categories";
-import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
-import { demoToListing, type Listing } from "@/lib/listing";
+import { demoById } from "@/lib/demoIdeas";
+import type { Listing } from "@/lib/listing";
+import { useListings } from "@/components/useListings";
+import { useBookmarks } from "@/components/BookmarkButton";
 import IdeaCard from "@/components/IdeaCard";
 import IdeaList, { ViewModeToggle, type ListSortColumn, type ViewMode } from "@/components/IdeaList";
 import { CategoryIcon, categoryArt } from "@/components/CategoryArt";
-import { EmptyState, ErrorState, SkeletonCard, shortAddr } from "@/components/ui";
-import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
+import { EmptyState, ErrorState, SkeletonCard } from "@/components/ui";
+import { CONTRACTS_DEPLOYED } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 
 type SortKey = "newest" | "price-asc" | "price-desc" | "quality";
@@ -33,6 +33,10 @@ function ExploreInner() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [onlyDemo, setOnlyDemo] = useState(false);
+  const [dealTypes, setDealTypes] = useState<Set<NonNullable<Listing["dealType"]>>>(new Set());
+  const [complexities, setComplexities] = useState<Set<NonNullable<Listing["complexity"]>>>(new Set());
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const bookmarks = useBookmarks();
   const [sort, setSort] = useState<SortKey>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setViewState] = useState<ViewMode>("grid-large");
@@ -53,51 +57,8 @@ function ExploreInner() {
     else { setLevel(col); setSort("price-asc"); }
   };
 
-  const { data: nextId, isLoading: loadingCount, isError: countError, refetch: refetchCount } = useReadContract({
-    address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "nextIdeaId",
-    query: { enabled: CONTRACTS_DEPLOYED },
-  });
-  const count = nextId ? Number(nextId) - 1 : 0;
-  const { data: ideas, isLoading: loadingIdeas, isError: ideasError } = useReadContracts({
-    contracts: Array.from({ length: Math.min(count, 50) }, (_, i) => ({
-      address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "getIdea" as const,
-      args: [BigInt(i + 1)] as const,
-    })),
-    query: { enabled: CONTRACTS_DEPLOYED && count > 0 },
-  });
-  const loading = CONTRACTS_DEPLOYED && (loadingCount || (count > 0 && loadingIdeas));
-  const rpcError = CONTRACTS_DEPLOYED && (countError || ideasError);
+  const { listings: all, count, loading, rpcError, refetch: refetchCount } = useListings(50);
   const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
-
-  const all: Listing[] = useMemo(() => {
-    if (!CONTRACTS_DEPLOYED) return DEMO_IDEAS.map(demoToListing);
-    if (!ideas) return [];
-    const out: Listing[] = [];
-    ideas.forEach((r, i) => {
-      const idea = r.result as unknown as {
-        creator: string; category: number; level1Price: bigint; level2Price: bigint;
-        fullPrice: bigint; createdAt: bigint; active: boolean; soldExclusive: boolean;
-      } | undefined;
-      if (!idea || idea.creator === "0x0000000000000000000000000000000000000000") return;
-      const demo = demoById(i + 1);
-      const l1 = formatEther(idea.level1Price), l2 = formatEther(idea.level2Price), full = formatEther(idea.fullPrice);
-      out.push({
-        id: i + 1,
-        categoryIndex: idea.category,
-        hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
-        isDemo: Boolean(demo),
-        quality: demo ? demo.quality : null,
-        sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
-        sellerAddress: idea.creator,
-        deals: demo ? demo.deals : null,
-        status: idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive",
-        createdAt: Number(idea.createdAt),
-        price: { l1: Number(l1), l2: Number(l2), full: Number(full) },
-        priceLabel: { l1: `${trimNum(l1)} tBNB`, l2: `${trimNum(l2)} tBNB`, full: `${trimNum(full)} tBNB` },
-      });
-    });
-    return out;
-  }, [ideas, lang]);
 
   const catCounts = useMemo(() => {
     const m = new Map<number, number>();
@@ -113,10 +74,21 @@ function ExploreInner() {
       if (cats.size && !cats.has(l.categoryIndex)) return false;
       if (statuses.size && !statuses.has(l.status)) return false;
       if (onlyDemo && !l.isDemo) return false;
+      if (onlyBookmarked && !bookmarks.has(l.id)) return false;
+      // Listings without the field are excluded while that filter is on —
+      // absence is never treated as a match.
+      if (dealTypes.size && (!l.dealType || !dealTypes.has(l.dealType))) return false;
+      if (complexities.size && (!l.complexity || !complexities.has(l.complexity))) return false;
       if (min !== null && Number.isFinite(min) && l.price[level] < min) return false;
       if (max !== null && Number.isFinite(max) && l.price[level] > max) return false;
       if (q) {
-        const hay = `${l.hook} ${categoryName(l.categoryIndex, lang)} ${CATEGORIES[l.categoryIndex] ?? ""} #${l.id} idea ${l.id} ${l.sellerLabel} ${l.sellerAddress ?? ""}`.toLowerCase();
+        const demo = l.isDemo ? demoById(l.id) : undefined;
+        const hay = [
+          demo?.title ?? "", l.hook, l.problem ?? "", categoryName(l.categoryIndex, lang),
+          CATEGORIES[l.categoryIndex] ?? "", (l.keywords ?? []).join(" "),
+          l.businessModel ?? "", l.targetMarket ?? "", `#${l.id}`, `idea ${l.id}`,
+          l.sellerLabel, l.sellerAddress ?? "",
+        ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -128,15 +100,32 @@ function ExploreInner() {
       "quality": (a, b) => (b.quality ?? -1) - (a.quality ?? -1),
     };
     return [...rows].sort(by[sort]);
-  }, [all, query, cats, statuses, onlyDemo, minPrice, maxPrice, level, sort, lang]);
+  }, [all, query, cats, statuses, onlyDemo, onlyBookmarked, bookmarks, dealTypes, complexities, minPrice, maxPrice, level, sort, lang]);
 
   const activeFilterCount =
-    cats.size + statuses.size + (onlyDemo ? 1 : 0) + (query.trim() ? 1 : 0) +
+    cats.size + statuses.size + dealTypes.size + complexities.size +
+    (onlyDemo ? 1 : 0) + (onlyBookmarked ? 1 : 0) + (query.trim() ? 1 : 0) +
     (minPrice !== "" ? 1 : 0) + (maxPrice !== "" ? 1 : 0);
+
+  // Horizontal rails — only from real fields, only while not filtering.
+  const rails = useMemo(() => {
+    const trending = all.filter((l) => l.quality !== null)
+      .sort((a, b) => (b.quality ?? 0) - (a.quality ?? 0)).slice(0, 8);
+    const recent = all.filter((l) => l.createdAt)
+      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)).slice(0, 8);
+    const purchased = all.filter((l) => l.status === "sold")
+      .sort((a, b) => (b.deals ?? 0) - (a.deals ?? 0) || b.id - a.id).slice(0, 8);
+    return [
+      { key: "trending", title: t("explore.railTrending"), sub: t("explore.railTrendingSub"), rows: trending },
+      { key: "recent", title: t("explore.railRecent"), sub: t("explore.railRecentSub"), rows: recent },
+      { key: "purchased", title: t("explore.railPurchased"), sub: t("explore.railPurchasedSub"), rows: purchased },
+    ].filter((r) => r.rows.length > 0);
+  }, [all, lang]);
 
   function clearAll() {
     setQuery(""); setCats(new Set()); setStatuses(new Set());
-    setMinPrice(""); setMaxPrice(""); setOnlyDemo(false); setLevel("l2"); setSort("newest");
+    setMinPrice(""); setMaxPrice(""); setOnlyDemo(false); setOnlyBookmarked(false);
+    setDealTypes(new Set()); setComplexities(new Set()); setLevel("l2"); setSort("newest");
   }
   const toggle = <T,>(set: Set<T>, v: T, apply: (s: Set<T>) => void) => {
     const next = new Set(set);
@@ -225,6 +214,28 @@ function ExploreInner() {
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.dealType")}</legend>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {(["exclusive", "license", "auction"] as const).map((d) => (
+            <button key={d} onClick={() => toggle(dealTypes, d, setDealTypes)} aria-pressed={dealTypes.has(d)}
+              className={`chip ${dealTypes.has(d) ? "chip-on" : ""}`}>{t(`deal.${d}`)}</button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="text-xs font-bold uppercase tracking-[.18em] text-slate-400">{t("explore.complexity")}</legend>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {(["Low", "Medium", "High"] as const).map((c) => (
+            <button key={c} onClick={() => toggle(complexities, c, setComplexities)} aria-pressed={complexities.has(c)}
+              className={`chip ${complexities.has(c) ? "chip-on" : ""}`}>{t(`complexity.${c.toLowerCase()}`)}</button>
+          ))}
+          <button onClick={() => setOnlyBookmarked(!onlyBookmarked)} aria-pressed={onlyBookmarked}
+            className={`chip ${onlyBookmarked ? "!border-gold/60 !bg-gold/15 !text-gold" : ""}`}>{t("explore.bookmarkedOnly")}</button>
+        </div>
+      </fieldset>
+
       {activeFilterCount > 0 && (
         <button onClick={clearAll} className="btn-ghost w-full px-4 py-2.5 text-sm">
           {t("explore.clearAllFiltersCount", { count: activeFilterCount })}
@@ -256,6 +267,24 @@ function ExploreInner() {
           <Link href="/submit" className="btn-primary shrink-0 px-5 py-3 text-sm">{t("explore.sealYourIdea")}</Link>
         </div>
       </section>
+
+      {!loading && !rpcError && activeFilterCount === 0 && rails.map((rail) => (
+        <section key={rail.key} className="mt-8 min-w-0" aria-label={rail.title}>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-xl font-extrabold text-white">{rail.title}</h2>
+              <p className="mt-0.5 text-[13px] text-slate-400">{rail.sub}</p>
+            </div>
+          </div>
+          <div className="mt-4 flex snap-x gap-4 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch]">
+            {rail.rows.map((l) => (
+              <div key={l.id} className="w-[280px] shrink-0 snap-start sm:w-[320px]">
+                <IdeaCard listing={l} compact />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* sidebar */}
@@ -313,6 +342,13 @@ function ExploreInner() {
                 </button>
               )}
               {onlyDemo && <button className="chip chip-on" onClick={() => setOnlyDemo(false)}>{t("explore.demoOnly")} ✕</button>}
+              {[...dealTypes].map((d) => (
+                <button key={d} className="chip chip-on" onClick={() => toggle(dealTypes, d, setDealTypes)}>{t(`deal.${d}`)} ✕</button>
+              ))}
+              {[...complexities].map((c) => (
+                <button key={c} className="chip chip-on" onClick={() => toggle(complexities, c, setComplexities)}>{t(`complexity.${c.toLowerCase()}`)} ✕</button>
+              ))}
+              {onlyBookmarked && <button className="chip chip-on" onClick={() => setOnlyBookmarked(false)}>{t("explore.bookmarkedOnly")} ✕</button>}
             </div>
           )}
 

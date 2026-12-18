@@ -1,0 +1,1281 @@
+{
+  "startedAt": "2026-12-17T06:21:25.276Z",
+  "rounds": {
+    "1": {
+      "round": 1,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x34f6fd0aa3f7ee0cf79e5512231b0a7b7cab90bd55da3f21cbce70c673aa161b",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "245786",
+          "gasCostWei": "24578600000000"
+        },
+        "unlockL1": {
+          "hash": "0x96e26b2a6f2e3b7c61ec2a652d9fb4011946b4f838213617dd84f38d9ff27622",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0xd5c7013d9dfa9146a838d764c6e983358745c30f4f9b03615e84681d1493a881",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x8c5f7587c220b9670e034ced705fade803831dc0f105badb1dd12313d064988e",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x3d60aa4138f63c640b633d449a9fc861cbd6c6355881365f5e866c99165f6f20",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0x6a60645caf632c0e7ffdf49080174831a1b43bf20dfdf1f7ebeeb19b597f83d2",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x384d6757eb8aa5a03c9f31c0d75a757df5abe430d16b91e13a88467f3f4ab06b",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504347",
+          "gasCostWei": "50434700000000"
+        },
+        "bid_deployer": {
+          "hash": "0x0fa449ecd1d0cc377d1da4ba6b4e9ce0d2951452f43cabc291c1e6097afad826",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489211",
+          "gasCostWei": "48921100000000"
+        },
+        "closeAuction": {
+          "hash": "0x9bbfd9c31169e5fb67cc387f221f68f6b8022a4815efb3676afe55db72188fb5",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0xfc3a6b54d123c3abb323323781f5b5e04f7c3fbd6e66ceefb91bf6b9ce7face1",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "130706",
+          "gasCostWei": "13070600000000"
+        },
+        "refund_bidder2": {
+          "hash": "0xc7a4d9415373f3ef7eb81f2ac605b96830e0d3eb125154acd1255526fd86ef58",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0xebf0dcefc1a48f8bdcf3e36740d425ee702202aecf6a666fe996cef45e15aa4d",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=7 category=0 nextIdeaId=15 active=false)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng 0.000095/0.000005)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng 0.00019/0.00001)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng 0.000475/0.000025)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=8 category=7 nextIdeaId=15 active=false)",
+        "auction bidderCount = 2": "OK (auctionId=2 endTime=2026-12-17T06:25:01.000Z)",
+        "negative simulate": "OK (closeAuction trước endTime: revert đúng; unlockLevel L1 lại: revert đúng; placeBid trùng: revert đúng)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=bidder2 index=0 cents=20333 (kỳ vọng bidder2/20333))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng 0.00038/0.00002)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(deployer)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "7",
+      "listAuctionId": "8",
+      "auctionId": "2",
+      "endTime": 1797488701,
+      "bids": {
+        "lowCents": "10100",
+        "highCents": "20333",
+        "expectedWinner": "bidder2",
+        "expectedWinnerIndex": 0
+      },
+      "decrypt": {
+        "winningCents": "20333",
+        "winnerIndex": "0",
+        "winnerRole": "bidder2"
+      },
+      "done": true
+    },
+    "2": {
+      "round": 2,
+      "txs": {
+        "listUnlock": {
+          "hash": "0xf9ce891f7500158c27a48b999398e88f677bd852ae3f3809fcacbcc24e8896b2",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265698",
+          "gasCostWei": "26569800000000"
+        },
+        "unlockL1": {
+          "hash": "0x339f6687f53167b9f9c95cccee8ed696195ac2de1734a32646c2b8145b7d6fb3",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0x65f5d7ac2d3cdf327858a67e6db312eb608975eef50f53c51a5fab515bc4915c",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x4cced36f07f0748c985f11650a50eeefb773c6174274ff48bcd42d93359e49c7",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x547f05663f6d0555bc277c91059259674c5b98cb95165d679d9aa137679ba115",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0x4d5c11a5ac9d4554686c28cdac894e65df4bf2078f3725bc498e8f1ed462115f",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0xddf52f8260896f7c5bb1c456e7169144dbd5c0235568820e8a4b041dac108a6c",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504359",
+          "gasCostWei": "50435900000000"
+        },
+        "bid_deployer": {
+          "hash": "0x1720f245bb70f8b62485de80ebc0d71ced4fdf7ed08e6782b93a6794b80ad466",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489247",
+          "gasCostWei": "48924700000000"
+        },
+        "closeAuction": {
+          "hash": "0x353fce36a8809d9a79ca9c6fa08dc0e141e820e41cd2c644bcb0ebb95e41bbdb",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0xbaad3b8bd82d8c7e1d9857bb1ad3d39a1f2633720b92ebcb227156dbf4e0ba02",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "128218",
+          "gasCostWei": "12821800000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x289594785b9821de0368509fabb16806ed99a70306776b1f3720b3fc32ec1232",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0xb30b4049cc351db1c81126f390d7c37c0d862a6fb68bd8f6c6271efb30e0e37b",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=9 category=1 nextIdeaId=15 active=false)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng 0.000095/0.000005)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng 0.00019/0.00001)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng 0.000475/0.000025)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=10 category=8 nextIdeaId=15 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=3 endTime=2026-12-17T06:26:56.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=deployer index=1 cents=20666 (kỳ vọng deployer/20666))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(bidder2)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "9",
+      "listAuctionId": "10",
+      "auctionId": "3",
+      "endTime": 1797488816,
+      "bids": {
+        "lowCents": "10200",
+        "highCents": "20666",
+        "expectedWinner": "deployer",
+        "expectedWinnerIndex": 1
+      },
+      "decrypt": {
+        "winningCents": "20666",
+        "winnerIndex": "1",
+        "winnerRole": "deployer"
+      },
+      "done": true
+    },
+    "3": {
+      "round": 3,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x4f5585a35dc8d66e05296462ecd3b3a2c2381646d38f7301febfbc99a5525bf4",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265698",
+          "gasCostWei": "26569800000000"
+        },
+        "unlockL1": {
+          "hash": "0x87430ae954cbfcdf65e11bc54cd2586e242d649a2433a6910f6357941e1151f0",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0xabbe557f798dbe12f38eaf34d550677471ee2b33b9aca37e255e1f0ad659fc10",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x8e28997167a50f7cfb0accbe645ad3a8051de88f7b0ccab99c5f6e5610128947",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x363e9e6d836c9c0b6fc9fcac942f3032d5c1c97824eed056f8f7b94a2b9d8ec2",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0xd09b07a3ad7f33bbc79fb12ab5be03e713b963a338384faf8a9f39dc3d58c8d5",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x5dadd806c768960821890d03a3dd57919aff70d8fe68f8cac728f038c5756953",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504359",
+          "gasCostWei": "50435900000000"
+        },
+        "bid_deployer": {
+          "hash": "0x2cec96d66da6cfac3b914bb8b77d6b3eb053d548aa01485e01491008bcedf433",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0xa5de4fd8d6cc4bd4865d2cd97254a2ebb4024f269d2d566cc2fc3cda0d762a03",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0xd9cab646423176863953af2efb13ff0654e871b3d22f847edfe21c780499c7ea",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "130706",
+          "gasCostWei": "13070600000000"
+        },
+        "refund_bidder2": {
+          "hash": "0xfb94dfd652dda49ddf882fcbed7bea0d532c5e507d435cb40cd32086fc135eb0",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0xa5b1a7ae2c39b21430d0fb3057fc7adc4860585eb59e8cb230b540fe7f26c8f4",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=11 category=2 nextIdeaId=15 active=false)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng 0.000095/0.000005)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng 0.00019/0.00001)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng 0.000475/0.000025)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=12 category=9 nextIdeaId=15 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=4 endTime=2026-12-17T06:28:17.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=bidder2 index=0 cents=20999 (kỳ vọng bidder2/20999))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(deployer)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "11",
+      "listAuctionId": "12",
+      "auctionId": "4",
+      "endTime": 1797488897,
+      "bids": {
+        "lowCents": "10300",
+        "highCents": "20999",
+        "expectedWinner": "bidder2",
+        "expectedWinnerIndex": 0
+      },
+      "decrypt": {
+        "winningCents": "20999",
+        "winnerIndex": "0",
+        "winnerRole": "bidder2"
+      },
+      "done": true
+    },
+    "4": {
+      "round": 4,
+      "txs": {
+        "listUnlock": {
+          "hash": "0xc821b7080ea739b61cdb83079d79b412ba49582bf65a76c6a3a911501629df9d",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265686",
+          "gasCostWei": "26568600000000"
+        },
+        "unlockL1": {
+          "hash": "0x9b5d8923d8cd5fd880593fc6c4cdacfdd23625103fb53ad0e87fb0aecb310e4c",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0xe8248f03fda74f5533aaf1c002fa5f25d4beb24b8fe6e979bf614126a230df1f",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0xccdec1e112e3698409f3a81d9e271b35d35e4563014780b63f58215ddaf5f293",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x25141ca635a830d33a62f5b2147a6bb01ada5e70755bd8cd8a5ae7a78bca26ed",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0xc4b54d6b3a94014e4fb38b9db701aa6672f5aa051b0509b6322e75374c172b63",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0xee04ca080505bb2a269ac15bb3d25d91f20dca22e72ec84cb51dce66ee248ab3",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504347",
+          "gasCostWei": "50434700000000"
+        },
+        "bid_deployer": {
+          "hash": "0x886dfb780633ce8608311b7540c1168a7a190d47c60a7fbf3a11823059311d49",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0x58bf548ff8375418d6fc98cee57bb03785db7a46a19f4b353d9d548fe58f479c",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0x9d9830bb54390c96ff3cb5b0a8da29cd7016d85a73b1d3cb7a3cea0fd6260519",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "128218",
+          "gasCostWei": "12821800000000"
+        },
+        "refund_bidder2": {
+          "hash": "0xf91f5001d0f4bf0192cc62d6eb8949c3e54beb2c380d749d6b80ea4985d669f1",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0x6f44f7fd5766010321cd11e1ba34fb0029c513b36172f855b69b9d7bee0fadba",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "FAIL (Missing or invalid parameters.\nDouble check you have provided the correct parameters.\n\nURL: https://bsc-testnet-dataseed.bnbchain.org\nRequest body: {\"method\":\"eth_getBalance\",\"params\":[\"0x17530d230CD746CDfb190192D16CCB99dC90d939\",\"0x8e0dca6\"]}\n\nDetails: missing trie node\nVersion: viem@2.58.13)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=13 category=3 nextIdeaId=15 active=false)",
+        "unlock L1 chia 95/5": "FAIL (không kiểm chứng lại được: Missing or invalid parameters.\nDouble check you have provided the correct parameters.\n\nURL: https://bsc-testnet-dataseed.bnbchain.org\nRequest body: {\"method\":\"eth_getBalance\",\"params\":[\"0x339b628c7C445B034DA81796eE9663C05208B5f4\",\"0x8e0dcaa\"]}\n\nDetails: missing trie node\nVersion: viem@2.58.13)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng 0.00019/0.00001)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng 0.000475/0.000025)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=14 category=10 nextIdeaId=15 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=5 endTime=2026-12-17T06:29:59.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=deployer index=1 cents=21332 (kỳ vọng deployer/21332))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(bidder2)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [
+        "listUnlock listingFee về platform: FAIL (Missing or invalid parameters.\nDouble check you have provided the correct parameters.\n\nURL: https://bsc-testnet-dataseed.bnbchain.org\nRequest body: {\"method\":\"eth_getBalance\",\"params\":[\"0x17530d230CD746CDfb190192D16CCB99dC90d939\",\"0x8e0dca6\"]}\n\nDetails: missing trie node\nVersion: viem@2.58.13)",
+        "unlock L1 chia 95/5: FAIL (không kiểm chứng lại được: Missing or invalid parameters.\nDouble check you have provided the correct parameters.\n\nURL: https://bsc-testnet-dataseed.bnbchain.org\nRequest body: {\"method\":\"eth_getBalance\",\"params\":[\"0x339b628c7C445B034DA81796eE9663C05208B5f4\",\"0x8e0dcaa\"]}\n\nDetails: missing trie node\nVersion: viem@2.58.13)"
+      ],
+      "listUnlockId": "13",
+      "listAuctionId": "14",
+      "auctionId": "5",
+      "endTime": 1797488999,
+      "bids": {
+        "lowCents": "10400",
+        "highCents": "21332",
+        "expectedWinner": "deployer",
+        "expectedWinnerIndex": 1
+      },
+      "decrypt": {
+        "winningCents": "21332",
+        "winnerIndex": "1",
+        "winnerRole": "deployer"
+      },
+      "done": false
+    },
+    "5": {
+      "round": 5,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x53bb6ef0c2c5f853dd26c02a4dd36e322da1334c11c76edfb1c85bea1fa41207",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265686",
+          "gasCostWei": "26568600000000"
+        },
+        "unlockL1": {
+          "hash": "0x52b924f3b846d451f5f772d1ba794ca264391f4909af531d0fb74b02b59077b1",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0xe67011b1c1334055888cdda8757dded90bef2ed2127026713b10ce145a531093",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x23737b6e79150e1a5107a09e2bd49ced14eed1a60efb4aa04dca249d15db4da5",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x422d950fff775b5f650fc9b85afa99c3e4e2aba90fbd50c1578b114c82747011",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287932",
+          "gasCostWei": "28793200000000"
+        },
+        "createAuction": {
+          "hash": "0xa5f544d08afd025fb225e3c8f3b964216abd19b44a402d53a92aef81a434861d",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x541ef810873e94636775d5320f089f651465620c4a53b64f6d6e8ead25044b82",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504347",
+          "gasCostWei": "50434700000000"
+        },
+        "bid_deployer": {
+          "hash": "0x16376f77ed61b7962ba12444ffd9018192a6c6ac30d3ccb9bfc6c4b9fb4624be",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489223",
+          "gasCostWei": "48922300000000"
+        },
+        "closeAuction": {
+          "hash": "0xd64107280ca7d90944a0d8ad0ca44dd70ae18a0009ae0afc552fce9afaaefd80",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0xd42148cbbf893be9fb0a411d2b805016aa4d4070e1f4286cc590b09c0ee7915f",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "130706",
+          "gasCostWei": "13070600000000"
+        },
+        "refund_bidder2": {
+          "hash": "0xb0948ffc008c8dab095653d209057070dd0a8ebf4866156414eb6bd8c81c134b",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0xbd472e7b4fa5a498f65689893e1e09369ee086da541f073b9c8f8ef8fbfc9df9",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=15 category=4 nextIdeaId=16 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=16 category=11 nextIdeaId=17 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=6 endTime=2026-12-17T06:32:38.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=bidder2 index=0 cents=21665 (kỳ vọng bidder2/21665))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(deployer)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "15",
+      "listAuctionId": "16",
+      "auctionId": "6",
+      "endTime": 1797489158,
+      "bids": {
+        "lowCents": "10500",
+        "highCents": "21665",
+        "expectedWinner": "bidder2",
+        "expectedWinnerIndex": 0
+      },
+      "decrypt": {
+        "winningCents": "21665",
+        "winnerIndex": "0",
+        "winnerRole": "bidder2"
+      },
+      "done": true
+    },
+    "6": {
+      "round": 6,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x2b7dc2d3d643fc4909e516370f1eb7a4817abaa340084930d17904231edaff1d",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265698",
+          "gasCostWei": "26569800000000"
+        },
+        "unlockL1": {
+          "hash": "0x55c0151837fa55e55e0625c5b1d31cf2410b1043067022dd869aea2877bbe7f8",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0x09740cd0f5c9d9d29d5b140367229415855e397ecdabecbed82960928b2f9188",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x9c83349746f48afe49ff1448d3c0b1696ef3a026ee87609655c30ca2f8831dfe",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0xe9a601eb1a2d5d3f14c685aa67864fb4bdaa180e4bdfbaa7a18e484ed574a0c5",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0x8a76525efa197af8c82889e8e7213bb0a5ccc0f51b4f905bfea355cf71ac3b18",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x9649773592482e7838b0400deebcd657eaa78351e7c33231c0de1d10b3cb2b81",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504359",
+          "gasCostWei": "50435900000000"
+        },
+        "bid_deployer": {
+          "hash": "0x5440d6f320fd53a0339c90bc4247e76c82eb83f1d5bdebb4d4ebb61190ad47e5",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0xbab08f3944a67b8b9417647a2f1c82065255545ab3a746be11e1cc83f084ec5f",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0x2556478b6acf2949977ed1e39e8ee63ef52004cf95543832ad71fdd3ea7f5e03",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "128218",
+          "gasCostWei": "12821800000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x0b8255256cabd66fa6f55f586750df58e031790bc398db2574e0c51e2d80f323",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0x4d9cda78ac23b86a9209d45c38206f040a533dbfea86ec9c022e272bcc8753bf",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=17 category=5 nextIdeaId=18 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=18 category=12 nextIdeaId=19 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=7 endTime=2026-12-17T06:34:24.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=deployer index=1 cents=21998 (kỳ vọng deployer/21998))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(bidder2)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "17",
+      "listAuctionId": "18",
+      "auctionId": "7",
+      "endTime": 1797489264,
+      "bids": {
+        "lowCents": "10600",
+        "highCents": "21998",
+        "expectedWinner": "deployer",
+        "expectedWinnerIndex": 1
+      },
+      "decrypt": {
+        "winningCents": "21998",
+        "winnerIndex": "1",
+        "winnerRole": "deployer"
+      },
+      "done": true
+    },
+    "7": {
+      "round": 7,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x9cfcc72d442008b82075db0f0700f9cf3d3bea9c0dad96bcbf77a368da59997b",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265686",
+          "gasCostWei": "26568600000000"
+        },
+        "unlockL1": {
+          "hash": "0xcb70e87f301ed59b21c48430a11be07943c3a8087da63d074b9b3169f6c35eee",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0x4ce03cb13e91c72592f1a16ab7de4c20c901e596d13f7e884dc7a95aee63910d",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x1602dcd2218d28f10649a0176efa94865dd982b312b093270610650f8d485639",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0xbf9764a8a691877e31678493d8ce0acf8a092676a0f83002236306e915b6ed7c",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0xb7f9eccc97b7a53f72edab851bd4bf26911a7ecdf9017b270510c98936b3c2a6",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x168c84d236f09576796893d484e4a13fc2f626de390dbd7693c85f4de4219594",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504323",
+          "gasCostWei": "50432300000000"
+        },
+        "bid_deployer": {
+          "hash": "0x95aaa095a36c85dbe6dadc4b44b276511321398e71516cc75cfc55d1715d0900",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489235",
+          "gasCostWei": "48923500000000"
+        },
+        "closeAuction": {
+          "hash": "0x187cc4b75c7bfaca49f0eee1e871e0bb55fd064e9992d7c427b37ddc4c9a90f5",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0x2c2bd40a98d4cf4b0947b6589779c63681aa00cae6f86012f9e9ea3630122f8b",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "130706",
+          "gasCostWei": "13070600000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x1a34890042f92108d11b7410d48f6d9d13c5242414aed80ef41141bfada8a41a",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0x547364c075a8232845d4d90441e766ad5210b181cfb34e77f9b2db0a4771e14d",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=19 category=6 nextIdeaId=20 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=20 category=13 nextIdeaId=21 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=8 endTime=2026-12-17T06:35:32.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=bidder2 index=0 cents=22331 (kỳ vọng bidder2/22331))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(deployer)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "19",
+      "listAuctionId": "20",
+      "auctionId": "8",
+      "endTime": 1797489332,
+      "bids": {
+        "lowCents": "10700",
+        "highCents": "22331",
+        "expectedWinner": "bidder2",
+        "expectedWinnerIndex": 0
+      },
+      "decrypt": {
+        "winningCents": "22331",
+        "winnerIndex": "0",
+        "winnerRole": "bidder2"
+      },
+      "done": true
+    },
+    "8": {
+      "round": 8,
+      "txs": {
+        "listUnlock": {
+          "hash": "0xf4bc4aae72bf49a93473abded598de42e6940711f7976b95a670c472c5686e97",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265686",
+          "gasCostWei": "26568600000000"
+        },
+        "unlockL1": {
+          "hash": "0x4aff0c5da9f41ca97059332fce9e50023fc33e2dd4b8e7e1c2dfd7df4f2a5a86",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0xbf3a1b493dd4b79224306773a99d3ab201c5b23ec6e4217a4362370b29172760",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x9ec25fb5e0e28dfbc0b8b0fc8d4fd5e774a1d4c0accc67a95561a372019f47ba",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x633dbb8b6cd91ed96f4c16040b1faf542909562b48285e3e6a0e3c36a78aa85e",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "createAuction": {
+          "hash": "0xf6419fdbc1c90699975607e9c28e0289b4d6a2a8b85d5c085c2d0169937b4c2e",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0xedd97e02594c8113363d1af553aada5434c9820099d93ee23128daff3238100d",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504359",
+          "gasCostWei": "50435900000000"
+        },
+        "bid_deployer": {
+          "hash": "0x6b9309bec8fc4a70e5bacddb75553b65ce886003a0fdac38ec7833e842f39799",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0xdd21ef9a9072970b979497ffda17a9369485175f27b6a99a02953d374af8cf96",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0x6b6db7a2c93afbda57364d63e196f0082dfaed65c181c49e97c26673ab6c83d5",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "128218",
+          "gasCostWei": "12821800000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x86672add6b0498d8f230b4919b16fa5ad6b3f4c23004f2908e8671a0cec842d9",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0x0a69801186f232bf5a0e0bd286afb2219580a8f4e5d8bf8769bdef7ce56ccd18",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=21 category=7 nextIdeaId=22 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=22 category=14 nextIdeaId=23 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=9 endTime=2026-12-17T06:37:12.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=deployer index=1 cents=22664 (kỳ vọng deployer/22664))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(bidder2)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "21",
+      "listAuctionId": "22",
+      "auctionId": "9",
+      "endTime": 1797489432,
+      "bids": {
+        "lowCents": "10800",
+        "highCents": "22664",
+        "expectedWinner": "deployer",
+        "expectedWinnerIndex": 1
+      },
+      "decrypt": {
+        "winningCents": "22664",
+        "winnerIndex": "1",
+        "winnerRole": "deployer"
+      },
+      "done": true
+    },
+    "9": {
+      "round": 9,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x139acbb1f928450595830c2511002df65648f0cceb7a534219cf12b4389c3398",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "265698",
+          "gasCostWei": "26569800000000"
+        },
+        "unlockL1": {
+          "hash": "0x226047da76fb1fac2fe8345952c37bd85cb4551250a0377dfd6a914744131ca9",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "101717",
+          "gasCostWei": "10171700000000"
+        },
+        "unlockL2": {
+          "hash": "0x8411ff4af1d5a16d19ebfbace17bdd90f26b5cd3f8502c4d2847b52cc01ade75",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "84644",
+          "gasCostWei": "8464400000000"
+        },
+        "buyFull": {
+          "hash": "0x20f7f434157a5f36b048d04c3ade5e94cd5dffb3461dc2e31ccf69dd9e6fb7c0",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "85425",
+          "gasCostWei": "8542500000000"
+        },
+        "listAuction": {
+          "hash": "0x53ec3da83536225bb2a23b5448dc2ecebc84f68cfa477889b54411fe9f68d00d",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "268020",
+          "gasCostWei": "26802000000000"
+        },
+        "createAuction": {
+          "hash": "0x61aeefa748fda4117437ac576145d7dca1cabf771341c138ba6fd232211e0c2c",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "283305",
+          "gasCostWei": "28330500000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x8080096d3bb71da79ff20257a0764c230f78aa80672adb7f3ca51dc5a0f771ba",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504359",
+          "gasCostWei": "50435900000000"
+        },
+        "bid_deployer": {
+          "hash": "0x63472bdc075931c5f75274b6fb40b12e31f2a4711ca55562b3b8102218a90fbf",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0x2cd020c7ff29f0bfb768264116828b5612b3301e8be30e1f72a5102e8069db19",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0xc30bacfe5a6668868f3ddc301259e7b478df05d95039e5716427b3f430a30f32",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "130706",
+          "gasCostWei": "13070600000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x0f8843d8b17f67be058d5d134debc5bcebc5bcb171e93c0e8a928d7f72a126fe",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0xd8cc160c76e685981946c715ac1f808770b29c55e6df43c088b79ff04a285447",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=23 category=8 nextIdeaId=24 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=24 category=0 nextIdeaId=25 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=10 endTime=2026-12-17T06:38:50.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=bidder2 index=0 cents=22997 (kỳ vọng bidder2/22997))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(deployer)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "23",
+      "listAuctionId": "24",
+      "auctionId": "10",
+      "endTime": 1797489530,
+      "bids": {
+        "lowCents": "10900",
+        "highCents": "22997",
+        "expectedWinner": "bidder2",
+        "expectedWinnerIndex": 0
+      },
+      "decrypt": {
+        "winningCents": "22997",
+        "winnerIndex": "0",
+        "winnerRole": "bidder2"
+      },
+      "done": true
+    },
+    "10": {
+      "round": 10,
+      "txs": {
+        "listUnlock": {
+          "hash": "0x3882c48e6a183b1bd6b3b807e71c6125a29670a47f9693691df937d90d65f713",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "287944",
+          "gasCostWei": "28794400000000"
+        },
+        "unlockL1": {
+          "hash": "0x9bc8a9d8183b3ad57bda603ac9cdeb11a1ae7da144df1042c502b85a6661dbc3",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "103777",
+          "gasCostWei": "10377700000000"
+        },
+        "unlockL2": {
+          "hash": "0x2dfbdb79f5a7862ae94fa74b52287c4bb124bb9f54714c4dc2825d5aa4798716",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "86704",
+          "gasCostWei": "8670400000000"
+        },
+        "buyFull": {
+          "hash": "0xac87c0618ad289c60bde739b315ff0e45811cd0eb7140a9e016a8e13e442a470",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "87485",
+          "gasCostWei": "8748500000000"
+        },
+        "listAuction": {
+          "hash": "0x073c7f9c86ad32dfe9f882e935d05d94d10f1dc693861ddf59dfc44ebdae4c18",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "310225",
+          "gasCostWei": "31022500000000"
+        },
+        "createAuction": {
+          "hash": "0x92be59ce6cdbc9afdfc5524ce1d924303d31297b60e560473e1ed3169ce5cf0c",
+          "by": "bidder1",
+          "status": "success",
+          "gasUsed": "285476",
+          "gasCostWei": "28547600000000"
+        },
+        "bid_bidder2": {
+          "hash": "0x5f05244deeae7fa519ad2e498ad62db25ef844079aa2c80828cdc3ddc021317e",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "504347",
+          "gasCostWei": "50434700000000"
+        },
+        "bid_deployer": {
+          "hash": "0xf936f81f342d8faede5ad1f1023637795eea15200f1bb03c7302223c8c14b462",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "489259",
+          "gasCostWei": "48925900000000"
+        },
+        "closeAuction": {
+          "hash": "0xdeeda0490e196c89dc3b4f263e583e2aa199d0eef6d21a41a87d8698c0ea9061",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "138592",
+          "gasCostWei": "13859200000000"
+        },
+        "settle": {
+          "hash": "0x315fc234c2ecece1d78f70cf1737c3524f0cd7bd84a772955c0d331ad16d355d",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "130389",
+          "gasCostWei": "13038900000000"
+        },
+        "refund_bidder2": {
+          "hash": "0x050659e03d97ada7cc3eaa267c5e6bb93ef7377cc44bdb454ea77badb74cec55",
+          "by": "bidder2",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        },
+        "refund_deployer": {
+          "hash": "0x4e4ae6ed92832c6c7512977eabedefb331a357dae2ac55b77d6ba9c46ee7236e",
+          "by": "deployer",
+          "status": "success",
+          "gasUsed": "32883",
+          "gasCostWei": "3288300000000"
+        }
+      },
+      "checks": {
+        "listUnlock listingFee về platform": "OK (+0.001 tBNB)",
+        "listUnlock Explore getIdea/nextIdeaId": "OK (ideaId=25 category=9 nextIdeaId=26 active=true)",
+        "unlock L1 chia 95/5": "OK (seller +0.000095 / platform +0.000005 tBNB, kỳ vọng seller +0.000095 / platform +0.000005 tBNB)",
+        "accessLevel sau L1 = 1": "OK",
+        "unlock L2 chia 95/5": "OK (seller +0.00019 / platform +0.00001 tBNB, kỳ vọng seller +0.00019 / platform +0.00001 tBNB)",
+        "accessLevel sau L2 = 2": "OK",
+        "buyFull L3 chia 95/5": "OK (seller +0.000475 / platform +0.000025 tBNB, kỳ vọng seller +0.000475 / platform +0.000025 tBNB)",
+        "accessLevel sau L3 = 3 + soldExclusive": "OK",
+        "listAuction listingFee về platform": "OK (+0.001 tBNB)",
+        "listAuction Explore getIdea/nextIdeaId": "OK (ideaId=26 category=1 nextIdeaId=27 active=true)",
+        "auction bidderCount = 2": "OK (auctionId=11 endTime=2026-12-17T06:40:30.000Z)",
+        "public-decrypt winner đúng người bid cao": "OK (winner=deployer index=1 cents=23330 (kỳ vọng deployer/23330))",
+        "settle chia 95/5": "OK (seller +0.00038 / platform +0.00002 tBNB, kỳ vọng seller +0.00038 / platform +0.00002 tBNB)",
+        "winner accessLevel = 3, loser = 0, idea soldExclusive": "OK (winner=3 loser(bidder2)=0)",
+        "hoàn collateral bidder2": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "hoàn collateral deployer": "OK (nhận ròng+gas=0.0001 tBNB)",
+        "auction closed+settled": "OK"
+      },
+      "errors": [],
+      "listUnlockId": "25",
+      "listAuctionId": "26",
+      "auctionId": "11",
+      "endTime": 1797489630,
+      "bids": {
+        "lowCents": "11000",
+        "highCents": "23330",
+        "expectedWinner": "deployer",
+        "expectedWinnerIndex": 1
+      },
+      "decrypt": {
+        "winningCents": "23330",
+        "winnerIndex": "1",
+        "winnerRole": "deployer"
+      },
+      "done": true
+    }
+  },
+  "preflight": {
+    "at": "2026-12-17T06:28:13.794Z",
+    "rpc": "https://bsc-testnet-dataseed.bnbchain.org",
+    "gasPriceWei": "100000000",
+    "listingFeeWei": "1000000000000000",
+    "feeBps": "500",
+    "balancesWei": {
+      "deployer": "63621470600000000",
+      "bidder1": "14013254500000000",
+      "bidder2": "20708354300000000"
+    },
+    "gasEstimate10Wei": "2446579000000000",
+    "budgetOk": true
+  },
+  "finishedAt": "2026-12-17T06:40:59.454Z",
+  "finalBalancesWei": {
+    "deployer": "73843126800000000",
+    "bidder1": "9488413700000000",
+    "bidder2": "14060178200000000"
+  },
+  "nextIdeaIdFinal": "27",
+  "nextAuctionIdFinal": "12"
+}

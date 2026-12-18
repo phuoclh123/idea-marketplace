@@ -1,0 +1,113 @@
+"use client";
+import { useMemo } from "react";
+import { useReadContract, useReadContracts } from "wagmi";
+import { formatEther } from "viem";
+import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
+import { demoToListing, type Listing } from "@/lib/listing";
+import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
+import { shortAddr } from "./ui";
+import { useLang } from "@/lib/i18n";
+
+export const trimNum = (v: string) =>
+  v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v;
+
+const ZERO = "0x0000000000000000000000000000000000000000";
+
+/**
+ * Shared listing loader: on-chain ideas from IdeaRegistry (prices, status,
+ * seller, createdAt are real) merged with labelled DEMO metadata for the
+ * seed ids that have public demo content. Plain on-chain listings keep only
+ * what the chain exposes — optional fields stay absent, never invented.
+ * When contracts are not configured, falls back to the DEMO seed listings.
+ */
+export function useListings(limit = 50) {
+  const { lang, t } = useLang();
+  const {
+    data: nextId,
+    isLoading: loadingCount,
+    isError: countError,
+    refetch: refetchCount,
+  } = useReadContract({
+    address: REGISTRY_ADDRESS,
+    abi: registryAbi,
+    functionName: "nextIdeaId",
+    query: { enabled: CONTRACTS_DEPLOYED },
+  });
+  const count = nextId ? Number(nextId) - 1 : 0;
+  const {
+    data: ideas,
+    isLoading: loadingIdeas,
+    isError: ideasError,
+  } = useReadContracts({
+    contracts: Array.from({ length: Math.min(count, limit) }, (_, i) => ({
+      address: REGISTRY_ADDRESS!,
+      abi: registryAbi,
+      functionName: "getIdea" as const,
+      args: [BigInt(i + 1)] as const,
+    })),
+    query: { enabled: CONTRACTS_DEPLOYED && count > 0 },
+  });
+
+  const listings: Listing[] = useMemo(() => {
+    if (!CONTRACTS_DEPLOYED) return DEMO_IDEAS.map(demoToListing);
+    if (!ideas) return [];
+    const out: Listing[] = [];
+    ideas.forEach((r, i) => {
+      const idea = r.result as unknown as
+        | {
+            creator: string;
+            category: number;
+            level1Price: bigint;
+            level2Price: bigint;
+            fullPrice: bigint;
+            createdAt: bigint;
+            active: boolean;
+            soldExclusive: boolean;
+          }
+        | undefined;
+      if (!idea || idea.creator === ZERO) return;
+      const demo = demoById(i + 1);
+      const l1 = formatEther(idea.level1Price);
+      const l2 = formatEther(idea.level2Price);
+      const full = formatEther(idea.fullPrice);
+      out.push({
+        id: i + 1,
+        categoryIndex: idea.category,
+        hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
+        isDemo: Boolean(demo),
+        quality: demo ? demo.quality : null,
+        sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
+        sellerAddress: idea.creator,
+        deals: demo ? demo.deals : null,
+        status: idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive",
+        createdAt: Number(idea.createdAt),
+        // Public demo metadata only for labelled seed listings.
+        problem: demo?.problem,
+        targetMarket: demo?.targetMarket,
+        businessModel: demo?.businessModel,
+        keywords: demo?.keywords,
+        dealType: demo?.dealType,
+        readiness: demo?.readiness,
+        complexity: demo?.feasibility.complexity,
+        mvpTime: demo?.feasibility.mvpTime,
+        commercialPotential: demo?.commercialPotential,
+        price: { l1: Number(l1), l2: Number(l2), full: Number(full) },
+        priceLabel: {
+          l1: `${trimNum(l1)} tBNB`,
+          l2: `${trimNum(l2)} tBNB`,
+          full: `${trimNum(full)} tBNB`,
+        },
+      });
+    });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ideas, lang]);
+
+  return {
+    listings,
+    count,
+    loading: CONTRACTS_DEPLOYED && (loadingCount || (count > 0 && loadingIdeas)),
+    rpcError: CONTRACTS_DEPLOYED && (countError || ideasError),
+    refetch: refetchCount,
+  };
+}

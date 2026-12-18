@@ -128,8 +128,8 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 1. On-chain KMS decryption-proof verification in `settle()`; bind paid amount to winning bid.
 2. Confidential-token settlement (wrap/transfer) so payment amounts are encrypted too.
 3. IPFS/object-storage ciphertext hosting with per-buyer envelope key release gated by on-chain access level.
-4. Private deal room (encrypted negotiation), reputation system, licensing tiers.
-5. Idea bounties, royalty marketplace, corporate subscriptions, agent API.
+4. Private deal room (encrypted negotiation), licensing tiers — **planned, not yet implemented**.
+5. Idea bounties, idea journal, royalty marketplace, corporate subscriptions, agent API — **planned**.
 
 ## Security rules we hold
 
@@ -137,3 +137,11 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 - Losing bids are never decrypted or revealed.
 - Only `EscrowManager` can grant access levels or mark an exclusive sale in the registry.
 - No private keys in the repository. Platform fee 5% (500 bps, capped at 2000 bps in code).
+
+
+## V2 advisor upgrade (Phase 0–2)
+
+- Full audit: `docs/AUDIT_V2.md` (working / partial / demo / broken / missing / security).
+- Idea Detail is an investment-style dossier (problem, solution overview, target market, business model, feasibility, competitive landscape, commercial opportunity, locked levels). Demo listings carry illustrative structured data labelled DEMO; on-chain listings without public metadata say so — nothing is invented.
+- Transparent client-side Idea Scoring from public data only (10 criteria, reasons, missing fields shown; estimate, not an investment guarantee) and an Idea Hunter that ranks live listings against capital/skills/category/time with match reasons.
+- Seller profiles are derived from on-chain listings/sales only. Deal Room, Bounty and Journal remain roadmap items and are labelled planned in the UI.

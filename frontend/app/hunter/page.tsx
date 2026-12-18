@@ -1,0 +1,360 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { CATEGORIES, categoryName } from "@/lib/categories";
+import { demoById } from "@/lib/demoIdeas";
+import type { Listing } from "@/lib/listing";
+import { useListings } from "@/components/useListings";
+import IdeaCard from "@/components/IdeaCard";
+import { EmptyState, ErrorState, SkeletonCard } from "@/components/ui";
+import { CONTRACTS_DEPLOYED } from "@/lib/contracts";
+import { useLang } from "@/lib/i18n";
+
+type Profile = {
+  capital: string;
+  category: string; // "" = any, else index
+  skills: string;
+  team: "" | "solo" | "small" | "large";
+  market: string;
+  businessModel: "" | "subscription" | "license" | "commission" | "marketplace" | "fee";
+  maxWeeks: string; // "" = any
+  risk: "" | "low" | "medium" | "high";
+};
+const EMPTY: Profile = {
+  capital: "", category: "", skills: "", team: "", market: "",
+  businessModel: "", maxWeeks: "", risk: "",
+};
+
+const BM_TERMS: Record<Exclude<Profile["businessModel"], "">, string[]> = {
+  subscription: ["subscription", "saas", "monthly", "season pass"],
+  license: ["license", "licensing", "sdk"],
+  commission: ["commission", "revenue share", "rev share"],
+  marketplace: ["marketplace", "platform"],
+  fee: ["per ", "fee", "per-shipment", "per-title", "per-use"],
+};
+
+function mvpWeeks(mvpTime?: string): number | null {
+  if (!mvpTime) return null;
+  const nums = mvpTime.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (!nums.length) return null;
+  const v = Math.max(...nums);
+  if (/month/i.test(mvpTime)) return v * 4.33;
+  if (/year/i.test(mvpTime)) return v * 52;
+  return v;
+}
+const tokens = (s: string) =>
+  s.toLowerCase().split(/[,;/]|\s+and\s+/).map((x) => x.trim()).filter((x) => x.length >= 3);
+
+type Ranked = { listing: Listing; score: number; reasons: string[]; missing: string[] };
+
+export default function Hunter() {
+  const { lang, t } = useLang();
+  const [p, setP] = useState<Profile>(EMPTY);
+  const { listings, loading, rpcError, refetch } = useListings(50);
+  const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
+  const set = (patch: Partial<Profile>) => setP((prev) => ({ ...prev, ...patch }));
+
+  const hasInput = Boolean(
+    p.capital.trim() || p.category !== "" || p.skills.trim() || p.team ||
+    p.market.trim() || p.businessModel || p.maxWeeks || p.risk,
+  );
+
+  const ranked: Ranked[] = useMemo(() => {
+    if (!hasInput) return [];
+    const capital = p.capital.trim() === "" ? null : Number(p.capital);
+    const wanted = [...tokens(p.skills), ...tokens(p.market)];
+    const maxWeeks = p.maxWeeks === "" ? null : Number(p.maxWeeks);
+
+    const scoreOne = (l: Listing): Ranked => {
+      let score = 0;
+      let possible = 0;
+      const reasons: string[] = [];
+      const missing: string[] = [];
+      const demo = l.isDemo ? demoById(l.id) : undefined;
+      const hay = [
+        demo?.title ?? "", l.hook, l.problem ?? "", (l.keywords ?? []).join(" "),
+        l.businessModel ?? "", l.targetMarket ?? "", demo?.feasibility.skills ?? "",
+      ].join(" ").toLowerCase();
+
+      // Category / industry (25)
+      if (p.category !== "") {
+        possible += 25;
+        if (l.categoryIndex === Number(p.category)) {
+          score += 25;
+          reasons.push(t("hunter.reasonCategory"));
+        }
+      }
+      // Skills + market keyword overlap (25)
+      if (wanted.length) {
+        possible += 25;
+        if (!l.keywords?.length && !l.problem && !l.businessModel && !l.targetMarket) {
+          missing.push(t("hunter.missKeywords"));
+        } else {
+          const hits = [...new Set(wanted.filter((w) => hay.includes(w)))];
+          if (hits.length) {
+            score += Math.min(25, hits.length * 9);
+            reasons.push(t("hunter.reasonKeywords", { words: hits.slice(0, 4).join(", ") }));
+          }
+        }
+      }
+      // Complexity vs risk tolerance + team size (20)
+      if (p.risk || p.team) {
+        possible += 20;
+        if (!l.complexity) {
+          missing.push(t("hunter.missComplexity"));
+        } else {
+          const rank = { Low: 1, Medium: 2, High: 3 }[l.complexity];
+          const riskCap = p.risk === "low" ? 1 : p.risk === "medium" ? 2 : 3;
+          const teamCap = p.team === "solo" ? 2 : p.team === "small" ? 3 : 3;
+          const cap = Math.min(p.risk ? riskCap : 3, p.team ? teamCap : 3);
+          if (rank <= cap) {
+            score += rank === cap ? 16 : 20;
+            reasons.push(
+              t("hunter.reasonComplexity", { complexity: t(`complexity.${l.complexity.toLowerCase()}`) }),
+            );
+          } else if (rank === cap + 1) {
+            score += 6;
+          }
+        }
+      }
+      // MVP timeline (15)
+      if (maxWeeks !== null) {
+        possible += 15;
+        const weeks = mvpWeeks(l.mvpTime);
+        if (weeks === null) {
+          missing.push(t("hunter.missMvp"));
+        } else if (weeks <= maxWeeks) {
+          score += 15;
+          reasons.push(t("hunter.reasonMvp", { mvp: l.mvpTime ?? "" }));
+        } else if (weeks <= maxWeeks * 1.5) {
+          score += 6;
+        }
+      }
+      // Business model (15)
+      if (p.businessModel) {
+        possible += 15;
+        if (!l.businessModel) {
+          missing.push(t("hunter.missBusiness"));
+        } else {
+          const bm = l.businessModel.toLowerCase();
+          const term = BM_TERMS[p.businessModel].find((x) => bm.includes(x));
+          if (term) {
+            score += 15;
+            reasons.push(t("hunter.reasonBusiness", { model: term.trim() }));
+          }
+        }
+      }
+      // Capital vs full price (20) — over-capital is stated, not hidden.
+      if (capital !== null && Number.isFinite(capital) && capital > 0) {
+        possible += 20;
+        if (l.price.full <= capital) {
+          score += 20;
+          reasons.push(t("hunter.reasonPrice", { price: l.price.full, capital, unit }));
+        } else {
+          reasons.push(t("hunter.reasonOverCapital", { price: l.price.full, capital, unit }));
+        }
+      }
+      if (!l.targetMarket && p.market.trim()) missing.push(t("hunter.missTarget"));
+
+      return {
+        listing: l,
+        score: possible ? Math.round((score / possible) * 100) : 0,
+        reasons,
+        missing: [...new Set(missing)],
+      };
+    };
+
+    return listings
+      .map(scoreOne)
+      .sort((a, b) => b.score - a.score || (b.listing.quality ?? -1) - (a.listing.quality ?? -1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listings, p, hasInput, lang]);
+
+  const labelCls = "text-xs font-bold uppercase tracking-[.16em] text-slate-400";
+  const selectCls =
+    "input mt-2 appearance-none [&>option]:bg-ink";
+
+  return (
+    <div>
+      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#160f33] px-5 py-8 shadow-card sm:px-8">
+        <div className="grid-pattern absolute inset-0" />
+        <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("hunter.eyebrow")}</p>
+          <h1 className="mt-1.5 text-3xl font-extrabold text-white sm:text-4xl">{t("hunter.title")}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">{t("hunter.sub")}</p>
+          {!CONTRACTS_DEPLOYED && (
+            <p className="mt-2 max-w-2xl text-[13px] font-semibold text-amber-300">{t("hunter.demoFallback")}</p>
+          )}
+        </div>
+      </section>
+
+      <div className="mt-6 grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
+        {/* ------- profile form ------- */}
+        <aside className="glass rounded-3xl p-5 shadow-card lg:sticky lg:top-32" aria-label={t("hunter.formTitle")}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-extrabold text-white">{t("hunter.formTitle")}</h2>
+            {hasInput && (
+              <button onClick={() => setP(EMPTY)} className="text-[13px] font-semibold text-accent underline-offset-4 hover:underline">
+                {t("hunter.reset")}
+              </button>
+            )}
+          </div>
+          <div className="mt-5 space-y-5">
+            <label className="block">
+              <span className={labelCls}>{t("hunter.capital", { unit })}</span>
+              <input
+                value={p.capital}
+                onChange={(e) => set({ capital: e.target.value })}
+                inputMode="decimal"
+                placeholder={CONTRACTS_DEPLOYED ? "0.5" : "1000"}
+                className="input mt-2"
+              />
+              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.capitalHint")}</span>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.industry")}</span>
+              <select value={p.category} onChange={(e) => set({ category: e.target.value })} className={selectCls}>
+                <option value="">{t("hunter.anyCategory")}</option>
+                {CATEGORIES.map((c, i) => (
+                  <option key={c} value={i}>{categoryName(i, lang)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.skills")}</span>
+              <input value={p.skills} onChange={(e) => set({ skills: e.target.value })} className="input mt-2" />
+              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.skillsHint")}</span>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.market")}</span>
+              <input value={p.market} onChange={(e) => set({ market: e.target.value })} className="input mt-2" />
+              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.marketHint")}</span>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.team")}</span>
+              <select value={p.team} onChange={(e) => set({ team: e.target.value as Profile["team"] })} className={selectCls}>
+                <option value="">{t("hunter.teamAny")}</option>
+                <option value="solo">{t("hunter.teamSolo")}</option>
+                <option value="small">{t("hunter.teamSmall")}</option>
+                <option value="large">{t("hunter.teamLarge")}</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.businessModel")}</span>
+              <select
+                value={p.businessModel}
+                onChange={(e) => set({ businessModel: e.target.value as Profile["businessModel"] })}
+                className={selectCls}
+              >
+                <option value="">{t("hunter.bmAny")}</option>
+                <option value="subscription">{t("hunter.bmSubscription")}</option>
+                <option value="license">{t("hunter.bmLicense")}</option>
+                <option value="commission">{t("hunter.bmCommission")}</option>
+                <option value="marketplace">{t("hunter.bmMarketplace")}</option>
+                <option value="fee">{t("hunter.bmFee")}</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.time")}</span>
+              <select value={p.maxWeeks} onChange={(e) => set({ maxWeeks: e.target.value })} className={selectCls}>
+                <option value="">{t("hunter.timeAny")}</option>
+                {[8, 13, 26, 52].map((w) => (
+                  <option key={w} value={w}>{t("hunter.timeWeeks", { weeks: w })}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className={labelCls}>{t("hunter.risk")}</span>
+              <select value={p.risk} onChange={(e) => set({ risk: e.target.value as Profile["risk"] })} className={selectCls}>
+                <option value="">{t("hunter.riskAny")}</option>
+                <option value="low">{t("hunter.riskLow")}</option>
+                <option value="medium">{t("hunter.riskMedium")}</option>
+                <option value="high">{t("hunter.riskHigh")}</option>
+              </select>
+            </label>
+          </div>
+          <p className="mt-5 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-slate-400">
+            {t("hunter.estimateNote")}
+          </p>
+        </aside>
+
+        {/* ------- results ------- */}
+        <section className="min-w-0" aria-label={t("hunter.resultsTitle")}>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="text-xl font-extrabold text-white">{t("hunter.resultsTitle")}</h2>
+            {hasInput && !loading && !rpcError && (
+              <p className="text-sm text-slate-400" role="status">{t("hunter.resultsCount", { count: ranked.length })}</p>
+            )}
+          </div>
+          <div className="mt-4">
+            {loading ? (
+              <div className="grid gap-5 sm:grid-cols-2" aria-label={t("hunter.loading")}>
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <SkeletonCard key={i} />
+                ))}
+              </div>
+            ) : rpcError ? (
+              <ErrorState
+                title={t("hunter.errorTitle")}
+                body={t("hunter.errorBody")}
+                action={
+                  <button onClick={() => refetch()} className="btn-primary px-5 py-2.5 text-sm">
+                    {t("seller.retry")}
+                  </button>
+                }
+              />
+            ) : !hasInput ? (
+              <EmptyState title={t("hunter.noInputTitle")} body={t("hunter.noInputBody")} />
+            ) : (
+              <ol className="space-y-5">
+                {ranked.map((r, i) => (
+                  <li key={r.listing.id} className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                    <IdeaCard listing={r.listing} />
+                    <div className="glass min-w-0 rounded-3xl p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-mono text-sm font-extrabold text-slate-400">#{i + 1}</p>
+                        <p className="rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-sm font-extrabold text-white">
+                          {t("hunter.matchScore")} {r.score}/100
+                        </p>
+                      </div>
+                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[.07]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-accent via-violet2 to-mint transition-all duration-700"
+                          style={{ width: `${r.score}%` }}
+                        />
+                      </div>
+                      <h3 className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-slate-400">
+                        {t("hunter.whyMatch")}
+                      </h3>
+                      {r.reasons.length ? (
+                        <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-slate-300">
+                          {r.reasons.map((reason) => (
+                            <li key={reason} className="flex gap-2">
+                              <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-mint" />
+                              <span className="min-w-0">{reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-[13px] text-slate-500">{t("hunter.noReasons")}</p>
+                      )}
+                      {r.missing.length > 0 && (
+                        <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200/90">
+                          {t("hunter.missingData", { fields: r.missing.join(", ") })}
+                        </p>
+                      )}
+                      <Link href={`/idea/${r.listing.id}`} className="btn-ghost mt-4 w-full px-4 py-2.5 text-sm">
+                        {t("card.viewIdea")} #{r.listing.id}
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

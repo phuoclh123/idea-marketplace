@@ -7,6 +7,7 @@ import { LANGS, useLang } from "@/lib/i18n";
 const LINKS = [
   { href: "/explore", labelKey: "nav.explore", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3" },
   { href: "/auctions", labelKey: "nav.auctions", icon: "M13 3l8 8M11 5l8 8M14.5 8.5l-6 6M4 20h9M12.5 12.5L7 18" },
+  { href: "/hunter", labelKey: "nav.hunter", icon: "M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" },
   { href: "/submit", labelKey: "nav.submit", icon: "M12 5v14M5 12h14" },
 ];
 

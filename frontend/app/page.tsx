@@ -8,8 +8,10 @@ import IdeaList, { ViewModeToggle, type ListSortColumn, type ViewMode } from "@/
 import { CategoryIcon, categoryArt } from "@/components/CategoryArt";
 import { CATEGORIES, categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
+import { useListings } from "@/components/useListings";
 import { DEMO_IDEAS } from "@/lib/demoIdeas";
 import { demoToListing } from "@/lib/listing";
+import { SkeletonCard } from "@/components/ui";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, auctionAbi, registryAbi } from "@/lib/contracts";
 
 function VaultArt() {
@@ -98,13 +100,19 @@ export default function Home() {
     if (featLevel === col && featSort === "price-asc") setFeatSort("price-desc");
     else { setFeatLevel(col); setFeatSort("price-asc"); }
   };
+  const { listings, loading: listingsLoading, rpcError: listingsError } = useListings(50);
   const featured = useMemo(() => {
-    const rows = DEMO_IDEAS.map(demoToListing);
+    // Real listings (on-chain prices/status; DEMO seed metadata labelled).
+    // Default order is trending: quality score first, then newest.
+    const source = listings.length ? listings : listingsError ? DEMO_IDEAS.map(demoToListing) : [];
+    const rows = [...source].sort(
+      (a, b) => (b.quality ?? -1) - (a.quality ?? -1) || (b.createdAt ?? b.id) - (a.createdAt ?? a.id),
+    ).slice(0, 6);
     if (featSort === "quality") return [...rows].sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1));
     if (featSort === "price-asc") return [...rows].sort((a, b) => a.price[featLevel] - b.price[featLevel]);
     if (featSort === "price-desc") return [...rows].sort((a, b) => b.price[featLevel] - a.price[featLevel]);
     return rows;
-  }, [featSort, featLevel]);
+  }, [listings, listingsError, featSort, featLevel]);
   const { data: nextIdeaId, isError: ideaErr } = useReadContract({
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "nextIdeaId",
     query: { enabled: CONTRACTS_DEPLOYED },
@@ -141,8 +149,13 @@ export default function Home() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
               {t("home.heroSubPre")}<b className="text-white">{t("home.heroSubBold")}</b>{t("home.heroSubPost")}
             </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/explore" className="btn-primary px-7 py-3.5">{t("home.ctaExplore")}</Link>
+              <Link href="/submit" className="btn-ghost px-7 py-3.5">{t("home.sellIdea")}</Link>
+              <Link href="/hunter" className="btn-ghost px-7 py-3.5">{t("nav.hunter")}</Link>
+            </div>
             <form
-              className="glass-strong mt-7 flex max-w-xl items-center gap-2 rounded-full p-1.5 shadow-glow"
+              className="glass-strong mt-5 flex max-w-xl items-center gap-2 rounded-full p-1.5 shadow-glow"
               onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : "/explore"); }}
             >
               <span className="pl-3 text-slate-400" aria-hidden>
@@ -159,51 +172,31 @@ export default function Home() {
               ))}
               <Link href="/submit" className="ml-1 font-semibold text-accent underline-offset-4 transition hover:text-white hover:underline">{t("home.sealOwn")}</Link>
             </div>
-            <dl className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {stats.map(([v, k, sub]) => (
-                <div key={k} className="glass rounded-2xl px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-accent/40">
-                  <dd className="text-2xl font-extrabold text-white">{v}</dd>
-                  <dt className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">{k}</dt>
-                  <p className="text-[11px] text-slate-500">{sub}</p>
-                </div>
-              ))}
-            </dl>
           </div>
           <VaultArt />
         </div>
-      </section>
-
-      {/* ---------- TRUST STRIP ---------- */}
-      <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("home.trustAria")}>
-        {([
-          ["home.trust1Title", "home.trust1Body", "#6d7cff"],
-          ["home.trust2Title", "home.trust2Body", "#2ee6a8"],
-          ["home.trust3Title", "home.trust3Body", "#9b5cff"],
-          ["home.trust4Title", "home.trust4Body", "#f5c451"],
-        ] as const).map(([titleKey, bodyKey, c]) => (
-          <div key={titleKey} className="glass card-hover flex gap-3.5 rounded-2xl p-4">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15" style={{ background: `${c}22`, color: c }}>
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
-            </span>
-            <div className="min-w-0"><h3 className="font-bold text-white">{t(titleKey)}</h3><p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t(bodyKey)}</p></div>
-          </div>
-        ))}
       </section>
 
       {/* ---------- FEATURED ---------- */}
       <section className="mt-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.featuredEyebrow")}</p>
-            <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.featuredTitle")}</h2>
-            <p className="mt-1.5 text-sm text-slate-400">{t("home.featuredSubPre")}<span className="font-bold text-amber-300">DEMO</span>{t("home.featuredSubPost")}</p>
+            <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.trendingEyebrow")}</p>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.trendingTitle")}</h2>
+            <p className="mt-1.5 text-sm text-slate-400">
+              {listingsError ? t("home.trendingError") : t("home.trendingSub")}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <ViewModeToggle value={view} onChange={setView} />
             <Link href="/explore" className="btn-ghost px-5 py-2.5 text-sm">{t("home.browseAll")}</Link>
           </div>
         </div>
-        {view === "list" ? (
+        {listingsLoading ? (
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("home.trendingLoading")}>
+            {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+        ) : view === "list" ? (
           <div className="mt-6"><IdeaList listings={featured} sort={featSort} level={featLevel} onSortColumn={onFeatSortColumn} /></div>
         ) : view === "grid-small" ? (
           <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -285,6 +278,117 @@ export default function Home() {
           </div>
           <p className="relative mt-5 text-[13px] leading-relaxed text-slate-400">{t("home.layersNote")}</p>
         </div>
+      </section>
+
+
+      {/* ---------- WHY CREATORS / BUYERS ---------- */}
+      <section className="mt-16">
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.whyEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.whyTitle")}</h2>
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          {([
+            ["home.whyCreatorsTitle", ["home.whyCreators1", "home.whyCreators2", "home.whyCreators3"], "/submit", "home.sellIdea"],
+            ["home.whyBuyersTitle", ["home.whyBuyers1", "home.whyBuyers2", "home.whyBuyers3"], "/hunter", "home.hunterCta"],
+          ] as const).map(([titleKey, bullets, href, ctaKey]) => (
+            <div key={titleKey} className="glass card-hover min-w-0 rounded-[1.8rem] p-6 sm:p-7">
+              <h3 className="text-lg font-extrabold text-white">{t(titleKey)}</h3>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-300">
+                {bullets.map((b) => (
+                  <li key={b} className="flex gap-2.5">
+                    <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-mint" />
+                    <span className="min-w-0">{t(b)}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={href} className="btn-ghost mt-5 px-5 py-2.5 text-sm">{t(ctaKey)}</Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- PRIVACY DIAGRAM ---------- */}
+      <section className="mt-16">
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.privacyEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.privacyTitle")}</h2>
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-400">{t("home.privacySub")}</p>
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {([
+            ["home.privPublicTitle", "home.privPublicBody", "border-mint/40 bg-mint/[.07]", "text-mint"],
+            ["home.privRestrictedTitle", "home.privRestrictedBody", "border-gold/40 bg-gold/[.07]", "text-gold"],
+            ["home.privConfidentialTitle", "home.privConfidentialBody", "border-rose2/40 bg-rose2/[.07]", "text-rose2"],
+          ] as const).map(([titleKey, bodyKey, cls, tone]) => (
+            <div key={titleKey} className={`min-w-0 rounded-[1.6rem] border p-5 sm:p-6 ${cls}`}>
+              <h3 className={`font-extrabold ${tone}`}>{t(titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{t(bodyKey)}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {([
+            ["home.privOnchainTitle", "home.privOnchainBody"],
+            ["home.privOffchainTitle", "home.privOffchainBody"],
+          ] as const).map(([titleKey, bodyKey]) => (
+            <div key={titleKey} className="glass min-w-0 rounded-[1.6rem] p-5 sm:p-6">
+              <h3 className="font-mono text-sm font-extrabold uppercase tracking-widest text-white">{t(titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{t(bodyKey)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- LIVE STATS ---------- */}
+      <section className="mt-16">
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.statsEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.statsTitle")}</h2>
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-400">{t("home.statsSub")}</p>
+        <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map(([v, k, sub]) => (
+            <div key={k} className="glass rounded-2xl px-4 py-4 transition duration-300 hover:-translate-y-0.5 hover:border-accent/40">
+              <dd className="text-3xl font-extrabold text-white">{v}</dd>
+              <dt className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">{k}</dt>
+              <p className="text-[11px] text-slate-500">{sub}</p>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* ---------- ROADMAP (PLANNED) ---------- */}
+      <section className="mt-16">
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("home.roadmapEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">{t("home.roadmapTitle")}</h2>
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-400">{t("home.roadmapSub")}</p>
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {([
+            ["home.roadmapDealRoomTitle", "home.roadmapDealRoomBody"],
+            ["home.roadmapBountyTitle", "home.roadmapBountyBody"],
+            ["home.roadmapJournalTitle", "home.roadmapJournalBody"],
+          ] as const).map(([titleKey, bodyKey]) => (
+            <div key={titleKey} className="glass min-w-0 rounded-[1.6rem] border-dashed p-5 sm:p-6">
+              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+                {t("home.planned")}
+              </span>
+              <h3 className="mt-3 font-extrabold text-white">{t(titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{t(bodyKey)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- TRUST STRIP ---------- */}
+      <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("home.trustAria")}>
+        {([
+          ["home.trust1Title", "home.trust1Body", "#6d7cff"],
+          ["home.trust2Title", "home.trust2Body", "#2ee6a8"],
+          ["home.trust3Title", "home.trust3Body", "#9b5cff"],
+          ["home.trust4Title", "home.trust4Body", "#f5c451"],
+        ] as const).map(([titleKey, bodyKey, c]) => (
+          <div key={titleKey} className="glass card-hover flex gap-3.5 rounded-2xl p-4">
+            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15" style={{ background: `${c}22`, color: c }}>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
+            </span>
+            <div className="min-w-0"><h3 className="font-bold text-white">{t(titleKey)}</h3><p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t(bodyKey)}</p></div>
+          </div>
+        ))}
       </section>
 
       {/* ---------- CTA ---------- */}

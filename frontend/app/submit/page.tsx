@@ -10,24 +10,56 @@ import CategoryArt, { CategoryIcon, categoryArt } from "@/components/CategoryArt
 import { SellerAvatar, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 
-const FIELDS = ["Idea title (Level 1, encrypted)", "Safe public hook (Level 0)", "Current situation", "Consequences", "Root cause", "Proposed solution", "How it works", "Market opportunity", "Execution roadmap", "Long-term vision"] as const;
+/**
+ * 19 quality fields: category (picker) + 18 profile fields below.
+ * Every field is encrypted together into the sealed document; only the
+ * hash commitment and the hook hash go on-chain via listIdea.
+ */
+type FieldKey =
+  | "title" | "hook" | "problem" | "targetUsers" | "solution" | "innovation"
+  | "technicalReq" | "resources" | "businessModel" | "market" | "monetization"
+  | "potentialBuyers" | "competitive" | "devCost" | "mvpTime" | "risks"
+  | "commercialRights" | "evidence";
 
+const FIELDS: { key: FieldKey; min: number; rows?: number; short?: boolean }[] = [
+  { key: "title", min: 5, rows: 2 },
+  { key: "hook", min: 20, rows: 2 },
+  { key: "problem", min: 20 },
+  { key: "targetUsers", min: 10 },
+  { key: "solution", min: 20 },
+  { key: "innovation", min: 10 },
+  { key: "technicalReq", min: 10 },
+  { key: "resources", min: 10 },
+  { key: "businessModel", min: 10 },
+  { key: "market", min: 10 },
+  { key: "monetization", min: 10 },
+  { key: "potentialBuyers", min: 10 },
+  { key: "competitive", min: 10 },
+  { key: "devCost", min: 3, short: true },
+  { key: "mvpTime", min: 3, short: true },
+  { key: "risks", min: 10 },
+  { key: "commercialRights", min: 1, short: true },
+  { key: "evidence", min: 10 },
+];
+const TOTAL_FIELDS = FIELDS.length + 1; // + category = 19
+const RIGHTS = ["exclusive", "license", "auction", "negotiable"] as const;
 
-const STEPS = [
-  { nameKey: "submit.step0", fields: [0, 1] },
-  { nameKey: "submit.step1", fields: [2, 3, 4] },
-  { nameKey: "submit.step2", fields: [5, 6, 7, 8, 9] },
-  { nameKey: "submit.step3", fields: [] as number[] },
+const STEPS: { nameKey: string; subKey: string; fields: FieldKey[] }[] = [
+  { nameKey: "submit.qstep0", subKey: "submit.qstep0Sub", fields: ["title", "hook", "problem", "targetUsers"] },
+  { nameKey: "submit.qstep1", subKey: "submit.qstep1Sub", fields: ["solution", "innovation", "technicalReq", "resources"] },
+  { nameKey: "submit.qstep2", subKey: "submit.qstep2Sub", fields: ["businessModel", "market", "monetization", "potentialBuyers", "competitive"] },
+  { nameKey: "submit.qstep3", subKey: "submit.qstep3Sub", fields: ["devCost", "mvpTime", "risks", "commercialRights", "evidence"] },
+  { nameKey: "submit.qstep4", subKey: "submit.qstep4Sub", fields: [] },
 ];
 
 type Status =
-  | { key: string; vars?: Record<string, string | number>; missingFields?: string[] }
+  | { key: string; vars?: Record<string, string | number>; missingLabels?: string[] }
   | { raw: string }
   | null;
 
 export default function Submit() {
   const { lang, t } = useLang();
-  const fieldLabel = (f: string) => t(`submit.field${FIELDS.indexOf(f as (typeof FIELDS)[number])}`);
+  const fieldLabel = (k: FieldKey) => t(`qf.${k}`);
   const { address, isConnected } = useAccount();
   const { writeContractAsync, isPending } = useWriteContract();
   const { data: listingFee } = useReadContract({
@@ -36,32 +68,61 @@ export default function Submit() {
   });
   const [step, setStep] = useState(0);
   const [category, setCategory] = useState(2);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>({ commercialRights: "exclusive" });
   const [prices, setPrices] = useState({ l1: "0.001", l2: "0.01", full: "0.5" });
   const [status, setStatus] = useState<Status>(null);
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0);
+  const [attempted, setAttempted] = useState(false);
 
-  const filled = FIELDS.filter((f) => (values[f] ?? "").trim()).length;
-  const progress = Math.round((filled / FIELDS.length) * 100);
-  const stepMissing = (s: number) => STEPS[s].fields.map((i) => FIELDS[i]).filter((f) => !(values[f] ?? "").trim());
+  const isValid = (k: FieldKey) => {
+    const f = FIELDS.find((x) => x.key === k)!;
+    return (values[k] ?? "").trim().length >= f.min;
+  };
+  const invalidIn = (s: number) => STEPS[s].fields.filter((k) => !isValid(k));
+  const allInvalid = FIELDS.filter((f) => !isValid(f.key)).map((f) => f.key);
+  const filled = 1 + FIELDS.filter((f) => (values[f.key] ?? "").trim()).length;
+  const progress = Math.round((filled / TOTAL_FIELDS) * 100);
   const pricesValid = useMemo(() => {
     try {
       return [prices.l1, prices.l2, prices.full].every((p) => p.trim() !== "" && parseEther(p) > 0n);
     } catch { return false; }
   }, [prices]);
   const art = categoryArt(category);
-  const hook = (values[FIELDS[1]] ?? "").trim();
+  const hook = (values.hook ?? "").trim();
+
+  function goNext() {
+    const bad = invalidIn(step);
+    if (bad.length) {
+      setAttempted(true);
+      setStatus({ key: "submit.stepIncomplete", missingLabels: bad.map(fieldLabel) });
+      return;
+    }
+    setAttempted(false);
+    setStatus(null);
+    setStep(Math.min(STEPS.length - 1, step + 1));
+  }
 
   async function submit() {
     try {
       if (!CONTRACTS_DEPLOYED) { setStatus({ key: "submit.statusNotDeployed" }); return; }
       if (!isConnected) { setStatus({ key: "submit.statusConnect" }); return; }
-      const missing = FIELDS.filter((f) => !(values[f] ?? "").trim());
-      if (missing.length) { setStatus({ key: "submit.statusMissing", missingFields: missing }); return; }
+      if (allInvalid.length) {
+        setAttempted(true);
+        const firstBadStep = STEPS.findIndex((s) => s.fields.some((k) => allInvalid.includes(k)));
+        if (firstBadStep >= 0) setStep(firstBadStep);
+        setStatus({ key: "submit.statusMissing", missingLabels: allInvalid.map(fieldLabel) });
+        return;
+      }
       if (!pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
       if (listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
-      const document = FIELDS.map((f) => `${f}:\n${values[f] ?? ""}`).join("\n\n");
-      const hookText = values[FIELDS[1]] ?? "";
+      // Sealed document: all 19 fields, structured + readable.
+      const profile: Record<string, string> = { category: CATEGORIES[category] };
+      for (const f of FIELDS) profile[f.key] = (values[f.key] ?? "").trim();
+      const document = [
+        `Category:\n${CATEGORIES[category]}`,
+        ...FIELDS.map((f) => `${f.key}:\n${profile[f.key]}`),
+        `---\n${JSON.stringify(profile, null, 2)}`,
+      ].join("\n\n");
       setPhase(1);
       setStatus({ key: "submit.statusEncrypting" });
       const enc = await encryptDocument(document);
@@ -72,7 +133,7 @@ export default function Submit() {
       setStatus({ key: "submit.statusListing" });
       const hash = await writeContractAsync({
         address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "listIdea",
-        args: [enc.contentHash, hookHash(hookText), uri, category, parseEther(prices.l1), parseEther(prices.l2), parseEther(prices.full)],
+        args: [enc.contentHash, hookHash(values.hook ?? ""), uri, category, parseEther(prices.l1), parseEther(prices.l2), parseEther(prices.full)],
         value: listingFee,
       });
       setPhase(3);
@@ -83,21 +144,58 @@ export default function Submit() {
     }
   }
 
-  const field = (f: (typeof FIELDS)[number]) => (
-    <label key={f} className="block">
-      <span className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-bold text-slate-100">{fieldLabel(f)}</span>
-        <span className={`text-[11px] font-semibold ${(values[f] ?? "").trim() ? "text-mint" : "text-slate-500"}`}>
-          {(values[f] ?? "").trim() ? t("submit.done") : t("submit.required")} · {t("submit.chars", { count: (values[f] ?? "").length })}
+  const field = (k: FieldKey) => {
+    const f = FIELDS.find((x) => x.key === k)!;
+    const v = values[k] ?? "";
+    const ok = isValid(k);
+    const showError = attempted && !ok;
+    return (
+      <label key={k} className="block">
+        <span className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-sm font-bold text-slate-100">{fieldLabel(k)}</span>
+          <span className={`text-[11px] font-semibold ${ok ? "text-mint" : showError ? "text-rose2" : "text-slate-500"}`}>
+            {ok ? t("submit.done") : `${t("submit.required")} · ${t("submit.fieldTooShort", { min: f.min })}`}
+            {k !== "commercialRights" && <> · {t("submit.chars", { count: v.length })}</>}
+          </span>
         </span>
-      </span>
-      <span className="mt-0.5 block text-[12px] text-slate-500">{t(`submit.hint${FIELDS.indexOf(f)}`)}</span>
-      <textarea rows={f.includes("title") || f.includes("hook") ? 2 : 4}
-        value={values[f] ?? ""} onChange={(e) => setValues({ ...values, [f]: e.target.value })}
-        placeholder={f.includes("hook") ? t("submit.hookPlaceholder") : ""}
-        className="input mt-2 resize-y leading-relaxed" />
-    </label>
-  );
+        <span className="mt-0.5 block text-[12px] text-slate-500">{t(`qf.${k}Hint`)}</span>
+        {k === "commercialRights" ? (
+          <select
+            value={v || "exclusive"}
+            onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+            aria-label={t("submit.selectRightsAria")}
+            className="input mt-2"
+          >
+            {RIGHTS.map((r) => (
+              <option key={r} value={r}>{t(`rights.${r}`)}</option>
+            ))}
+          </select>
+        ) : f.short ? (
+          <input
+            value={v}
+            onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+            aria-invalid={showError}
+            className={`input mt-2 ${showError ? "!border-rose2/70" : ""}`}
+          />
+        ) : (
+          <textarea
+            rows={f.rows ?? 4}
+            value={v}
+            onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+            placeholder={k === "hook" ? t("submit.hookPlaceholder") : ""}
+            aria-invalid={showError}
+            className={`input mt-2 resize-y leading-relaxed ${showError ? "!border-rose2/70" : ""}`}
+          />
+        )}
+      </label>
+    );
+  };
+
+  const previewValue = (k: FieldKey) => {
+    const v = (values[k] ?? "").trim();
+    if (!v) return null;
+    return k === "commercialRights" ? t(`rights.${v}`) : v;
+  };
 
   return (
     <div>
@@ -108,10 +206,11 @@ export default function Submit() {
           <span className="chip chip-on font-bold uppercase tracking-widest">{t("submit.kicker")}</span>
           <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-5xl">{t("submit.title")}</h1>
           <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">{t("submit.subtitle")}</p>
+          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-slate-400">{t("submit.docNote")}</p>
           <div className="mt-6 max-w-2xl">
             <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
               <span className="text-slate-400">{t("submit.completeness")}</span>
-              <span className="text-white">{t("submit.fieldsProgress", { filled, total: FIELDS.length, progress })}</span>
+              <span className="text-white">{t("submit.fieldsProgress", { filled, total: TOTAL_FIELDS, progress })}</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.08]">
               <div className="h-full rounded-full bg-gradient-to-r from-accent via-violet2 to-mint transition-all duration-500" style={{ width: `${progress}%` }} />
@@ -121,20 +220,24 @@ export default function Submit() {
       </section>
 
       {/* stepper */}
-      <ol className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label={t("submit.stepsAria")}>
+      <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label={t("submit.stepsAria")}>
         {STEPS.map((s, i) => {
-          const done = i < 3 ? stepMissing(i).length === 0 : pricesValid && filled === FIELDS.length;
+          const done = i < 4 ? invalidIn(i).length === 0 : pricesValid && allInvalid.length === 0;
           const on = step === i;
           return (
             <li key={s.nameKey}>
-              <button onClick={() => setStep(i)} aria-current={on ? "step" : undefined}
+              <button onClick={() => { setStep(i); setAttempted(false); }} aria-current={on ? "step" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-2xl border px-3 py-3 text-left sm:gap-3 sm:px-4 transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "glass hover:border-accent/40"}`}>
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-gradient-to-br from-accent to-violet2 text-white" : "bg-white/[.06] text-slate-400"}`}>
                   {done ? "✓" : i + 1}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-bold text-white sm:text-sm">{t(s.nameKey)}</span>
-                  <span className="block text-[11px] text-slate-500">{i < 3 ? t("submit.stepFields", { done: STEPS[i].fields.length - stepMissing(i).length, total: STEPS[i].fields.length }) : t("submit.stepReview")}</span>
+                  <span className="block text-[11px] text-slate-500">
+                    {i < 4
+                      ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length, total: s.fields.length + (i === 0 ? 1 : 0) })
+                      : t("submit.stepReview")}
+                  </span>
                 </span>
               </button>
             </li>
@@ -145,41 +248,34 @@ export default function Submit() {
       <div className="mt-6 grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* ------- form column ------- */}
         <section className="glass rounded-[1.8rem] p-5 shadow-card sm:p-7">
-          {step === 0 && (
-            <div className="anim-rise">
-              <h2 className="text-lg font-extrabold text-white">{t("submit.step1Title")}</h2>
-              <p className="mt-1 text-sm text-slate-400">{t("submit.step1Sub")}</p>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("submit.categoryAria")}>
-                {CATEGORIES.map((c, i) => {
-                  const a = categoryArt(i);
-                  const on = category === i;
-                  return (
-                    <button key={c} role="radio" aria-checked={on} onClick={() => setCategory(i)}
-                      className={`relative overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
-                      <span style={{ color: a.to }}><CategoryIcon index={i} className="h-6 w-6" /></span>
-                      <span className="mt-2 block text-[13px] font-bold leading-snug text-slate-100">{categoryName(i, lang)}</span>
-                      {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-white">✓</span>}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-6 space-y-5">{STEPS[0].fields.map((i) => field(FIELDS[i]))}</div>
+          {step < 4 && (
+            <div className="anim-rise" key={step}>
+              <h2 className="text-lg font-extrabold text-white">{t(STEPS[step].nameKey)}</h2>
+              <p className="mt-1 text-sm text-slate-400">{t(STEPS[step].subKey)}</p>
+              {step === 0 && (
+                <>
+                  <h3 className="mt-5 text-sm font-bold text-slate-100">{t("submit.categoryLabel")}</h3>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("submit.categoryAria")}>
+                    {CATEGORIES.map((c, i) => {
+                      const a = categoryArt(i);
+                      const on = category === i;
+                      return (
+                        <button key={c} role="radio" aria-checked={on} onClick={() => setCategory(i)}
+                          className={`relative overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
+                          <span style={{ color: a.to }}><CategoryIcon index={i} className="h-6 w-6" /></span>
+                          <span className="mt-2 block text-[13px] font-bold leading-snug text-slate-100">{categoryName(i, lang)}</span>
+                          {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-white">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              <div className="mt-6 space-y-5">{STEPS[step].fields.map(field)}</div>
             </div>
           )}
 
-          {(step === 1 || step === 2) && (
-            <div className="anim-rise">
-              <h2 className="text-lg font-extrabold text-white">
-                {step === 1 ? t("submit.step2Title") : t("submit.step3Title")}
-              </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                {step === 1 ? t("submit.step2Sub") : t("submit.step3Sub")}
-              </p>
-              <div className="mt-5 space-y-5">{STEPS[step].fields.map((i) => field(FIELDS[i]))}</div>
-            </div>
-          )}
-
-          {step === 3 && (
+          {step === 4 && (
             <div className="anim-rise">
               <h2 className="text-lg font-extrabold text-white">{t("submit.step4Title")}</h2>
               <p className="mt-1 text-sm text-slate-400">{t("submit.step4Sub")}</p>
@@ -202,6 +298,26 @@ export default function Submit() {
               </div>
               {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t("submit.pricesInvalid")}</p>}
 
+              {/* full 19-field preview */}
+              <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.previewFieldsTitle")}</h3>
+              <dl className="mt-3 divide-y divide-white/[.06] rounded-2xl border border-white/[.08] bg-ink/50 px-4">
+                <div className="grid gap-1 py-3 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("submit.categoryLabel")}</dt>
+                  <dd className="min-w-0 text-sm font-semibold text-slate-100">{categoryName(category, lang)}</dd>
+                </div>
+                {FIELDS.map((f) => {
+                  const v = previewValue(f.key);
+                  return (
+                    <div key={f.key} className="grid gap-1 py-3 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
+                      <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{fieldLabel(f.key)}</dt>
+                      <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${v ? "text-slate-200" : "italic text-rose2"}`}>
+                        {v ?? t("submit.previewEmpty")}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+
               <dl className="mt-5 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.feeLabel")}</dt>
                   <dd className="font-mono font-bold text-white">{listingFee !== undefined ? `${formatEther(listingFee)} tBNB` : t("submit.feeLoading")}</dd></div>
@@ -212,9 +328,9 @@ export default function Submit() {
                   <dd className="font-mono font-bold text-white">{isConnected ? shortAddr(address) : t("submit.walletNotConnected")}</dd></div>
               </dl>
 
-              {filled < FIELDS.length && (
+              {allInvalid.length > 0 && (
                 <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">
-                  {t("submit.stillMissing", { fields: FIELDS.filter((f) => !(values[f] ?? "").trim()).map(fieldLabel).join(", ") })}
+                  {t("submit.stillMissing", { fields: allInvalid.map(fieldLabel).join(", ") })}
                 </p>
               )}
 
@@ -235,15 +351,13 @@ export default function Submit() {
             </div>
           )}
 
-          {status && <p className="mt-5 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, { ...status.vars, ...(status.missingFields ? { fields: status.missingFields.map(fieldLabel).join(", ") } : {}) })}</p>}
+          {status && <p className="mt-5 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, { ...status.vars, ...(status.missingLabels ? { fields: status.missingLabels.join(", ") } : {}) })}</p>}
 
           <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[.07] pt-5">
             <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost px-5 py-2.5 text-sm">{t("submit.back")}</button>
             <span className="text-xs font-semibold text-slate-500">{t("submit.stepOf", { step: step + 1 })}</span>
-            {step < 3
-              ? <button onClick={() => setStep(step + 1)} className="btn-primary px-5 py-2.5 text-sm">
-                  {stepMissing(step).length ? t("submit.continueAnyway") : t("submit.continue")}
-                </button>
+            {step < 4
+              ? <button onClick={goNext} className="btn-primary px-5 py-2.5 text-sm">{t("submit.continue")}</button>
               : <span className="text-xs font-semibold text-slate-500">{t("submit.finalStep")}</span>}
           </div>
         </section>
@@ -256,7 +370,7 @@ export default function Submit() {
           <article className="group glass overflow-hidden rounded-3xl shadow-card">
             <div className="relative">
               <CategoryArt index={category} seed={7} className="h-40 w-full" />
-              <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
+              <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {categoryName(category, lang)}
               </span>
               <span className="absolute right-3 top-3 rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint">{t("submit.active")}</span>
@@ -266,6 +380,32 @@ export default function Submit() {
               <p className={`line-clamp-3 min-h-[4.5rem] font-medium leading-relaxed ${hook ? "text-slate-100" : "italic text-slate-500"}`}>
                 {hook || t("submit.hookFallback")}
               </p>
+              {(values.problem ?? "").trim() && (
+                <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-slate-400">
+                  <span className="font-bold text-slate-300">{t("card.problem")}: </span>{values.problem.trim()}
+                </p>
+              )}
+              {((values.targetUsers ?? "").trim() || (values.businessModel ?? "").trim()) && (
+                <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-400">
+                  {(values.targetUsers ?? "").trim() && (
+                    <><span className="font-bold text-slate-300">{t("card.target")}: </span>{values.targetUsers.trim()}</>
+                  )}
+                  {(values.targetUsers ?? "").trim() && (values.businessModel ?? "").trim() && <span className="text-slate-600"> · </span>}
+                  {(values.businessModel ?? "").trim() && (
+                    <><span className="font-bold text-slate-300">{t("card.businessModel")}: </span>{values.businessModel.trim()}</>
+                  )}
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                  {t(`rights.${values.commercialRights || "exclusive"}`)}
+                </span>
+                {(values.mvpTime ?? "").trim() && (
+                  <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                    {t("card.mvp")}: {values.mvpTime.trim()}
+                  </span>
+                )}
+              </div>
               <div className="mt-4 flex min-w-0 items-center gap-2.5">
                 <SellerAvatar label={address ?? "you"} size={32} />
                 <div className="min-w-0 leading-tight">

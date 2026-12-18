@@ -5,6 +5,7 @@ import { DemoBadge, QualityRing, SellerAvatar, StatusBadge, shortAddr } from "./
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
+import BookmarkButton from "./BookmarkButton";
 
 export default function IdeaCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
   const { lang, t } = useLang();
@@ -29,11 +30,59 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
       </Link>
 
       <div className={`flex flex-1 flex-col ${compact ? "p-3.5 pt-3" : "p-5 pt-4"}`}>
-        <Link href={`/idea/${listing.id}`} className="block">
-          <p className={`${compact ? "line-clamp-2 min-h-[2.6rem] text-sm" : "line-clamp-3 min-h-[4.5rem]"} font-medium leading-relaxed text-slate-100 transition group-hover:text-white`}>
-            {listing.hook}
-          </p>
-        </Link>
+        <div className="flex items-start gap-2">
+          <Link href={`/idea/${listing.id}`} className="block min-w-0 flex-1">
+            <p className={`${compact ? "line-clamp-2 min-h-[2.6rem] text-sm" : "line-clamp-3 min-h-[4.5rem]"} font-medium leading-relaxed text-slate-100 transition group-hover:text-white`}>
+              {listing.hook}
+            </p>
+          </Link>
+          <BookmarkButton id={listing.id} className={compact ? "!h-8 !w-8 text-base" : ""} />
+        </div>
+
+        {!compact && (
+          <div className="mt-3 space-y-1.5 text-[13px] leading-relaxed">
+            <p className="line-clamp-2 text-slate-400">
+              <span className="font-bold text-slate-300">{t("card.problem")}: </span>
+              {listing.problem ?? <span className="italic text-slate-500">{t("card.notProvided")}</span>}
+            </p>
+            {(listing.targetMarket || listing.businessModel) && (
+              <p className="line-clamp-2 text-slate-400">
+                {listing.targetMarket && (
+                  <><span className="font-bold text-slate-300">{t("card.target")}: </span>{listing.targetMarket}</>
+                )}
+                {listing.targetMarket && listing.businessModel && <span className="text-slate-600"> · </span>}
+                {listing.businessModel && (
+                  <><span className="font-bold text-slate-300">{t("card.businessModel")}: </span>{listing.businessModel}</>
+                )}
+              </p>
+            )}
+          </div>
+        )}
+
+        {(listing.complexity || listing.mvpTime || listing.readiness || listing.dealType) && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {listing.dealType && (
+              <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                {t(`deal.${listing.dealType}`)}
+              </span>
+            )}
+            {listing.complexity && (
+              <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                {t("card.complexity")}: {t(`complexity.${listing.complexity.toLowerCase()}`)}
+              </span>
+            )}
+            {listing.mvpTime && (
+              <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                {t("card.mvp")}: {listing.mvpTime}
+              </span>
+            )}
+            {!compact && listing.readiness && (
+              <span className="max-w-full truncate rounded-full border border-mint/30 bg-mint/[.07] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mint" title={listing.readiness}>
+                {t("card.readiness")}: {listing.readiness}
+              </span>
+            )}
+          </div>
+        )}
 
         {listing.quality !== null ? (
           <div className="mt-3">

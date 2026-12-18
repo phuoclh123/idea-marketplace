@@ -5,7 +5,8 @@ import { useAccount, useReadContract, useWriteContract } from "wagmi";
 import { formatEther } from "viem";
 import { categoryName } from "@/lib/categories";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
-import { demoToListing } from "@/lib/listing";
+import { demoToListing, type Listing } from "@/lib/listing";
+import ScorePanel from "@/components/ScorePanel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
 import { DemoBadge, EmptyState, ErrorState, QualityRing, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
@@ -37,6 +38,19 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
   });
   const demo = idValid ? demoById(Number(id)) : undefined;
   const myLevel = level ?? 0;
+
+  async function buyFull() {
+    try {
+      if (!idea) return;
+      if (!isConnected) { setStatus(t("detail.connectFirst")); return; }
+      setStatus(t("detail.buyingFull"));
+      const hash = await writeContractAsync({
+        address: ESCROW_ADDRESS!, abi: escrowAbi, functionName: "buyFull",
+        args: [ideaId], value: idea.fullPrice,
+      });
+      setStatus(t("detail.boughtFullTx", { hash }));
+    } catch (e) { setStatus(e instanceof Error ? e.message : t("detail.buyFailed")); }
+  }
 
   async function unlock(lvl: 1 | 2) {
     try {
@@ -81,10 +95,67 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
     .sort((a, b) => Number(b.categoryIndex === idea.category) - Number(a.categoryIndex === idea.category))
     .slice(0, 3);
 
+  const priceLabel = {
+    l1: `${trimNum(formatEther(idea.level1Price))} tBNB`,
+    l2: `${trimNum(formatEther(idea.level2Price))} tBNB`,
+    full: `${trimNum(formatEther(idea.fullPrice))} tBNB`,
+  };
+  // Scoring input: demo metadata when labelled DEMO, otherwise only what the
+  // chain exposes (hook text is not on-chain, so it stays empty — scoring
+  // then reports the gaps instead of inventing them).
+  const listing: Listing = demo
+    ? {
+        ...demoToListing(demo),
+        status: statusKey,
+        sellerAddress: idea.creator,
+        createdAt: Number(idea.createdAt),
+        price: {
+          l1: Number(formatEther(idea.level1Price)),
+          l2: Number(formatEther(idea.level2Price)),
+          full: Number(formatEther(idea.fullPrice)),
+        },
+        priceLabel,
+      }
+    : {
+        id: Number(id),
+        categoryIndex: idea.category,
+        hook: "",
+        isDemo: false,
+        quality: null,
+        sellerLabel: shortAddr(idea.creator),
+        sellerAddress: idea.creator,
+        deals: null,
+        status: statusKey,
+        createdAt: Number(idea.createdAt),
+        price: {
+          l1: Number(formatEther(idea.level1Price)),
+          l2: Number(formatEther(idea.level2Price)),
+          full: Number(formatEther(idea.fullPrice)),
+        },
+        priceLabel,
+      };
+
+  const profileSections: { title: string; body?: string }[] = [
+    { title: t("detail.secProblem"), body: demo?.problem },
+    { title: t("detail.secSolution"), body: demo?.sections.solution },
+    { title: t("detail.secTarget"), body: demo?.targetMarket },
+    { title: t("detail.secBusiness"), body: demo?.businessModel },
+    { title: t("detail.secCompetitive"), body: demo?.competitive },
+    { title: t("detail.secCommercial"), body: demo?.commercial },
+  ];
+  const feasibility: [string, string | undefined][] = [
+    [t("detail.feasComplexity"), demo ? t(`complexity.${demo.feasibility.complexity.toLowerCase()}`) : undefined],
+    [t("detail.feasMvp"), demo?.feasibility.mvpTime],
+    [t("detail.feasCapital"), demo?.feasibility.capital],
+    [t("detail.feasSkills"), demo?.feasibility.skills],
+    [t("detail.feasRisks"), demo?.feasibility.risks],
+    [t("detail.readiness"), demo?.readiness],
+  ];
+
   const tiers = [
-    { lvl: 1 as const, name: t("detail.tier1Name"), price: `${trimNum(formatEther(idea.level1Price))} tBNB`, blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null },
-    { lvl: 2 as const, name: t("detail.tier2Name"), price: `${trimNum(formatEther(idea.level2Price))} tBNB`, blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular") },
-    { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: null, tag: t("detail.tagSealedBid") },
+    { lvl: 1 as const, name: t("detail.tier1Name"), price: `${trimNum(formatEther(idea.level1Price))} tBNB`, blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null, opens: t("detail.opensL1") },
+    { lvl: 2 as const, name: t("detail.tier2Name"), price: `${trimNum(formatEther(idea.level2Price))} tBNB`, blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular"), opens: t("detail.opensL2") },
+    { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: null, tag: t("detail.tagSealedBid"), opens: t("detail.opensL3") },
   ];
 
   const timeline = [
@@ -177,6 +248,56 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             )}
           </section>
 
+          {/* opportunity profile */}
+          <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
+            <h2 className="text-lg font-extrabold text-white">{t("detail.oppTitle")}</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("detail.oppSub")}</p>
+            <div className="mt-5 space-y-5">
+              {profileSections.slice(0, 4).map((sec) => (
+                <div key={sec.title} className="min-w-0">
+                  <h3 className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: art.to }}>{sec.title}</h3>
+                  <p className={`mt-1.5 text-sm leading-relaxed ${sec.body ? "text-slate-200" : "italic text-slate-500"}`}>
+                    {sec.body ?? t("detail.notProvided")}
+                  </p>
+                </div>
+              ))}
+              <div className="min-w-0">
+                <h3 className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: art.to }}>{t("detail.secFeasibility")}</h3>
+                <dl className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                  {feasibility.map(([k, v]) => (
+                    <div key={k} className="min-w-0 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-3">
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{k}</dt>
+                      <dd className={`mt-1 text-sm leading-relaxed ${v ? "font-semibold text-slate-100" : "italic text-slate-500"}`}>
+                        {v ?? t("detail.notProvided")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              {profileSections.slice(4).map((sec) => (
+                <div key={sec.title} className="min-w-0">
+                  <h3 className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: art.to }}>{sec.title}</h3>
+                  <p className={`mt-1.5 text-sm leading-relaxed ${sec.body ? "text-slate-200" : "italic text-slate-500"}`}>
+                    {sec.body ?? t("detail.notProvided")}
+                  </p>
+                </div>
+              ))}
+              {demo && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("detail.keywords")}:</span>
+                  {demo.keywords.map((k) => (
+                    <span key={k} className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[11px] font-semibold text-slate-300">{k}</span>
+                  ))}
+                  <span className="ml-1 text-[12px] font-semibold text-slate-400">
+                    {t("detail.commercialPotential")}: <b className="text-white">{demo.commercialPotential}/100</b>
+                  </span>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <ScorePanel listing={listing} />
+
           {/* on-chain proof */}
           <section className="glass mt-6 rounded-[1.8rem] p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
@@ -193,6 +314,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 </div>
               ))}
             </dl>
+            <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-200/90">
+              {t("detail.verifiedNote")}
+            </p>
           </section>
         </div>
 
@@ -209,6 +333,40 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           <p className="mt-3 leading-relaxed text-slate-300">
             {demo ? demo.hook : t("detail.hookFallback")}
           </p>
+
+          {/* opportunity header: status / access / deal / prices / seller */}
+          <dl className="glass mt-5 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl p-4 text-sm sm:grid-cols-3">
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt>
+              <dd className="mt-1 flex flex-wrap items-center gap-1.5"><StatusBadge status={statusKey} />{demo && <DemoBadge />}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.accessLevel")}</dt>
+              <dd className="mt-1 font-extrabold text-white">{isConnected ? t("detail.accessLevelValue", { level: myLevel }) : t("detail.walletNotConnected")}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.dealType")}</dt>
+              <dd className={`mt-1 font-extrabold ${demo ? "text-white" : "italic text-slate-500"}`}>
+                {demo ? t(`deal.${demo.dealType}`) : t("card.notProvided")}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceL1")} / {t("detail.priceL2")}</dt>
+              <dd className="mt-1 truncate font-extrabold text-white">{priceLabel.l1} · {priceLabel.l2}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceFull")}</dt>
+              <dd className="mt-1 truncate font-extrabold text-white">{priceLabel.full}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.seller")}</dt>
+              <dd className="mt-1">
+                <Link href={`/seller/${idea.creator}`} className="font-mono font-bold text-accent transition hover:text-white hover:underline">
+                  {shortAddr(idea.creator)} →
+                </Link>
+              </dd>
+            </div>
+          </dl>
 
           {/* access progress */}
           <div className="glass mt-5 rounded-2xl p-4" aria-label={t("detail.accessAria", { level: myLevel })}>
@@ -248,6 +406,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                           <span className="font-extrabold text-white">{tier.price}</span>
                         </span>
                         <span className="mt-1 block text-[13px] leading-relaxed text-slate-400">{tier.blurb}</span>
+                        <span className="mt-1 block text-[12px] font-semibold leading-relaxed text-slate-300">{tier.opens}</span>
                         {tier.owned && <span className="mt-2 inline-flex rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-mint">{t("detail.unlockedForWallet")}</span>}
                         {tier.reveal && <span className="mt-2 block rounded-xl bg-ink/60 px-3 py-2 text-[13px] leading-relaxed text-slate-200">{tier.reveal}</span>}
                       </span>
@@ -258,9 +417,22 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             </div>
 
             {selected === 3 ? (
-              <Link href="/auctions" className="btn-primary mt-5 w-full px-6 py-3.5">
-                {t("detail.placeSealedBid")}
-              </Link>
+              <div className="mt-5">
+                <button onClick={buyFull} disabled={isPending || myLevel >= 3 || !idea.active}
+                  className="btn-primary w-full px-6 py-3.5">
+                  {myLevel >= 3
+                    ? t("detail.alreadyFull")
+                    : !idea.active
+                      ? t("detail.listingNotActive")
+                      : isPending
+                        ? t("detail.buyingFull")
+                        : t("detail.buyFull", { price: trimNum(formatEther(idea.fullPrice)) })}
+                </button>
+                <p className="mt-3 text-center text-xs text-slate-500">{t("detail.orAuction")}</p>
+                <Link href="/auctions" className="btn-ghost mt-2 w-full px-6 py-3 text-sm">
+                  {t("detail.joinAuction")}
+                </Link>
+              </div>
             ) : (
               <button onClick={() => unlock(selected)} disabled={isPending || myLevel >= selected || !idea.active}
                 className="btn-primary mt-5 w-full px-6 py-3.5">
@@ -301,6 +473,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 ? t("detail.demoSellerNote")
                 : t("detail.realSellerNote")}
             </p>
+            <Link href={`/seller/${idea.creator}`} className="btn-ghost mt-4 w-full px-5 py-2.5 text-sm">
+              {t("detail.viewSeller")} · {shortAddr(idea.creator)}
+            </Link>
           </section>
 
           {/* auction timeline */}
