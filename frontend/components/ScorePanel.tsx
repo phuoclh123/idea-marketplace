@@ -35,7 +35,7 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-fg">{t("detail.scoreTitle")}</h2>
           <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-fg2">
-            {t("detail.scoreEstimate")}
+            {t("detail.scoreEstimate")} {t("final.qualityNote")}
           </p>
         </div>
         <div className="shrink-0 rounded-xl border border-border bg-surface px-4 py-3 text-center">

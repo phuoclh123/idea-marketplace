@@ -49,6 +49,12 @@ export default function Footer() {
           <p className="mt-4 text-xs leading-relaxed text-fg3">{t("footer.testnetNote")}</p>
         </div>
       </div>
+      <div className="border-t border-border px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-[1280px]">
+          <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-fg3">{t("final.legalTitle")}</h3>
+          <p className="mt-2 max-w-4xl text-xs leading-relaxed text-fg3">{t("final.legalBody")}</p>
+        </div>
+      </div>
       <div className="border-t border-border px-4 py-5 text-center text-xs text-fg3">
         {t("footer.demoNotePre")} <span className="font-semibold text-gold">DEMO</span> {t("footer.demoNotePost")}
       </div>

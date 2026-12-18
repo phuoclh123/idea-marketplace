@@ -1,6 +1,7 @@
 "use client";
 import { AUCTION_ADDRESS, ESCROW_ADDRESS, REGISTRY_ADDRESS } from "@/lib/contracts";
 import { useLang, type Lang } from "@/lib/i18n";
+import { DataClassification, FheEvidence } from "@/components/FinalSections";
 
 const SECTIONS: Record<Lang, { title: string; body: string }[]> = {
   en: [
@@ -74,6 +75,8 @@ export default function Trust() {
           </section>
         ))}
       </div>
+      <DataClassification />
+      <FheEvidence />
       <section className="glass card mt-4 rounded-3xl p-5 sm:p-6">
         <ul className="space-y-2 font-mono text-[13px] text-slate-300">
           {rows.map(([name, addr]) => (
