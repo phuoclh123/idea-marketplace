@@ -12,8 +12,8 @@ import { useListings } from "@/components/useListings";
 import { DEMO_IDEAS } from "@/lib/demoIdeas";
 import { demoToListing } from "@/lib/listing";
 import { SkeletonCard } from "@/components/ui";
+import { TREE_HERO } from "@/lib/treeHero";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, auctionAbi, registryAbi } from "@/lib/contracts";
-import { HERO_EXACT } from "@/lib/heroExact";
 
 export default function Home() {
   const { lang, t } = useLang();
@@ -73,26 +73,9 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
-      {/* ---------- HERO (desktop: exact approved mockup, real controls overlaid) ---------- */}
-      <section className="relative hidden overflow-hidden rounded-2xl lg:block" aria-label="IDEA MARKETPLACE">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={HERO_EXACT} alt="Discover, Protect and Monetize Ideas — sealed-bid FHE auctions" className="block h-auto w-full select-none" draggable={false} />
-        <Link href="/explore" aria-label={t("home.ctaExplore")} className="absolute rounded-[10px] outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" style={{ left: "3.1%", top: "58.6%", width: "12.2%", height: "7%" }} />
-        <Link href="/submit" aria-label={t("home.sellIdea")} className="absolute rounded-[10px] outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" style={{ left: "16.3%", top: "58.6%", width: "9.9%", height: "7%" }} />
-        <form className="absolute" style={{ left: "3.1%", top: "69.4%", width: "45.4%", height: "8.6%" }}
-          onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : "/explore"); }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("home.searchAria")}
-            className="absolute left-[6%] top-0 h-full w-[79%] rounded-xl bg-[#101828] px-3 text-base text-white opacity-0 outline-none transition focus:opacity-100" />
-          <button type="submit" aria-label={t("home.search")} className="absolute right-0 top-0 h-full w-[14%] rounded-[10px] outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" />
-        </form>
-        {([["Gaming", "8.6%", "5.4%"], ["Finance", "14.8%", "4.9%"], ["Crazy Ideas", "20.5%", "5.7%"]] as const).map(([qTerm, left, width]) => (
-          <Link key={qTerm} href={`/explore?q=${encodeURIComponent(qTerm)}`} aria-label={qTerm}
-            className="absolute rounded-full outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" style={{ left, top: "81.7%", width, height: "4.8%" }} />
-        ))}
-        <Link href="/submit" aria-label={t("home.sealOwn")} className="absolute rounded outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" style={{ left: "28.3%", top: "81.7%", width: "10.6%", height: "4.8%" }} />
-      </section>
-      <section className="relative overflow-hidden rounded-2xl border border-[#2C3A55] bg-[#0D1322] px-5 py-10 shadow-[0_24px_60px_-32px_rgba(124,92,255,.45)] sm:px-10 sm:py-14 lg:hidden">
-        <div className="grid-pattern absolute inset-0 opacity-40" aria-hidden />
+      {/* ---------- HERO (code-built, crisp native text) ---------- */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#2C3A55] bg-[#0B0E1A] px-5 py-10 shadow-[0_24px_60px_-32px_rgba(124,92,255,.45)] sm:px-10 sm:py-14">
+        <div className="grid-pattern pointer-events-none absolute inset-0 opacity-40" aria-hidden />
         <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.35),transparent_65%)]" aria-hidden />
         <div className="pointer-events-none absolute -bottom-40 right-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,.18),transparent_65%)]" aria-hidden />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
@@ -131,8 +114,8 @@ export default function Home() {
         </div>
 
         {/* Idea-tree hero visual: Orbit Classic (mau 1) - tree blended, diagonal orbit, 4 cards */}
-        <div className="relative mx-auto h-[390px] w-full max-w-[540px] sm:h-[440px]" aria-hidden>
-          <svg viewBox="0 0 520 460" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
+        <div className="relative mx-auto h-[390px] w-full max-w-[560px] sm:h-[460px]">
+          <svg viewBox="0 0 520 460" className="pointer-events-none absolute inset-0 h-full w-full select-none" preserveAspectRatio="xMidYMid meet" aria-hidden>
             <defs>
               <linearGradient id="orbitA" x1="0" y1="1" x2="1" y2="0">
                 <stop offset="0%" stopColor="#22D3EE" /><stop offset="55%" stopColor="#8B7CF6" /><stop offset="100%" stopColor="#C026D3" />
@@ -154,22 +137,22 @@ export default function Home() {
             <circle cx="70" cy="320" r="2.5" fill="#2DD4A7" /><circle cx="492" cy="150" r="2" fill="#F1F5F9" />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-hi.svg" alt="" width={640} height={640}
-            className="absolute left-1/2 top-[50%] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[340px] sm:w-[340px]"
-            style={{ WebkitMaskImage: "radial-gradient(ellipse 72% 74% at 50% 50%, black 58%, transparent 76%)", maskImage: "radial-gradient(ellipse 72% 74% at 50% 50%, black 58%, transparent 76%)" }} />
-          <div className="absolute left-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <img src={TREE_HERO} alt="" width={1240} height={1360} draggable={false}
+            className="pointer-events-none absolute left-1/2 top-[50%] h-[320px] w-auto -translate-x-1/2 -translate-y-1/2 select-none object-contain mix-blend-screen sm:h-[380px]"
+            style={{ WebkitMaskImage: "radial-gradient(ellipse 70% 72% at 50% 50%, black 56%, transparent 78%)", maskImage: "radial-gradient(ellipse 70% 72% at 50% 50%, black 56%, transparent 78%)", imageRendering: "-webkit-optimize-contrast" }} />
+          <div className="absolute z-10 left-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-[#121A2E]/95 px-3 py-2 shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#8B7CF6]/70 sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#22D3EE] sm:text-[11px]">{t("home.vaultSealedBid")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">•••••• euint64</p>
           </div>
-          <div className="absolute right-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute z-10 right-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-[#121A2E]/95 px-3 py-2 text-right shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#22D3EE]/70 sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#EABF62] sm:text-[11px]">{t("home.vaultLosingBids")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultNeverRevealed")}</p>
           </div>
-          <div className="absolute bottom-[3%] left-0 max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[3%] left-0 max-w-[44%] rounded-xl border border-white/10 bg-[#121A2E]/95 px-3 py-2 shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#8B7CF6]/70 sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#2DD4A7] sm:text-[11px]">{t("home.vaultUnlock")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultUnlockSub")}</p>
           </div>
-          <div className="absolute bottom-[3%] right-0 max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[3%] right-0 max-w-[44%] rounded-xl border border-white/10 bg-[#121A2E]/95 px-3 py-2 text-right shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#22D3EE]/70 sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#B7A6FF] sm:text-[11px]">{t("home.vaultHash")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">{t("home.vaultOnChain")}</p>
           </div>
