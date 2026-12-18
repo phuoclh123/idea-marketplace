@@ -132,12 +132,9 @@ export default function Nav() {
       <div className="border-b border-[#273247] bg-[rgba(11,16,32,.85)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] sm:h-[68px] items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6 xl:h-[72px]">
           <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("nav.homeAria")}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#8B7CF6] to-[#22D3EE] shadow-[0_6px_18px_-6px_rgba(139,124,246,.8)] sm:h-10 sm:w-10">
-              <svg viewBox="0 0 24 24" className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.2" />
-                <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" />
-              </svg>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={40} height={40}
+              className="h-9 w-9 shrink-0 rounded-[10px] object-cover shadow-[0_6px_18px_-6px_rgba(139,124,246,.8)] ring-1 ring-white/10 sm:h-11 sm:w-11" />
             <span className="min-w-0 leading-none">
               <span className="block text-[11px] font-extrabold tracking-wide text-[#F1F5F9] sm:whitespace-nowrap sm:text-[15px]">
                 <span className="block sm:inline">IDEA</span>{" "}
