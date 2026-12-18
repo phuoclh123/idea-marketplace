@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import Providers from "@/components/Providers";
 import type { ReactNode } from "react";
 
-export const metadata = { title: "IDEA MARKETPLACE — The Global Exchange of Human Ideas", description: "Discover, protect, value and trade human ideas with confidential FHE auctions on BNB Chain." };
+export const metadata = { title: "IDEA MARKETPLACE — The Global Exchange of Human Ideas", description: "Discover, protect, value and trade human ideas with confidential FHE auctions on BNB Chain.", icons: { icon: "/favicon.svg", apple: "/favicon.svg" } };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

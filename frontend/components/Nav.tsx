@@ -132,7 +132,7 @@ export default function Nav() {
       <div className="border-b border-[#273247] bg-[rgba(11,16,32,.85)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] sm:h-[68px] items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6 xl:h-[72px]">
           <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("nav.homeAria")}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#8B7CF6] to-[#22D3EE] shadow-[0_6px_18px_-6px_rgba(139,124,246,.8)] sm:h-10 sm:w-10">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2F7CFF] via-[#4DA3FF] to-[#2EE6FF] shadow-[0_0_22px_-4px_rgba(46,230,255,.75)] sm:h-10 sm:w-10">
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.2" />
                 <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" />
