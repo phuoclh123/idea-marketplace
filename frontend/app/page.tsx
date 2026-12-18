@@ -71,9 +71,12 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
       {/* ---------- HERO ---------- */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#0D1322] px-5 py-10 sm:px-10 sm:py-14">
+      <section className="relative overflow-hidden rounded-2xl border border-[#2C3A55] bg-[#0D1322] px-5 py-10 shadow-[0_24px_60px_-32px_rgba(124,92,255,.45)] sm:px-10 sm:py-14">
         <div className="grid-pattern absolute inset-0 opacity-40" aria-hidden />
-        <div className="relative max-w-3xl">
+        <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.35),transparent_65%)]" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-40 right-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,.18),transparent_65%)]" aria-hidden />
+        <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#273247] bg-[#141B2B] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#A5B1C2]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#7C5CFF]" aria-hidden /> {t("home.heroBadge")}
           </span>
@@ -84,7 +87,7 @@ export default function Home() {
             {t("home.heroSubPre")}<b className="font-semibold text-white">{t("home.heroSubBold")}</b>{t("home.heroSubPost")}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-6 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("home.ctaExplore")}</Link>
+            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaExplore")}</Link>
             <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.sellIdea")}</Link>
           </div>
           <form
@@ -96,7 +99,7 @@ export default function Home() {
             </span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("home.searchPlaceholder")}
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white placeholder:text-[#7E8CA3] outline-none sm:text-base" aria-label={t("home.searchAria")} />
-            <button type="submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF] shrink-0">{t("home.search")}</button>
+            <button type="submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_-8px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9] shrink-0">{t("home.search")}</button>
           </form>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#7E8CA3]">
             <span className="font-semibold uppercase tracking-wider">{t("home.popular")}</span>
@@ -105,6 +108,51 @@ export default function Home() {
             ))}
             <Link href="/submit" className="ml-1 font-semibold text-[#B7A6FF] underline-offset-4 transition hover:text-white hover:underline">{t("home.sealOwn")}</Link>
           </div>
+        </div>
+
+        {/* Sealed-vault visual: abstract rings + glass fact cards (real mechanics) */}
+        <div className="relative mx-auto w-full max-w-[460px]" aria-hidden>
+          <svg viewBox="0 0 460 380" className="w-full">
+            <defs>
+              <linearGradient id="vaultRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#8B7CF6" /><stop offset="55%" stopColor="#7C5CFF" /><stop offset="100%" stopColor="#22D3EE" />
+              </linearGradient>
+              <radialGradient id="vaultCore" cx="50%" cy="42%" r="65%">
+                <stop offset="0%" stopColor="#2A2350" /><stop offset="100%" stopColor="#141B2B" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="230" cy="190" rx="205" ry="150" fill="none" stroke="rgba(139,124,246,.28)" strokeWidth="1.5" strokeDasharray="5 7" />
+            <ellipse cx="230" cy="190" rx="158" ry="112" fill="none" stroke="url(#vaultRing)" strokeWidth="2" opacity=".75" />
+            <ellipse cx="230" cy="190" rx="110" ry="78" fill="none" stroke="rgba(34,211,238,.4)" strokeWidth="1.5" strokeDasharray="3 6" />
+            <circle cx="230" cy="190" r="62" fill="url(#vaultCore)" stroke="url(#vaultRing)" strokeWidth="2" />
+            <g fill="none" stroke="#C9BEFF" strokeWidth="3" strokeLinecap="round">
+              <rect x="208" y="186" width="44" height="34" rx="7" />
+              <path d="M217 186v-9a13 13 0 0 1 26 0v9" />
+            </g>
+            <circle cx="230" cy="200" r="4.5" fill="#22D3EE" />
+            <path d="M230 204v7" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="388" cy="112" r="5" fill="#22D3EE" />
+            <circle cx="74" cy="262" r="4" fill="#8B7CF6" />
+            <circle cx="120" cy="84" r="3.5" fill="#2DD4A7" />
+            <circle cx="352" cy="292" r="3.5" fill="#EABF62" />
+          </svg>
+          <div className="absolute left-0 top-2 rounded-xl border border-white/10 bg-white/[.06] px-3.5 py-2.5 shadow-lg backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#22D3EE]">{t("home.vaultSealedBid")}</p>
+            <p className="mt-0.5 font-mono text-sm text-white">•••••• euint64</p>
+          </div>
+          <div className="absolute bottom-14 right-0 rounded-xl border border-white/10 bg-white/[.06] px-3.5 py-2.5 shadow-lg backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#B7A6FF]">{t("home.vaultHash")}</p>
+            <p className="mt-0.5 font-mono text-sm text-white">{t("home.vaultOnChain")}</p>
+          </div>
+          <div className="absolute bottom-0 left-2 rounded-xl border border-white/10 bg-white/[.06] px-3.5 py-2.5 shadow-lg backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#2DD4A7]">{t("home.vaultUnlock")}</p>
+            <p className="mt-0.5 text-sm font-semibold text-white">{t("home.vaultUnlockSub")}</p>
+          </div>
+          <div className="absolute right-2 top-16 hidden rounded-xl border border-white/10 bg-white/[.06] px-3.5 py-2.5 shadow-lg backdrop-blur-md sm:block">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#EABF62]">{t("home.vaultLosingBids")}</p>
+            <p className="mt-0.5 text-sm font-semibold text-white">{t("home.vaultNeverRevealed")}</p>
+          </div>
+        </div>
         </div>
       </section>
 
@@ -177,7 +225,7 @@ export default function Home() {
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-6 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("home.sealYourIdea")}</Link>
+              <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.sealYourIdea")}</Link>
               <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.seeAuctions")}</Link>
             </div>
           </div>
@@ -321,7 +369,7 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("home.ctaTitlePre")}<br className="hidden sm:block" /> {t("home.ctaTitlePost")}</h2>
           <p className="mt-4 text-[#D6DEE9]/90">{t("home.ctaBody")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-6 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("home.ctaSubmit")}</Link>
+            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaSubmit")}</Link>
             <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.ctaExplore")}</Link>
           </div>
         </div>

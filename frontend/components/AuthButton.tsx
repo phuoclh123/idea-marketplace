@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useAccount, useConnect } from "wagmi";
+import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
-import { usePrivy, useLoginWithOAuth, useLoginWithEmail } from "@privy-io/react-auth";
+import { usePrivy, useLoginWithOAuth, useLoginWithEmail, useConnectWallet, useWallets } from "@privy-io/react-auth";
 
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
 
@@ -34,14 +34,66 @@ const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] b
 const btnPrimaryCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#8B7CF6] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7C6CF0] disabled:cursor-not-allowed disabled:opacity-50";
 const triggerCls = "flex h-9 min-w-0 max-w-[84px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#273247] bg-white/[.03] px-2.5 text-xs font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[150px] sm:px-3.5 sm:text-[13px]";
 
-function ExternalWalletOption({ onDone }: { onDone: () => void }) {
+/** Plain wagmi injected connect — only used when no Privy App ID is set,
+ *  because @privy-io/wagmi strips non-mock connectors from the config and
+ *  replaces the connector set with Privy wallets, so wagmi connect() can
+ *  never reach MetaMask while Privy is active. */
+function ExternalWalletOption({ onDone, onError }: { onDone: () => void; onError: (m: string) => void }) {
   const { t } = useLang();
   const { connect, connectors, isPending } = useConnect();
+  const { isConnected } = useAccount();
+  useEffect(() => { if (isConnected) onDone(); }, [isConnected, onDone]);
+  const injected = connectors.find((c) => c.type === "injected") || connectors[0];
   return (
-    <button disabled={isPending} className={btnCls}
-      onClick={() => { connect({ connector: connectors[0], chainId: bscTestnet.id }); onDone(); }}>
+    <button disabled={isPending || !injected} className={btnCls}
+      onClick={() => connect(
+        { connector: injected, chainId: bscTestnet.id },
+        { onError: () => onError(t("auth.walletError")) },
+      )}>
       <span aria-hidden>🦊</span>{isPending ? t("auth.loading") : t("auth.wallet")}
     </button>
+  );
+}
+
+/** Header chip for an external wallet connected without social login:
+ *  shortened address, copy, switch-network prompt, disconnect. */
+function WalletChip({ address, chainId }: { address: string; chainId?: number }) {
+  const { t } = useLang();
+  const { disconnect } = useDisconnect();
+  const { switchChain, isPending: switching } = useSwitchChain();
+  const [menu, setMenu] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  const wrongNet = chainId !== undefined && chainId !== bscTestnet.id;
+  const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
+  return (
+    <div className="relative shrink-0" ref={ref}>
+      <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={triggerCls} title={short}>
+        <span className={`h-2 w-2 shrink-0 rounded-full ${wrongNet ? "bg-amber-400" : "bg-[#2DD4A7]"}`} aria-hidden />
+        <span className="min-w-0 truncate font-mono">{short}</span>
+      </button>
+      {menu && (
+        <div className="absolute left-1/2 top-full z-[70] mt-2 w-[min(16rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-[#273247] bg-[#111827] p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] sm:left-auto sm:right-0 sm:translate-x-0">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">{t("auth.yourWallet")}</p>
+          <p className="mt-1 break-all font-mono text-xs text-[#F1F5F9]">{address}</p>
+          {wrongNet && (
+            <button disabled={switching} className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
+              onClick={() => switchChain({ chainId: bscTestnet.id })}>
+              {switching ? t("auth.loading") : t("wallet.switch")}
+            </button>
+          )}
+          <button className={`${btnCls} mt-3`} onClick={async () => {
+            try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
+          }}>{copied ? t("auth.copied") : t("auth.copy")}</button>
+          <button className={`${btnCls} mt-2`} onClick={() => { setMenu(false); disconnect(); }}>{t("wallet.disconnect")}</button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -49,6 +101,9 @@ function ExternalWalletOption({ onDone }: { onDone: () => void }) {
 function FallbackAuth() {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const { address, isConnected, chainId } = useAccount();
+  if (isConnected && address) return <WalletChip address={address} chainId={chainId} />;
   return (
     <>
       <button onClick={() => setOpen(true)} className={triggerCls} title={t("auth.login")}>
@@ -61,7 +116,8 @@ function FallbackAuth() {
             <button disabled className={btnCls}><span aria-hidden className="font-extrabold">G</span>{t("auth.google")}</button>
             <button disabled className={btnCls}><span aria-hidden>✉️</span>{t("auth.email")}</button>
             <button disabled className={btnCls}><span aria-hidden className="font-extrabold">𝕏</span>{t("auth.x")}</button>
-            <ExternalWalletOption onDone={() => setOpen(false)} />
+            <ExternalWalletOption onDone={() => setOpen(false)} onError={setError} />
+            {error && <p className="rounded-[10px] border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
           </div>
         </Modal>
       )}
@@ -77,7 +133,21 @@ function PrivyAuth() {
   const { ready, authenticated, user, logout } = usePrivy();
   const { initOAuth } = useLoginWithOAuth();
   const { sendCode, loginWithCode } = useLoginWithEmail();
-  const { address } = useAccount();
+  const { address, isConnected, chainId } = useAccount();
+  const { wallets } = useWallets();
+  const { switchChain } = useSwitchChain();
+  // External wallets (MetaMask…) connect through Privy's own modal: the
+  // @privy-io/wagmi config strips injected connectors, so wagmi connect()
+  // silently did nothing. Privy syncs the connected wallet into wagmi.
+  const { connectWallet } = useConnectWallet({
+    onSuccess: ({ wallet: w }) => {
+      setOpen(false); setBusy(false);
+      if ("chainId" in w && w.chainId !== `eip155:${bscTestnet.id}`) {
+        try { switchChain({ chainId: bscTestnet.id }); } catch {}
+      }
+    },
+    onError: () => { setBusy(false); setError(t("auth.walletError")); },
+  });
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [email, setEmail] = useState("");
@@ -145,6 +215,12 @@ function PrivyAuth() {
     );
   }
 
+  if (isConnected && address) {
+    // Connected with an external wallet (MetaMask) without social login.
+    const ext = wallets.find((w) => w.address.toLowerCase() === address.toLowerCase());
+    return <WalletChip address={address} chainId={chainId} key={ext?.address || address} />;
+  }
+
   return (
     <>
       <button onClick={() => { setOpen(true); setStage("choose"); setError(""); }}
@@ -162,7 +238,9 @@ function PrivyAuth() {
                 <span aria-hidden>✉️</span>{t("auth.email")}</button>
               <button disabled={busy} className={btnCls} onClick={() => oauth("twitter")}>
                 <span aria-hidden className="font-extrabold">𝕏</span>{t("auth.x")}</button>
-              <ExternalWalletOption onDone={() => setOpen(false)} />
+              <button disabled={busy} className={btnCls}
+                onClick={() => { setError(""); connectWallet(); }}>
+                <span aria-hidden>🦊</span>{t("auth.wallet")}</button>
             </>)}
             {stage === "email" && (<>
               <input type="email" inputMode="email" autoComplete="email" value={email}

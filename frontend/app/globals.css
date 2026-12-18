@@ -10,9 +10,10 @@
   --elevated: #1b2435;
   --border: #273247;
   --border-strong: #344158;
-  --accent: #8b7cf6;
-  --accent-hover: #7665e8;
-  --accent-soft: #b8aeff;
+  --accent: #937dff;
+  --accent-hover: #7c5cff;
+  --accent-soft: #c4b5fd;
+  --cyan: #22d3ee;
   --text: #f1f5f9;
   --text-2: #a5b1c2;
   --text-3: #718096;
@@ -37,7 +38,8 @@ html {
 body {
   /* Flat background with a very light violet wash at the top (hero area). */
   background:
-    radial-gradient(960px 440px at 50% -200px, rgba(139, 124, 246, 0.1), transparent 65%),
+    radial-gradient(960px 480px at 18% -220px, rgba(124, 92, 255, 0.2), transparent 65%),
+    radial-gradient(820px 420px at 88% -180px, rgba(34, 211, 238, 0.11), transparent 65%),
     var(--bg);
   background-repeat: no-repeat;
   background-color: var(--bg);
@@ -111,13 +113,17 @@ input[type="range"] { accent-color: var(--accent); }
   }
 
   /* Single soft-violet tone instead of the old rainbow gradient. */
-  .text-gradient { color: var(--accent-soft); }
+  .text-gradient {
+    background: linear-gradient(92deg, #c4b5fd, #8b7cf6 55%, #22d3ee);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-white transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
-    background-color: var(--accent);
+    background: linear-gradient(92deg, #7c5cff, #6d5df6);
+    box-shadow: 0 10px 26px -12px rgba(124, 92, 255, 0.85);
   }
-  .btn-primary:hover { background-color: var(--accent-hover); }
+  .btn-primary:hover { background: linear-gradient(92deg, #8b6cff, #22a8c9); }
   .btn-primary:active { background-color: var(--accent-hover); }
 
   .btn-ghost {
@@ -157,8 +163,8 @@ input[type="range"] { accent-color: var(--accent); }
   .card-hover { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
   .card-hover:hover {
     transform: translateY(-2px);
-    border-color: rgba(139, 124, 246, 0.5);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -24px rgba(0, 0, 0, 0.75);
+    border-color: rgba(147, 125, 255, 0.6);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -22px rgba(124, 92, 255, 0.45), 0 8px 28px -18px rgba(34, 211, 238, 0.35);
   }
 
   .skeleton {
