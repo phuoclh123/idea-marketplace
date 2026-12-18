@@ -1,0 +1,82 @@
+# IDEA MARKETPLACE — Security Transparency (V2.2)
+
+This document describes what the current testnet MVP actually does, verified
+against the code in this repository. It deliberately does not claim more.
+
+## 1. Document encryption (AES-256-GCM)
+
+- Implemented in `frontend/lib/crypto.ts` with WebCrypto.
+- A fresh AES-GCM 256-bit key is generated per document
+  (`crypto.subtle.generateKey`), with a random 12-byte IV
+  (`crypto.getRandomValues`). Encryption is authenticated (GCM tag).
+- The sealed document contains all 19 quality fields. Plaintext is never
+  sent on-chain and never sent to a third-party AI service.
+
+## 2. Key management — current MVP limits (read this)
+
+- The raw document key is exported and stored **in the creator's browser
+  local vault** together with the ciphertext reference
+  (`local-vault://<contentHash>` URI is what goes on-chain).
+- There is **no server-side KMS, no threshold key release, and no key
+  wrapping** in the current MVP. Key wrapping (encrypting the document key
+  to each authorized buyer's public key) and threshold/KMS release are
+  roadmap items, clearly labelled as such in the UI Trust page.
+- Consequence: if the creator clears browser storage or loses the device,
+  the document key is **unrecoverable** and the sealed document cannot be
+  decrypted by anyone, including the platform. There is no recovery path in
+  the MVP. Production must move ciphertext to durable storage (IPFS/object
+  storage) and keys to wrapped/threshold custody before real funds.
+
+## 3. Access control after payment
+
+- `EscrowManager.unlockLevel` / `buyFull` record the buyer's access level in
+  `IdeaRegistry.accessLevel(ideaId, buyer)` on-chain and split payment
+  95% seller / 5% platform.
+- The on-chain record proves payment and access level. In the MVP the
+  actual key handover to the buyer is not automated end-to-end (see §2);
+  the access record is the authorization source a production key-release
+  service would check before unwrapping a key.
+
+## 4. Hash commitment and provenance
+
+- `contentHash = keccak256(plaintext document)` and
+  `hookHash = keccak256(hook)` are stored on-chain at listing time.
+- This proves a specific document existed at listing time and detects later
+  modification. It does **not** prove legal ownership, copyright, or
+  patentability. No salt is used yet: a short/guessable document could in
+  principle be brute-force matched against its hash. Salted commitments are
+  on the roadmap.
+
+## 5. What is public on-chain
+
+- Creator wallet address, category, Level 1/2/full prices, timestamps,
+  active/sold flags, access levels, auction seller, end time, collateral,
+  reserve price (in USD cents), bidder count, bidder addresses and bid
+  timing, settlement and refund transactions.
+- Anyone can infer: who listed/bought/bid, when, how many bidders competed,
+  and the reserve. Pseudonymity is not anonymity.
+
+## 6. What Zama FHE protects
+
+- Auction bid amounts are encrypted client-side as `euint64` (USD cents)
+  via the Zama SDK; `ConfidentialAuction` compares bids homomorphically
+  (`FHE.gt` + `FHE.select`) and only the winning bid/winner are
+  public-decrypted at close. Losing bid amounts are never revealed.
+- FHE does not encrypt documents, does not hide addresses/timing, and does
+  not prevent screenshots or off-platform negotiation after access is sold.
+
+## 7. Known contract hardening items (not yet redeployed)
+
+- `settleAuction` caller is not restricted; collateral can stay locked if
+  the winner never settles; the settled wei amount is not cryptographically
+  bound to the decrypted winning bid; KMS decryption signatures are not yet
+  verified on-chain. These are documented in `docs/AUDIT_V2.md` and must be
+  fixed before mainnet value.
+
+## 8. Wallets and login
+
+- Social login (Privy embedded wallet): key shares are split between the
+  user's device and Privy; it is not full self-custody. Large balances
+  should be withdrawn to a self-custodied wallet. Email/social identity is
+  not shown to other users; only a pseudonymous label and shortened address.
+- External wallets (MetaMask) remain fully self-custodied.

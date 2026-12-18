@@ -47,7 +47,7 @@ const tokens = (s: string) =>
   s.toLowerCase().split(/[,;/]|\s+and\s+/).map((x) => x.trim()).filter((x) => x.length >= 3);
 
 type Part = { key: string; score: number; possible: number };
-type Ranked = { listing: Listing; score: number; reasons: string[]; missing: string[]; parts: Part[] };
+type Ranked = { listing: Listing; score: number; reasons: string[]; mismatches: string[]; missing: string[]; parts: Part[] };
 
 export default function Hunter() {
   const { lang, t } = useLang();
@@ -167,8 +167,15 @@ export default function Hunter() {
       if (capital !== null && Number.isFinite(capital) && capital > 0) snap("hunter.bdCapital", 20);
       if (!l.targetMarket && p.market.trim()) missing.push(t("hunter.missTarget"));
 
+      const mismatches: string[] = [];
+      if (capital !== null && Number.isFinite(capital) && capital > 0 && l.price.full > capital) mismatches.push(t("hunter.mismatchCapital"));
+      const weeks2 = mvpWeeks(l.mvpTime);
+      if (maxWeeks !== null && weeks2 !== null && weeks2 > maxWeeks) mismatches.push(t("hunter.mismatchTimeline"));
+      if (l.complexity === "High" && (p.risk === "low" || p.team === "solo")) mismatches.push(t("hunter.mismatchComplexity"));
+      if (!mismatches.length) mismatches.push(missing.length ? t("hunter.mismatchNoData") : t("hunter.mismatchNone"));
       return {
         listing: l,
+        mismatches,
         score: possible ? Math.round((score / possible) * 100) : 0,
         reasons,
         missing: [...new Set(missing)],
@@ -386,6 +393,12 @@ export default function Hunter() {
                           {t("hunter.missingData", { fields: r.missing.join(", ") })}
                         </p>
                       )}
+                      <h3 className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-slate-400">{t("hunter.mismatches")}</h3>
+                      <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-slate-300">
+                        {r.mismatches.map((m) => (
+                          <li key={m} className="flex gap-2"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" /><span className="min-w-0">{m}</span></li>
+                        ))}
+                      </ul>
                       <h3 className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-slate-400">{t("hunter.breakdown")}</h3>
                       <dl className="mt-2 space-y-1.5">
                         {r.parts.map((part) => (

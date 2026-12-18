@@ -67,14 +67,14 @@ export default function Submit() {
     query: { enabled: CONTRACTS_DEPLOYED },
   });
   const [step, setStep] = useState(0);
-  const [category, setCategory] = useState(2);
-  const [values, setValues] = useState<Record<string, string>>({ commercialRights: "exclusive" });
-  const [prices, setPrices] = useState({ l1: "0.001", l2: "0.01", full: "0.5" });
+  const [category, setCategory] = useState<number | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [prices, setPrices] = useState({ l1: "", l2: "", full: "" });
   const [status, setStatus] = useState<Status>(null);
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0);
   const [attempted, setAttempted] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
-  const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number; values: Record<string, string>; prices: { l1: string; l2: string; full: string } }>(null);
+  const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string } }>(null);
   const draftLoaded = useRef(false);
   const DRAFT_KEY = "idea-submit-draft-v1";
   // Offer resume once on mount; never silently overwrite the form.
@@ -112,17 +112,22 @@ export default function Submit() {
   };
   const invalidIn = (s: number) => STEPS[s].fields.filter((k) => !isValid(k));
   const allInvalid = FIELDS.filter((f) => !isValid(f.key)).map((f) => f.key);
-  const filled = 1 + FIELDS.filter((f) => isValid(f.key)).length;
+  const filled = (category !== null ? 1 : 0) + FIELDS.filter((f) => isValid(f.key)).length;
   const progress = Math.round((filled / TOTAL_FIELDS) * 100);
   const pricesValid = useMemo(() => {
     try {
       return [prices.l1, prices.l2, prices.full].every((p) => p.trim() !== "" && parseEther(p) > 0n);
     } catch { return false; }
   }, [prices]);
-  const art = categoryArt(category);
+  const art = categoryArt(category ?? 0);
   const hook = (values.hook ?? "").trim();
 
   function goNext() {
+    if (step === 0 && category === null) {
+      setAttempted(true);
+      setStatus({ key: "submit.categoryMissing" });
+      return;
+    }
     const bad = invalidIn(step);
     if (bad.length) {
       setAttempted(true);
@@ -145,6 +150,7 @@ export default function Submit() {
         setStatus({ key: "submit.statusMissing", missingLabels: allInvalid.map(fieldLabel) });
         return;
       }
+      if (category === null) { setStep(0); setStatus({ key: "submit.categoryMissing" }); return; }
       if (!pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
       if (listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
       // Sealed document: all 19 fields, structured + readable.
@@ -194,12 +200,13 @@ export default function Submit() {
         <span className="mt-0.5 block text-[12px] text-slate-500">{t(`qf.${k}Hint`)}</span>
         {k === "commercialRights" ? (
           <select
-            value={v || "exclusive"}
+            value={v}
             onChange={(e) => setValues({ ...values, [k]: e.target.value })}
             aria-label={t("submit.selectRightsAria")}
             className="input mt-2"
           >
-            {RIGHTS.map((r) => (
+            <option value="" disabled>{t("submit.rightsPlaceholder")}</option>
+              {RIGHTS.map((r) => (
               <option key={r} value={r}>{t(`rights.${r}`)}</option>
             ))}
           </select>
@@ -267,7 +274,7 @@ export default function Submit() {
       {/* stepper */}
       <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label={t("submit.stepsAria")}>
         {STEPS.map((s, i) => {
-          const done = i < 4 ? invalidIn(i).length === 0 : pricesValid && allInvalid.length === 0;
+          const done = i === 0 ? category !== null && invalidIn(0).length === 0 : i < 4 ? invalidIn(i).length === 0 : pricesValid && allInvalid.length === 0 && category !== null;
           const on = step === i;
           return (
             <li key={s.nameKey}>
@@ -280,7 +287,7 @@ export default function Submit() {
                   <span className="block truncate text-xs font-bold text-white sm:text-sm">{t(s.nameKey)}</span>
                   <span className="block text-[11px] text-slate-500">
                     {i < 4
-                      ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length + (i === 0 ? 1 : 0), total: s.fields.length + (i === 0 ? 1 : 0) })
+                      ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length + (i === 0 && category !== null ? 1 : 0), total: s.fields.length + (i === 0 ? 1 : 0) })
                       : t("submit.stepReview")}
                   </span>
                 </span>
@@ -333,7 +340,7 @@ export default function Submit() {
                   <label key={k} className="block rounded-2xl border border-white/[.09] bg-ink/50 p-4 transition focus-within:border-accent/60">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</span>
                     <span className="mt-2 flex items-baseline gap-1.5">
-                      <input value={prices[k]} onChange={(e) => setPrices({ ...prices, [k]: e.target.value })} inputMode="decimal"
+                      <input value={prices[k]} placeholder={k === "l1" ? "0.001" : k === "l2" ? "0.01" : "0.5"} onChange={(e) => setPrices({ ...prices, [k]: e.target.value })} inputMode="decimal"
                         className="w-full min-w-0 bg-transparent text-xl font-extrabold text-white outline-none" aria-label={t("submit.priceAria", { label })} />
                       <span className="shrink-0 text-xs font-bold text-slate-500">tBNB</span>
                     </span>
@@ -348,7 +355,7 @@ export default function Submit() {
               <dl className="mt-3 divide-y divide-white/[.06] rounded-2xl border border-white/[.08] bg-ink/50 px-4">
                 <div className="grid gap-1 py-3 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("submit.categoryLabel")}</dt>
-                  <dd className="min-w-0 text-sm font-semibold text-slate-100">{categoryName(category, lang)}</dd>
+                  <dd className={`min-w-0 text-sm font-semibold ${category === null ? "italic text-rose2" : "text-slate-100"}`}>{category === null ? t("submit.previewNotChosen") : categoryName(category, lang)}</dd>
                 </div>
                 {FIELDS.map((f) => {
                   const v = previewValue(f.key);
@@ -418,9 +425,9 @@ export default function Submit() {
           </p>
           <article className="group glass overflow-hidden rounded-3xl shadow-card">
             <div className="relative">
-              <CategoryArt index={category} seed={7} className="h-40 w-full" />
+              <CategoryArt index={category ?? 0} seed={7} className="h-40 w-full" />
               <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
-                {categoryName(category, lang)}
+                {category === null ? t("submit.previewNotChosen") : categoryName(category, lang)}
               </span>
               <span className="absolute right-3 top-3 rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint">{t("submit.active")}</span>
               <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200 backdrop-blur">{t("submit.ideaNew")}</span>
@@ -447,7 +454,7 @@ export default function Submit() {
               )}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                  {t(`rights.${values.commercialRights || "exclusive"}`)}
+                  {values.commercialRights ? t(`rights.${values.commercialRights}`) : t("submit.previewNotChosen")}
                 </span>
                 {(values.mvpTime ?? "").trim() && (
                   <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">

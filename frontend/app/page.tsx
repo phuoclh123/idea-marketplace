@@ -50,20 +50,22 @@ export default function Home() {
     if (featSort === "price-desc") return [...rows].sort((a, b) => b.price[featLevel] - a.price[featLevel]);
     return rows;
   }, [listings, listingsError, featSort, featLevel]);
-  const { data: nextIdeaId, isError: ideaErr } = useReadContract({
+  const { data: nextIdeaId, isError: ideaErr, dataUpdatedAt: ideaUpdatedAt, refetch: refetchIdeas } = useReadContract({
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "nextIdeaId",
     query: { enabled: CONTRACTS_DEPLOYED },
   });
-  const { data: nextAuctionId, isError: auctionErr } = useReadContract({
+  const { data: nextAuctionId, isError: auctionErr, dataUpdatedAt: auctionUpdatedAt, refetch: refetchAuctions } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "nextAuctionId",
     query: { enabled: CONTRACTS_DEPLOYED },
   });
+  const statsUpdatedAt = Math.max(ideaUpdatedAt || 0, auctionUpdatedAt || 0);
+  const statsError = ideaErr || auctionErr;
   const liveIdeas = CONTRACTS_DEPLOYED && !ideaErr && nextIdeaId !== undefined ? Number(nextIdeaId) - 1 : null;
   const liveAuctions = CONTRACTS_DEPLOYED && !auctionErr && nextAuctionId !== undefined ? Number(nextAuctionId) - 1 : null;
 
   const stats: [string, string, string][] = [
-    [liveIdeas === null ? "—" : String(liveIdeas), t("home.statIdeas"), liveIdeas === null ? t("home.statRpc") : t("home.statIdeasSub")],
-    [liveAuctions === null ? "—" : String(liveAuctions), t("home.statAuctions"), liveAuctions === null ? t("home.statRpc") : t("home.statAuctionsSub")],
+    [liveIdeas === null ? "—" : String(liveIdeas), t("home.statIdeas"), liveIdeas !== null ? t("home.statIdeasSub") : ideaErr ? t("home.statRpc") : t("home.statLoading")],
+    [liveAuctions === null ? "—" : String(liveAuctions), t("home.statAuctions"), liveAuctions !== null ? t("home.statAuctionsSub") : auctionErr ? t("home.statRpc") : t("home.statLoading")],
     ["15", t("home.statCategories"), t("home.statCategoriesSub")],
     ["95 / 5", t("home.statEscrow"), t("home.statEscrowSub")],
   ];
@@ -313,6 +315,10 @@ export default function Home() {
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.statsEyebrow")}</p>
         <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.statsTitle")}</h2>
         <p className="mt-1.5 max-w-2xl text-sm text-[#A5B1C2]">{t("home.statsSub")}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#718096]">
+          {statsUpdatedAt > 0 && <span>{t("home.statsUpdated", { time: new Date(statsUpdatedAt).toLocaleTimeString() })}</span>}
+          {statsError && <button onClick={() => { refetchIdeas(); refetchAuctions(); }} className="font-semibold text-[#B7A6FF] underline-offset-4 hover:underline">{t("home.statsRetry")}</button>}
+        </p>
         <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map(([v, k, sub]) => (
             <div key={k} className="rounded-2xl border border-[#273247] bg-[#141B2B] px-4 py-4 transition duration-200 hover:border-[#344158]">

@@ -42,7 +42,8 @@ export default function Auctions() {
   const { writeContractAsync, isPending } = useWriteContract();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState(false);
-  const [bidUsd, setBidUsd] = useState("2000");
+  const [bidUsd, setBidUsd] = useState("");
+  const [stateFilter, setStateFilter] = useState<"all"|"open"|"closed"|"settling"|"settled">("all");
   const [status, setStatus] = useState<Status>(null);
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0); // idle, encrypting, submitting, done
 
@@ -60,6 +61,9 @@ export default function Auctions() {
   });
   const listRows = listIds.map((n, i) => ({ id: n, data: auctionList?.[i]?.result as undefined | { ideaId: bigint; seller: string; endTime: bigint; collateral: bigint; reserveCents: bigint; closed: boolean; settled: boolean; bidderCount: bigint } }))
     .filter((r) => r.data && r.data.seller !== "0x0000000000000000000000000000000000000000");
+  const classify = (d: { endTime: bigint; closed: boolean; settled: boolean }) =>
+    d.settled ? "settled" : d.closed ? "closed" : Number(d.endTime) * 1000 <= Date.now() ? "settling" : "open";
+  const filteredRows = stateFilter === "all" ? listRows : listRows.filter((r) => classify(r.data!) === stateFilter);
   const { data: auction, isLoading, isError, refetch } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction",
     args: [idValid ? BigInt(auctionId) : 0n],
@@ -160,6 +164,14 @@ export default function Auctions() {
             </div>
             <h3 className="mt-5 text-sm font-extrabold text-white">{t("auctions.listTitle")}</h3>
             <p className="mt-1 text-[13px] text-slate-400">{t("auctions.listSub")}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label={t("auctions.listTitle")}>
+              {(["all","open","closed","settling","settled"] as const).map((f) => (
+                <button key={f} role="tab" aria-selected={stateFilter === f} onClick={() => setStateFilter(f)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${stateFilter === f ? "border-accent/80 bg-accent/[.16] text-white" : "border-white/10 bg-white/[.03] text-slate-400 hover:text-white"}`}>
+                  {t(`auctions.filter${f[0].toUpperCase()}${f.slice(1)}`)}
+                </button>
+              ))}
+            </div>
             <div className="mt-3">
               {totalAuctions === null || listLoading ? (
                 <div className="grid gap-2" aria-label={t("auctions.loadingList")}>
@@ -169,11 +181,11 @@ export default function Auctions() {
               ) : listError ? (
                 <ErrorState title={t("auctions.readErrorTitle")} body={t("auctions.readErrorBody")}
                   action={<button onClick={() => refetchList()} className="btn-primary px-5 py-2.5 text-sm">{t("auctions.retry")}</button>} />
-              ) : listRows.length === 0 ? (
-                <EmptyState title={t("auctions.emptyTitle")} body={t("auctions.emptyBody")} />
+              ) : filteredRows.length === 0 ? (
+                <EmptyState title={t("auctions.emptyTitle")} body={listRows.length === 0 ? t("auctions.emptyBody") : t("auctions.filterEmpty")} />
               ) : (
                 <ul className="grid gap-2">
-                  {listRows.map(({ id, data }) => {
+                  {filteredRows.map(({ id, data }) => {
                     const endedRow = Number(data!.endTime) * 1000 <= Date.now();
                     const label = data!.settled ? t("auctions.stateSettled") : data!.closed ? t("auctions.stateClosed") : endedRow ? t("auctions.stateEndedAwaiting") : t("auctions.stateLive");
                     const on = selectedId === id;
@@ -267,7 +279,7 @@ export default function Auctions() {
             <label className="mt-5 block text-sm font-semibold text-slate-200">{t("auctions.bidAmount")}
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">$</span>
-                <input value={bidUsd} onChange={(e) => setBidUsd(e.target.value)} inputMode="decimal"
+                <input value={bidUsd} placeholder={t("auctions.bidPlaceholder")} onChange={(e) => setBidUsd(e.target.value)} inputMode="decimal"
                   className="input !pl-8 text-lg font-extrabold" aria-label={t("auctions.bidAmountAria")} />
               </div>
             </label>
@@ -313,6 +325,7 @@ export default function Auctions() {
               <div className="mt-5 rounded-2xl border border-accent/40 bg-accent/[.08] px-4 py-4" role="group" aria-label={t("auctions.reviewTitle")}>
                 <h3 className="text-sm font-extrabold text-white">{t("auctions.reviewTitle")}</h3>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{t("auctions.reviewBody")}</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">{t("auctions.bidExact", { cents: Number.isFinite(bidNum) ? Math.round(bidNum * 100).toLocaleString(locale) : "—", collateral: trimNum(formatEther(auction.collateral)) })}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.detailTitle", { id: auctionId })}</dt><dd className="font-mono font-bold text-white">#{auctionId}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">${Number.isFinite(bidNum) ? bidNum.toLocaleString(locale) : "—"} → ••••</dd></div>
