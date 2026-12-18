@@ -124,12 +124,12 @@ export default function Home() {
                 <stop offset="100%" stopColor="rgba(13,19,34,0)" />
               </radialGradient>
             </defs>
-            <ellipse cx="330" cy="120" rx="230" ry="170" fill="url(#treeGlow)" opacity=".55" />
+            <ellipse cx="330" cy="120" rx="230" ry="170" fill="url(#treeGlow)" opacity=".38" />
             <g transform="rotate(-18 260 230)">
               <ellipse cx="260" cy="230" rx="262" ry="150" fill="none" stroke="rgba(167,139,250,.30)" strokeWidth="1.1" strokeDasharray="4 7" strokeLinecap="round" />
               <ellipse cx="260" cy="230" rx="236" ry="130" fill="none" stroke="url(#orbitA)" strokeWidth="1.2" opacity=".38" />
             </g>
-            <path d="M-10 402 C 90 372, 170 428, 270 398 C 370 368, 450 420, 530 384" fill="none" stroke="url(#orbitA)" strokeWidth="1.6" opacity=".55" />
+            <path d="M-10 402 C 90 372, 170 428, 270 398 C 370 368, 450 420, 530 384" fill="none" stroke="url(#orbitA)" strokeWidth="1.6" opacity=".38" />
             <path d="M-10 420 C 100 394, 190 442, 290 416 C 390 390, 460 436, 530 404" fill="none" stroke="url(#orbitA)" strokeWidth="1.2" opacity=".4" />
             <circle cx="118" cy="196" r="5" fill="#22D3EE" /><circle cx="452" cy="248" r="4" fill="#B7A6FF" />
             <circle cx="386" cy="66" r="4" fill="#22D3EE" /><circle cx="438" cy="52" r="3" fill="#C026D3" />
@@ -137,8 +137,8 @@ export default function Home() {
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-hi.svg" alt="" width={640} height={640}
-            className="absolute left-1/2 top-[48%] h-[235px] w-[235px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[268px] sm:w-[268px]"
-            style={{ WebkitMaskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)", maskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)" }} />
+            className="absolute left-1/2 top-[50%] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[340px] sm:w-[340px]"
+            style={{ WebkitMaskImage: "radial-gradient(ellipse 72% 74% at 50% 50%, black 58%, transparent 76%)", maskImage: "radial-gradient(ellipse 72% 74% at 50% 50%, black 58%, transparent 76%)" }} />
           <div className="absolute left-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#22D3EE] sm:text-[11px]">{t("home.vaultSealedBid")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">•••••• euint64</p>
