@@ -124,10 +124,10 @@ export default function Home() {
                 <stop offset="100%" stopColor="rgba(13,19,34,0)" />
               </radialGradient>
             </defs>
-            <ellipse cx="275" cy="215" rx="255" ry="215" fill="url(#treeGlow)" />
+            <ellipse cx="330" cy="120" rx="230" ry="170" fill="url(#treeGlow)" opacity=".55" />
             <g transform="rotate(-18 260 230)">
-              <ellipse cx="260" cy="230" rx="238" ry="138" fill="none" stroke="rgba(167,139,250,.5)" strokeWidth="1.5" strokeDasharray="4 7" strokeLinecap="round" />
-              <ellipse cx="260" cy="230" rx="212" ry="118" fill="none" stroke="url(#orbitA)" strokeWidth="1.6" opacity=".8" />
+              <ellipse cx="260" cy="230" rx="262" ry="150" fill="none" stroke="rgba(167,139,250,.30)" strokeWidth="1.1" strokeDasharray="4 7" strokeLinecap="round" />
+              <ellipse cx="260" cy="230" rx="236" ry="130" fill="none" stroke="url(#orbitA)" strokeWidth="1.2" opacity=".38" />
             </g>
             <path d="M-10 402 C 90 372, 170 428, 270 398 C 370 368, 450 420, 530 384" fill="none" stroke="url(#orbitA)" strokeWidth="1.6" opacity=".55" />
             <path d="M-10 420 C 100 394, 190 442, 290 416 C 390 390, 460 436, 530 404" fill="none" stroke="url(#orbitA)" strokeWidth="1.2" opacity=".4" />
@@ -137,21 +137,21 @@ export default function Home() {
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-hi.svg" alt="" width={640} height={640}
-            className="absolute left-1/2 top-[48%] h-[255px] w-[255px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[300px] sm:w-[300px]"
+            className="absolute left-1/2 top-[48%] h-[235px] w-[235px] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-screen sm:h-[268px] sm:w-[268px]"
             style={{ WebkitMaskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)", maskImage: "radial-gradient(ellipse 68% 70% at 50% 50%, black 52%, transparent 72%)" }} />
-          <div className="absolute left-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute left-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#22D3EE] sm:text-[11px]">{t("home.vaultSealedBid")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">•••••• euint64</p>
           </div>
-          <div className="absolute right-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute right-0 top-[9%] max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#EABF62] sm:text-[11px]">{t("home.vaultLosingBids")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultNeverRevealed")}</p>
           </div>
-          <div className="absolute bottom-[3%] left-0 max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[3%] left-0 max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#2DD4A7] sm:text-[11px]">{t("home.vaultUnlock")}</p>
             <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{t("home.vaultUnlockSub")}</p>
           </div>
-          <div className="absolute bottom-[3%] right-0 max-w-[44%] rounded-xl border border-white/10 bg-[#111827]/70 px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
+          <div className="absolute bottom-[3%] right-0 max-w-[44%] rounded-xl border border-white/10 bg-white/[.045] px-3 py-2 text-right shadow-lg backdrop-blur-md sm:px-3.5 sm:py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#B7A6FF] sm:text-[11px]">{t("home.vaultHash")}</p>
             <p className="mt-0.5 font-mono text-xs text-white sm:text-sm">{t("home.vaultOnChain")}</p>
           </div>
