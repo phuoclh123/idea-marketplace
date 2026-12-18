@@ -6,6 +6,7 @@ import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
+import { useCurrency } from "@/lib/currency";
 
 export type ViewMode = "grid-large" | "grid-small" | "list";
 export type ListSortColumn = "newest" | "quality" | "l1" | "l2" | "full";
@@ -63,6 +64,7 @@ export default function IdeaList({
   onSortColumn: (col: ListSortColumn) => void;
 }) {
   const { lang, t } = useLang();
+  const { fmt } = useCurrency();
   const router = useRouter();
 
   const arrow = (col: ListSortColumn) => {
@@ -137,10 +139,10 @@ export default function IdeaList({
                       <span className="text-xs text-slate-500">{t("explore.qualityNA")}</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{l.priceLabel.l1}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{l.priceLabel.l2}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{fmt(l.price.l1)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-bold text-slate-100">{fmt(l.price.l2)}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
-                    <span className="inline-block rounded-full border border-white/15 bg-white/[.05] px-2.5 py-1 font-mono text-[13px] font-extrabold text-white">{l.priceLabel.full}</span>
+                    <span className="inline-block rounded-full border border-white/15 bg-white/[.05] px-2.5 py-1 font-mono text-[13px] font-extrabold text-white">{fmt(l.price.full)}</span>
                   </td>
                   <td className="hidden max-w-[180px] px-2 py-2.5 2xl:table-cell">
                     <span className="flex min-w-0 items-center gap-2">

@@ -57,9 +57,9 @@ function VaultArt() {
         <circle cx="260" cy="212" r="3.4" fill="#f5c451" />
         <path d="M150 96a120 120 0 0 1 66-34" fill="none" stroke="rgba(255,255,255,.5)" strokeWidth="5" strokeLinecap="round" opacity=".55" />
       </svg>
-      <div className="anim-floaty glass-strong absolute left-0 top-8 sm:-left-8 rounded-2xl px-3.5 py-2.5 shadow-lift ">
+      <div className="anim-floaty glass-strong absolute left-0 top-8 z-10 sm:-left-8 rounded-2xl px-3.5 py-2.5 shadow-lift ">
         <p className="text-[10px] font-bold uppercase tracking-widest text-mint">{t("home.vaultSealedBid")}</p>
-        <p className="font-mono text-sm font-bold text-white">▓▓▓▓▓▓ <span className="text-slate-400">euint64</span></p>
+        <p className="font-mono text-sm font-bold text-white">•••••• <span className="text-slate-400">euint64</span></p>
       </div>
       <div className="anim-floaty2 glass-strong absolute right-0 top-14 rounded-2xl sm:top-24 px-3.5 py-2.5 shadow-lift sm:-right-6">
         <p className="text-[10px] font-bold uppercase tracking-widest text-gold">{t("home.vaultEscrowSplit")}</p>

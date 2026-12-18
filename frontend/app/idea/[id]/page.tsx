@@ -12,12 +12,14 @@ import IdeaCard from "@/components/IdeaCard";
 import { DemoBadge, EmptyState, ErrorState, QualityRing, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
 import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, escrowAbi, registryAbi } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
+import { useCurrency } from "@/lib/currency";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const trimNum = (v: string) => (v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v);
 
 export default function IdeaDetail({ params }: { params: Promise<{ id: string }> }) {
   const { lang, t } = useLang();
+  const { fmt, currency } = useCurrency();
   const locale = lang === "zh" ? "zh-CN" : lang === "fr" ? "fr-FR" : lang === "vi" ? "vi-VN" : "en-US";
   const { id } = use(params);
   const idValid = /^\d+$/.test(id) && BigInt(id) > 0n;
@@ -96,9 +98,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
     .slice(0, 3);
 
   const priceLabel = {
-    l1: `${trimNum(formatEther(idea.level1Price))} tBNB`,
-    l2: `${trimNum(formatEther(idea.level2Price))} tBNB`,
-    full: `${trimNum(formatEther(idea.fullPrice))} tBNB`,
+    l1: fmt(Number(formatEther(idea.level1Price))),
+    l2: fmt(Number(formatEther(idea.level2Price))),
+    full: fmt(Number(formatEther(idea.fullPrice))),
   };
   // Scoring input: demo metadata when labelled DEMO, otherwise only what the
   // chain exposes (hook text is not on-chain, so it stays empty — scoring
@@ -153,8 +155,8 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
   ];
 
   const tiers = [
-    { lvl: 1 as const, name: t("detail.tier1Name"), price: `${trimNum(formatEther(idea.level1Price))} tBNB`, blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null, opens: t("detail.opensL1") },
-    { lvl: 2 as const, name: t("detail.tier2Name"), price: `${trimNum(formatEther(idea.level2Price))} tBNB`, blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular"), opens: t("detail.opensL2") },
+    { lvl: 1 as const, name: t("detail.tier1Name"), price: fmt(Number(formatEther(idea.level1Price))), blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null, opens: t("detail.opensL1") },
+    { lvl: 2 as const, name: t("detail.tier2Name"), price: fmt(Number(formatEther(idea.level2Price))), blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular"), opens: t("detail.opensL2") },
     { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: null, tag: t("detail.tagSealedBid"), opens: t("detail.opensL3") },
   ];
 

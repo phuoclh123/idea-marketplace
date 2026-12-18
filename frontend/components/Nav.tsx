@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ConnectWallet from "./ConnectWallet";
+import AuthButton from "./AuthButton";
+import { CurrencySwitcher } from "@/lib/currency";
 import { LANGS, useLang } from "@/lib/i18n";
 
 const LINKS = [
@@ -81,7 +83,9 @@ export default function Nav() {
             })}
           </nav>
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <CurrencySwitcher />
             <LanguageSwitcher />
+            <AuthButton />
             <ConnectWallet />
           </div>
         </div>

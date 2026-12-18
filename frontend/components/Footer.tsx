@@ -13,6 +13,7 @@ export default function Footer() {
           <p className="text-base font-extrabold tracking-wide text-white">IDEA <span className="text-gradient">MARKETPLACE</span></p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">{t("footer.blurb")}</p>
           <p className="mt-4 text-xs italic text-slate-500">{t("footer.motto")}</p>
+          <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-500">{t("currency.note")}</p>
         </div>
         <nav aria-label={t("footer.marketplace")}>
           <h3 className="text-xs font-bold uppercase tracking-[.2em] text-slate-500">{t("footer.marketplace")}</h3>
@@ -21,6 +22,7 @@ export default function Footer() {
             <li><Link className="transition hover:text-white" href="/auctions">{t("footer.auctions")}</Link></li>
             <li><Link className="transition hover:text-white" href="/submit">{t("footer.submit")}</Link></li>
             <li><Link className="transition hover:text-white" href="/trust">{t("trust.nav")}</Link></li>
+            <li><Link className="transition hover:text-white" href="/whitepaper">Whitepaper</Link></li>
           </ul>
         </nav>
         <div>

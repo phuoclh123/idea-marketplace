@@ -5,10 +5,12 @@ import { DemoBadge, QualityRing, SellerAvatar, StatusBadge, shortAddr } from "./
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
+import { useCurrency } from "@/lib/currency";
 import BookmarkButton from "./BookmarkButton";
 
 export default function IdeaCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
   const { lang, t } = useLang();
+  const { fmt } = useCurrency();
   const art = categoryArt(listing.categoryIndex);
   return (
     <article className="group glass card-hover relative flex flex-col overflow-hidden rounded-3xl shadow-card">
@@ -110,7 +112,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
         </div>
 
         <div className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-2.5 text-center">
-          {([[t("card.l1Title"), listing.priceLabel.l1], [t("card.l2Preview"), listing.priceLabel.l2], [t("card.reserve"), listing.priceLabel.full]] as const).map(([k, v]) => (
+          {([[t("card.l1Title"), fmt(listing.price.l1)], [t("card.l2Preview"), fmt(listing.price.l2)], [t("card.reserve"), fmt(listing.price.full)]] as const).map(([k, v]) => (
             <div key={k} className="min-w-0 px-1">
               <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500">{k}</p>
               <p className="truncate text-[13px] font-extrabold tracking-tight text-white">{v}</p>
