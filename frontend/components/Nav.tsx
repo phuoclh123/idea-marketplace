@@ -64,8 +64,8 @@ export default function Nav() {
               </svg>
             </span>
             <span className="min-w-0 leading-none">
-              <span className="block text-[15px] font-extrabold tracking-wide text-white">IDEA<span className="text-gradient">MARKETPLACE</span></span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500 sm:tracking-[.22em]">{t("nav.tagline")}</span>
+              <span className="block whitespace-nowrap text-[15px] font-extrabold tracking-wide text-white">IDEA <span className="text-gradient">MARKETPLACE</span></span>
+              <span className="mt-1 block truncate text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500 sm:tracking-[.22em]">{t("nav.tagline")}</span>
             </span>
           </Link>
           <nav className="order-3 flex w-full items-center gap-1.5 sm:order-none sm:w-auto sm:rounded-full sm:border sm:border-white/10 sm:bg-white/[.03] sm:p-1.5" aria-label={t("nav.primaryAria")}>
@@ -73,9 +73,9 @@ export default function Nav() {
               const active = pathname === l.href || (l.href === "/explore" && pathname.startsWith("/idea"));
               return (
                 <Link key={l.href} href={l.href}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-center text-[13px] font-semibold leading-tight transition duration-200 sm:flex-none sm:whitespace-nowrap sm:px-3.5 sm:text-sm ${active ? "bg-gradient-to-r from-accent to-violet2 text-white shadow-glow" : "text-slate-300 hover:bg-white/[.06] hover:text-white"}`}>
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 py-2 text-center text-[12px] sm:gap-1.5 sm:px-3.5 sm:text-sm font-semibold leading-tight transition duration-200 sm:flex-none sm:whitespace-nowrap ${active ? "bg-gradient-to-r from-accent to-violet2 text-white shadow-glow" : "text-slate-300 hover:bg-white/[.06] hover:text-white"}`}>
                   <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={l.icon} /></svg>
-                  {t(l.labelKey)}
+                  <span className="min-w-0 truncate">{t(l.labelKey)}</span>
                 </Link>
               );
             })}

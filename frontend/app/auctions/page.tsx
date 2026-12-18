@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract, useWriteContract } from "wagmi";
+import { useAccount, useReadContract, useReadContracts, useSwitchChain, useWriteContract } from "wagmi";
+import { bscTestnet } from "wagmi/chains";
 import { formatEther } from "viem";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, auctionAbi } from "@/lib/contracts";
 import { encryptBidCents } from "@/lib/fhe";
@@ -35,19 +36,30 @@ function countdown(ms: number, t: TFn) {
 export default function Auctions() {
   const { lang, t } = useLang();
   const locale = lang === "zh" ? "zh-CN" : lang === "fr" ? "fr-FR" : lang === "vi" ? "vi-VN" : "en-US";
-  const { address, isConnected } = useAccount();
+  const { address, isConnected, chainId } = useAccount();
+  const { switchChain } = useSwitchChain();
+  const wrongNetwork = isConnected && chainId !== bscTestnet.id;
   const { writeContractAsync, isPending } = useWriteContract();
-  const [auctionId, setAuctionId] = useState("1");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [bidUsd, setBidUsd] = useState("2000");
   const [status, setStatus] = useState<Status>(null);
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0); // idle, encrypting, submitting, done
 
-  const idValid = /^\d+$/.test(auctionId) && BigInt(auctionId || "0") > 0n;
+  const auctionId = selectedId === null ? "" : String(selectedId);
+  const idValid = selectedId !== null && selectedId > 0;
   const { data: nextAuctionId } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "nextAuctionId",
     query: { enabled: CONTRACTS_DEPLOYED },
   });
   const totalAuctions = nextAuctionId !== undefined ? Number(nextAuctionId) - 1 : null;
+  const listIds = totalAuctions ? Array.from({ length: Math.min(totalAuctions, 50) }, (_, i) => i + 1) : [];
+  const { data: auctionList, isLoading: listLoading, isError: listError, refetch: refetchList } = useReadContracts({
+    contracts: listIds.map((n) => ({ address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction" as const, args: [BigInt(n)] })),
+    query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0 },
+  });
+  const listRows = listIds.map((n, i) => ({ id: n, data: auctionList?.[i]?.result as undefined | { ideaId: bigint; seller: string; endTime: bigint; collateral: bigint; reserveCents: bigint; closed: boolean; settled: boolean; bidderCount: bigint } }))
+    .filter((r) => r.data && r.data.seller !== "0x0000000000000000000000000000000000000000");
   const { data: auction, isLoading, isError, refetch } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction",
     args: [idValid ? BigInt(auctionId) : 0n],
@@ -65,6 +77,7 @@ export default function Auctions() {
     try {
       if (!CONTRACTS_DEPLOYED) { setStatus({ key: "auctions.statusNotDeployed" }); return; }
       if (!isConnected || !address) { setStatus({ key: "auctions.statusConnect" }); return; }
+      if (wrongNetwork) { setStatus({ key: "auctions.wrongNetwork" }); return; }
       if (!idValid || !exists) { setStatus({ key: "auctions.statusInvalidId" }); return; }
       if (auction.closed || ended) { setStatus({ key: "auctions.statusEnded" }); return; }
       const usd = Number(bidUsd);
@@ -77,7 +90,7 @@ export default function Auctions() {
       setStatus({ key: "auctions.statusSubmitting" });
       const hash = await writeContractAsync({
         address: AUCTION_ADDRESS!, abi: auctionAbi, functionName: "placeBid",
-        args: [BigInt(auctionId), encryptedBid, inputProof],
+        args: [BigInt(selectedId!), encryptedBid, inputProof],
         value: auction.collateral, // exact on-chain collateral, never hardcoded
       });
       setPhase(3);
@@ -144,22 +157,42 @@ export default function Auctions() {
                 <h2 className="text-xl font-extrabold text-white">{t("auctions.roomTitle")}</h2>
                 <p className="mt-1 text-sm text-slate-400">{t("auctions.roomSub")}</p>
               </div>
-              {totalAuctions !== null && totalAuctions > 0 && (
-                <div className="flex flex-wrap gap-1.5" aria-label={t("auctions.quickSelectAria")}>
-                  {Array.from({ length: Math.min(totalAuctions, 12) }, (_, i) => i + 1).map((n) => (
-                    <button key={n} onClick={() => setAuctionId(String(n))}
-                      className={`chip font-mono ${auctionId === String(n) ? "chip-on" : ""}`}>#{n}</button>
-                  ))}
+            </div>
+            <h3 className="mt-5 text-sm font-extrabold text-white">{t("auctions.listTitle")}</h3>
+            <p className="mt-1 text-[13px] text-slate-400">{t("auctions.listSub")}</p>
+            <div className="mt-3">
+              {totalAuctions === null || listLoading ? (
+                <div className="grid gap-2" aria-label={t("auctions.loadingList")}>
+                  {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+                  <p className="text-[13px] text-slate-500">{t("auctions.loadingList")}</p>
                 </div>
+              ) : listError ? (
+                <ErrorState title={t("auctions.readErrorTitle")} body={t("auctions.readErrorBody")}
+                  action={<button onClick={() => refetchList()} className="btn-primary px-5 py-2.5 text-sm">{t("auctions.retry")}</button>} />
+              ) : listRows.length === 0 ? (
+                <EmptyState title={t("auctions.emptyTitle")} body={t("auctions.emptyBody")} />
+              ) : (
+                <ul className="grid gap-2">
+                  {listRows.map(({ id, data }) => {
+                    const endedRow = Number(data!.endTime) * 1000 <= Date.now();
+                    const label = data!.settled ? t("auctions.stateSettled") : data!.closed ? t("auctions.stateClosed") : endedRow ? t("auctions.stateEndedAwaiting") : t("auctions.stateLive");
+                    const on = selectedId === id;
+                    return (
+                      <li key={id}>
+                        <button onClick={() => { setSelectedId(id); setReviewing(false); setPhase(0); setStatus(null); }} aria-pressed={on}
+                          className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on ? "border-accent/80 bg-accent/[.14] shadow-glow" : "border-white/[.08] bg-ink/50 hover:border-accent/40"}`}>
+                          <span className="font-mono text-sm font-extrabold text-white">#{id}</span>
+                          <span className="text-[13px] font-semibold text-slate-200">{t("auctions.ideaLink", { id: data!.ideaId.toString() })}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${label === t("auctions.stateLive") ? "border-mint/50 bg-mint/10 text-mint" : "border-white/15 bg-white/5 text-slate-300"}`}>{label}</span>
+                          <span className="text-[12px] text-slate-400">{t("auctions.bidsCount", { count: data!.bidderCount.toString() })}</span>
+                          <span className="ml-auto text-[12px] text-slate-400">{t("auctions.statReserve")} <b className="text-white">${(Number(data!.reserveCents) / 100).toLocaleString(locale)}</b></span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
-
-            <label className="mt-5 block text-sm font-semibold text-slate-200">{t("auctions.auctionId")}
-              <input value={auctionId} onChange={(e) => setAuctionId(e.target.value)} inputMode="numeric"
-                className="input mt-1.5 font-mono" placeholder={t("auctions.auctionIdPlaceholder")} />
-            </label>
-            {!idValid && auctionId !== "" && <p className="mt-2 text-sm text-amber-300">{t("auctions.positiveWhole")}</p>}
-
             <div className="mt-5">
               {idValid && isLoading ? (
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("auctions.loadingAria")}>
@@ -173,6 +206,7 @@ export default function Auctions() {
                   body={totalAuctions ? t(totalAuctions === 1 ? "auctions.onlyOne" : "auctions.onlyMany", { count: totalAuctions }) : t("auctions.noneCreated")} />
               ) : exists ? (
                 <>
+                  <h3 className="mb-3 text-base font-extrabold text-white">{t("auctions.detailTitle", { id: auctionId })}</h3>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-widest ${live ? "border-mint/50 bg-mint/10 text-mint" : auction.settled ? "border-violet2/50 bg-violet2/15 text-violet-300" : "border-white/15 bg-white/5 text-slate-300"}`}>
                       {live && <span className="anim-pulse-ring h-2 w-2 rounded-full bg-mint" />}{stateLabel}
@@ -210,12 +244,14 @@ export default function Auctions() {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-5 break-all font-mono text-[11px] text-slate-600">
-                    ConfidentialAuction {AUCTION_ADDRESS}
-                  </p>
+                  <dl className="mt-5 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
+                    <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.feeLabel")}</dt><dd className="font-semibold text-white">{t("auctions.feeValue")}</dd></div>
+                    <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.networkLabel")}</dt><dd className="font-semibold text-white">BNB Smart Chain Testnet · 97</dd></div>
+                    <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all font-mono text-[12px] text-slate-300">ConfidentialAuction {AUCTION_ADDRESS}</dd></div>
+                  </dl>
                 </>
               ) : (
-                <EmptyState title={t("auctions.enterIdTitle")} body={t("auctions.enterIdBody")} />
+                <EmptyState title={t("auctions.listTitle")} body={t("auctions.selectPrompt")} />
               )}
             </div>
           </section>
@@ -253,6 +289,9 @@ export default function Auctions() {
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">{Number.isFinite(bidNum) && bidNum > 0 ? `$${bidNum.toLocaleString(locale)}` : "—"} → ▓▓▓▓</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{exists ? `${trimNum(formatEther(auction.collateral))} tBNB` : "—"}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryIfLose")}</dt><dd className="font-semibold text-mint">{t("auctions.ifLoseValue")}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.feeLabel")}</dt><dd className="text-right font-semibold text-white">{t("auctions.feeValue")}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.gasLabel")}</dt><dd className="text-right font-semibold text-white">{t("auctions.gasValue")}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.networkLabel")}</dt><dd className="font-semibold text-white">BSC Testnet · 97</dd></div>
             </dl>
 
             {/* phase steps */}
@@ -264,10 +303,34 @@ export default function Auctions() {
               ))}
             </ol>
 
-            <button onClick={placeBid} disabled={isPending || phase === 1 || !live}
-              className="btn-primary mt-5 w-full px-6 py-3.5">
-              {phase === 1 ? t("auctions.btnEncrypting") : isPending || phase === 2 ? t("auctions.btnPlacing") : !exists ? t("auctions.btnSelectLive") : !live ? t("auctions.btnClosed") : t("auctions.btnPlace")}
-            </button>
+            {wrongNetwork && (
+              <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200" role="alert">
+                {t("auctions.wrongNetwork")}
+                <button onClick={() => switchChain({ chainId: bscTestnet.id })} className="btn-ghost ml-2 px-3 py-1 text-xs">{t("wallet.switch")}</button>
+              </div>
+            )}
+            {reviewing && live && exists ? (
+              <div className="mt-5 rounded-2xl border border-accent/40 bg-accent/[.08] px-4 py-4" role="group" aria-label={t("auctions.reviewTitle")}>
+                <h3 className="text-sm font-extrabold text-white">{t("auctions.reviewTitle")}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{t("auctions.reviewBody")}</p>
+                <dl className="mt-3 space-y-1.5 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.detailTitle", { id: auctionId })}</dt><dd className="font-mono font-bold text-white">#{auctionId}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">${Number.isFinite(bidNum) ? bidNum.toLocaleString(locale) : "—"} → ▓▓▓▓</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{trimNum(formatEther(auction.collateral))} tBNB</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all text-right font-mono text-[11px] text-slate-300">{AUCTION_ADDRESS}</dd></div>
+                </dl>
+                <button onClick={() => { setReviewing(false); void placeBid(); }} disabled={isPending || phase === 1 || wrongNetwork}
+                  className="btn-primary mt-4 w-full px-6 py-3">
+                  {phase === 1 ? t("auctions.btnEncrypting") : isPending || phase === 2 ? t("auctions.btnPlacing") : t("auctions.reviewConfirm")}
+                </button>
+                <button onClick={() => setReviewing(false)} className="btn-ghost mt-2 w-full px-6 py-2.5 text-sm">{t("auctions.reviewCancel")}</button>
+              </div>
+            ) : (
+              <button onClick={() => setReviewing(true)} disabled={!live || !exists || wrongNetwork || !(Number.isFinite(bidNum) && bidNum > 0)}
+                className="btn-primary mt-5 w-full px-6 py-3.5">
+                {!exists ? t("auctions.btnSelectLive") : !live ? t("auctions.btnClosed") : t("auctions.btnPlace")}
+              </button>
+            )}
             <p className="mt-3 text-center text-xs text-slate-500">
               {isConnected ? t("auctions.biddingAs", { addr: shortAddr(address) }) : t("auctions.connectToBid")}
             </p>

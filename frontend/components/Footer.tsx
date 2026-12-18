@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="border-t border-white/10 bg-ink/60 backdrop-blur">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
-          <p className="text-base font-extrabold tracking-wide text-white">IDEA<span className="text-gradient">MARKETPLACE</span></p>
+          <p className="text-base font-extrabold tracking-wide text-white">IDEA <span className="text-gradient">MARKETPLACE</span></p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">{t("footer.blurb")}</p>
           <p className="mt-4 text-xs italic text-slate-500">{t("footer.motto")}</p>
         </div>
@@ -20,6 +20,7 @@ export default function Footer() {
             <li><Link className="transition hover:text-white" href="/explore">{t("footer.exploreIdeas")}</Link></li>
             <li><Link className="transition hover:text-white" href="/auctions">{t("footer.auctions")}</Link></li>
             <li><Link className="transition hover:text-white" href="/submit">{t("footer.submit")}</Link></li>
+            <li><Link className="transition hover:text-white" href="/trust">{t("trust.nav")}</Link></li>
           </ul>
         </nav>
         <div>

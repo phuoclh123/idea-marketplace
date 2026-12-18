@@ -1,0 +1,89 @@
+"use client";
+import { AUCTION_ADDRESS, ESCROW_ADDRESS, REGISTRY_ADDRESS } from "@/lib/contracts";
+import { useLang, type Lang } from "@/lib/i18n";
+
+const SECTIONS: Record<Lang, { title: string; body: string }[]> = {
+  en: [
+    { title: "Public metadata vs protected data", body: "Public on-chain: category, hook hash, content hash commitment, ciphertext URI, layer prices, seller address, timestamps, access level, auction reserve/collateral/bidder count. Protected: the full idea document, encrypted in the seller's browser with AES-256-GCM before anything is stored. Plaintext never goes on-chain and never reaches this site's servers." },
+    { title: "Key management (current MVP, honestly)", body: "A fresh random 256-bit AES key and 96-bit IV are generated per document with WebCrypto. In this testnet MVP the ciphertext and key stay in the creator's browser vault (localStorage reference); production requires threshold/KMS key wrapping so no single party holds the raw key. We do not claim production key custody yet." },
+    { title: "Decryption access after payment", body: "EscrowManager records the buyer's paid access level on-chain (Level 1, 2 or full) and splits payment 95% seller / 5% platform. Key release to the buyer is gated on that on-chain access record; in the MVP the seller delivers the wrapped key to verified buyers, and the roadmap replaces this with automated threshold release verified against the access record." },
+    { title: "Commitment salt & verification", body: "The content hash is keccak256 of the exact document text. Anyone holding the revealed document can recompute the hash and compare it with the on-chain commitment to prove the document existed in this form at listing time. A hash proves existence and integrity — not legal ownership. Roadmap: add a random salt inside the sealed document so short documents cannot be guessed from the hash." },
+    { title: "What auction metadata can leak", body: "Bid amounts are Zama FHE ciphertexts; the contract compares ciphertexts and only the winning amount/winner are decrypted at close. Still public: bidder addresses, bid timing, bidder count, reserve, collateral and settlement value. FHE hides amounts, not participation. Losing bid amounts are never decrypted." },
+    { title: "IP licensing terms", body: "Exclusive sale, non-exclusive license, limited license, co-development, revenue share and royalty are distinct deal types chosen at listing. Payment grants the access and commercial rights stated in the deal terms; on-chain payment alone does not transfer intellectual property in every jurisdiction — the written agreement and local law govern." },
+    { title: "Disputes & refunds", body: "Testnet MVP: unlock payments settle immediately 95/5, auction collateral is refundable to losing bidders after settlement, and there is no automated dispute court yet. Production terms must add escrow hold periods, evidence submission against the hash commitment, and a defined refund path before mainnet funds are accepted." },
+    { title: "Contracts (BSC Testnet, chain 97)", body: "IdeaRegistry, EscrowManager and ConfidentialAuction addresses are listed below and in the footer. Testnet only — no real funds anywhere on this site." },
+  ],
+  fr: [
+    { title: "Métadonnées publiques vs données protégées", body: "Public on-chain : catégorie, hachage d'accroche, engagement de contenu, URI du texte chiffré, prix par niveau, adresse du vendeur, horodatages, niveau d'accès, réserve/garantie/nombre d'enchérisseurs. Protégé : le document complet, chiffré AES-256-GCM dans le navigateur du vendeur. Le texte clair ne va jamais on-chain." },
+    { title: "Gestion des clés (MVP actuel, en toute honnêteté)", body: "Une clé AES 256 bits et un IV 96 bits aléatoires sont générés par document via WebCrypto. Dans ce MVP testnet, le texte chiffré et la clé restent dans le coffre du navigateur du créateur ; la production exigera un enveloppement de clé seuil/KMS. Nous ne revendiquons pas encore une garde de clés de production." },
+    { title: "Accès au déchiffrement après paiement", body: "EscrowManager enregistre on-chain le niveau payé (1, 2 ou complet) et partage 95 % vendeur / 5 % plateforme. La remise de la clé est conditionnée à cet enregistrement ; dans le MVP le vendeur la remet aux acheteurs vérifiés, la feuille de route prévoit une remise seuil automatisée." },
+    { title: "Sel d'engagement et vérification", body: "Le hachage est keccak256 du texte exact. Qui détient le document révélé peut recalculer et comparer à l'engagement on-chain : preuve d'existence et d'intégrité, pas de propriété juridique. Feuille de route : sel aléatoire dans le document scellé." },
+    { title: "Ce que les métadonnées d'enchère peuvent révéler", body: "Les montants sont des textes chiffrés Zama FHE ; seuls le gagnant et son montant sont déchiffrés à la clôture. Restent publics : adresses, horaires, nombre d'enchérisseurs, réserve, garantie, règlement. La FHE cache les montants, pas la participation." },
+    { title: "Conditions de licence IP", body: "Vente exclusive, licence non exclusive, licence limitée, co-développement, partage de revenus et redevance sont des types distincts. Le paiement accorde les droits énoncés ; le paiement on-chain seul ne transfère pas la propriété intellectuelle partout — le contrat écrit et la loi locale gouvernent." },
+    { title: "Litiges et remboursements", body: "MVP testnet : règlement immédiat 95/5, garantie remboursable aux perdants après règlement, pas encore de tribunal de litige automatisé. Avant mainnet : périodes de séquestre, preuves contre l'engagement, voie de remboursement définie." },
+    { title: "Contrats (BSC Testnet, chaîne 97)", body: "Les adresses IdeaRegistry, EscrowManager et ConfidentialAuction sont ci-dessous et dans le pied de page. Testnet uniquement — aucun fonds réel." },
+  ],
+  zh: [
+    { title: "公开元数据与受保护数据", body: "链上公开：类别、钩子哈希、内容哈希承诺、密文 URI、各层价格、卖家地址、时间戳、访问级别、拍卖保留价/抵押金/出价人数。受保护：完整想法文档，在卖家浏览器中以 AES-256-GCM 加密。明文永不上链。" },
+    { title: "密钥管理（当前 MVP，如实说明）", body: "每份文档用 WebCrypto 生成随机 256 位 AES 密钥和 96 位 IV。本测试网 MVP 中密文与密钥保存在创作者浏览器保险库；生产环境需要门限/KMS 密钥包装。我们尚不声称具备生产级密钥托管。" },
+    { title: "付款后的解密访问", body: "EscrowManager 在链上记录买家付费级别（1、2 或完整），并按 95% 卖家 / 5% 平台分账。密钥交付以该链上记录为门槛；MVP 中由卖家交付给已验证买家，路线图将改为自动门限释放。" },
+    { title: "承诺盐与验证", body: "内容哈希是文档确切文本的 keccak256。持有揭示文档者可重算并与链上承诺比对，证明存在性与完整性——不证明法律所有权。路线图：在密封文档内加入随机盐。" },
+    { title: "拍卖元数据可能泄露什么", body: "出价金额是 Zama FHE 密文；关闭时仅解密赢家与中标金额。仍公开：出价者地址、时间、人数、保留价、抵押金、结算额。FHE 隐藏金额，不隐藏参与。" },
+    { title: "IP 许可条款", body: "独家出售、非独家许可、有限许可、共同开发、收入分成与版税是不同交易类型。付款授予条款所述权利；仅链上付款并不在所有司法辖区转让知识产权——以书面协议和当地法律为准。" },
+    { title: "争议与退款", body: "测试网 MVP：立即 95/5 结算，落败者抵押金结算后可退，尚无自动争议裁决。主网前须加入托管期、基于哈希承诺的证据提交与明确退款路径。" },
+    { title: "合约（BSC 测试网，链 97）", body: "IdeaRegistry、EscrowManager 与 ConfidentialAuction 地址见下方与页脚。仅测试网——本站无真实资金。" },
+  ],
+  vi: [
+    { title: "Metadata công khai vs dữ liệu được bảo vệ", body: "Công khai on-chain: danh mục, hash hook, hash cam kết nội dung, URI bản mã, giá từng lớp, địa chỉ người bán, thời gian, cấp truy cập, giá sàn/ký quỹ/số người bid đấu giá. Được bảo vệ: toàn văn ý tưởng, mã hoá AES-256-GCM ngay trong trình duyệt người bán. Plaintext không bao giờ lên chain." },
+    { title: "Quản lý khoá (MVP hiện tại, nói thẳng)", body: "Mỗi tài liệu sinh khoá AES 256-bit và IV 96-bit ngẫu nhiên bằng WebCrypto. Ở MVP testnet này bản mã và khoá nằm trong vault trình duyệt của người tạo; bản production cần bọc khoá ngưỡng/KMS để không bên nào giữ khoá thô một mình. Chúng tôi chưa tuyên bố custody khoá production." },
+    { title: "Cấp quyền giải mã sau thanh toán", body: "EscrowManager ghi cấp truy cập đã trả tiền on-chain (Level 1, 2 hoặc toàn bộ) và chia 95% người bán / 5% nền tảng. Việc giao khoá bị chặn bởi bản ghi truy cập đó; ở MVP người bán giao khoá đã bọc cho người mua đã xác minh, roadmap thay bằng giao ngưỡng tự động đối chiếu bản ghi truy cập." },
+    { title: "Salt cam kết & xác minh", body: "Hash nội dung là keccak256 của nguyên văn tài liệu. Ai có tài liệu đã mở đều tính lại hash và so với cam kết on-chain để chứng minh tài liệu tồn tại nguyên dạng lúc niêm yết. Hash chứng minh tồn tại và toàn vẹn — không chứng minh sở hữu pháp lý. Roadmap: thêm salt ngẫu nhiên trong tài liệu niêm phong để tài liệu ngắn không bị đoán từ hash." },
+    { title: "Metadata đấu giá có thể lộ gì", body: "Số tiền bid là bản mã Zama FHE; contract so sánh trên bản mã và chỉ giải mã người thắng cùng giá thắng khi đóng phiên. Vẫn công khai: địa chỉ người bid, thời gian bid, số người bid, giá sàn, ký quỹ và giá thanh toán. FHE giấu số tiền, không giấu việc tham gia. Bid thua không bao giờ bị giải mã." },
+    { title: "Điều khoản cấp phép IP", body: "Bán độc quyền, cấp phép không độc quyền, cấp phép giới hạn, đồng phát triển, chia doanh thu và royalty là các loại deal khác nhau chọn lúc niêm yết. Thanh toán cấp quyền truy cập và quyền thương mại nêu trong điều khoản; riêng thanh toán on-chain không chuyển giao sở hữu trí tuệ ở mọi quốc gia — thoả thuận văn bản và luật địa phương quyết định." },
+    { title: "Tranh chấp & hoàn tiền", body: "MVP testnet: thanh toán mở khoá chốt ngay 95/5, ký quỹ hoàn cho người bid thua sau thanh toán, chưa có cơ chế xử tranh chấp tự động. Điều khoản production phải thêm thời gian giữ escrow, nộp bằng chứng đối chiếu hash cam kết và đường hoàn tiền rõ ràng trước khi nhận tiền mainnet." },
+    { title: "Contract (BSC Testnet, chain 97)", body: "Địa chỉ IdeaRegistry, EscrowManager và ConfidentialAuction ở dưới đây và ở footer. Chỉ testnet — không tiền thật ở bất cứ đâu trên site này." },
+  ],
+};
+
+export default function Trust() {
+  const { lang, t } = useLang();
+  const rows: [string, string | undefined][] = [
+    ["IdeaRegistry", REGISTRY_ADDRESS],
+    ["EscrowManager", ESCROW_ADDRESS],
+    ["ConfidentialAuction", AUCTION_ADDRESS],
+  ];
+  return (
+    <div>
+      <section className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-panel2/80 via-ink2 to-[#0d2130] px-5 py-9 shadow-card sm:px-8">
+        <div className="grid-pattern absolute inset-0" />
+        <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-accent">{t("trust.nav")}</p>
+          <h1 className="mt-1.5 text-3xl font-extrabold text-white sm:text-4xl">{t("trust.title")}</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{t("trust.sub")}</p>
+        </div>
+      </section>
+      <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
+        {SECTIONS[lang].map((s) => (
+          <section key={s.title} className="glass card rounded-3xl p-5 sm:p-6">
+            <h2 className="text-base font-extrabold text-white">{s.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
+          </section>
+        ))}
+      </div>
+      <section className="glass card mt-4 rounded-3xl p-5 sm:p-6">
+        <ul className="space-y-2 font-mono text-[13px] text-slate-300">
+          {rows.map(([name, addr]) => (
+            <li key={name} className="flex flex-wrap gap-x-3">
+              <span className="font-sans font-bold text-white">{name}</span>
+              {addr ? (
+                <a className="break-all text-accent hover:underline" href={`https://testnet.bscscan.com/address/${addr}`} target="_blank" rel="noreferrer">{addr} ↗</a>
+              ) : (
+                <span>{t("footer.notDeployed")}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

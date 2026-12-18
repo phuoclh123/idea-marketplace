@@ -40,6 +40,8 @@ function ExploreInner() {
   const [sort, setSort] = useState<SortKey>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setViewState] = useState<ViewMode>("grid-large");
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 12;
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("idea-view");
@@ -101,6 +103,11 @@ function ExploreInner() {
     };
     return [...rows].sort(by[sort]);
   }, [all, query, cats, statuses, onlyDemo, onlyBookmarked, bookmarks, dealTypes, complexities, minPrice, maxPrice, level, sort, lang]);
+
+  useEffect(() => { setPage(1); }, [query, cats, statuses, dealTypes, complexities, minPrice, maxPrice, onlyDemo, onlyBookmarked, sort, level, view]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const safePage = Math.min(page, pageCount);
+  const paged = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
   const activeFilterCount =
     cats.size + statuses.size + dealTypes.size + complexities.size +
@@ -382,17 +389,28 @@ function ExploreInner() {
                 action={<button onClick={clearAll} className="btn-primary px-5 py-2.5 text-sm">{t("explore.clearAllFilters")}</button>}
               />
             ) : view === "list" ? (
-              <IdeaList listings={filtered} sort={sort} level={level} onSortColumn={onSortColumn} />
+              <IdeaList listings={paged} sort={sort} level={level} onSortColumn={onSortColumn} />
             ) : view === "grid-small" ? (
               <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((l) => <IdeaCard key={l.id} listing={l} compact />)}
+                {paged.map((l) => <IdeaCard key={l.id} listing={l} compact />)}
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {filtered.map((l) => <IdeaCard key={l.id} listing={l} />)}
+                {paged.map((l) => <IdeaCard key={l.id} listing={l} />)}
               </div>
             )}
           </div>
+          {!loading && !rpcError && filtered.length > PER_PAGE && (
+            <nav className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label={t("explore.pageOf", { page: safePage, pages: pageCount })}>
+              <button disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="btn-ghost px-4 py-2 text-sm">{t("explore.prev")}</button>
+              {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                <button key={n} onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined}
+                  className={`chip font-mono ${n === safePage ? "chip-on" : ""}`}>{n}</button>
+              ))}
+              <button disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="btn-ghost px-4 py-2 text-sm">{t("explore.next")}</button>
+              <span className="w-full text-center text-xs text-slate-500 sm:w-auto">{t("explore.pageOf", { page: safePage, pages: pageCount })} · {t("explore.perPage", { count: PER_PAGE })}</span>
+            </nav>
+          )}
         </section>
       </div>
     </div>

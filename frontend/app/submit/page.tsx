@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAccount, useReadContract, useWriteContract } from "wagmi";
 import { formatEther, parseEther } from "viem";
@@ -73,6 +73,38 @@ export default function Submit() {
   const [status, setStatus] = useState<Status>(null);
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0);
   const [attempted, setAttempted] = useState(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number; values: Record<string, string>; prices: { l1: string; l2: string; full: string } }>(null);
+  const draftLoaded = useRef(false);
+  const DRAFT_KEY = "idea-submit-draft-v1";
+  // Offer resume once on mount; never silently overwrite the form.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && typeof d === "object" && d.values && Object.values(d.values).some((v) => typeof v === "string" && v.trim())) setPendingDraft(d);
+      }
+    } catch {}
+    draftLoaded.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const saveDraft = (silent = false) => {
+    const savedAt = new Date().toISOString();
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt, step, category, values, prices }));
+      setDraftSavedAt(savedAt);
+      if (!silent) setStatus({ key: "submit.draftSaved", vars: { time: new Date(savedAt).toLocaleTimeString() } });
+    } catch {}
+  };
+  // Auto-save (debounced) once the user has typed something.
+  useEffect(() => {
+    if (!draftLoaded.current || pendingDraft) return;
+    if (!Object.values(values).some((v) => v.trim())) return;
+    const id = setTimeout(() => saveDraft(true), 1200);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values, prices, category, step]);
 
   const isValid = (k: FieldKey) => {
     const f = FIELDS.find((x) => x.key === k)!;
@@ -80,7 +112,7 @@ export default function Submit() {
   };
   const invalidIn = (s: number) => STEPS[s].fields.filter((k) => !isValid(k));
   const allInvalid = FIELDS.filter((f) => !isValid(f.key)).map((f) => f.key);
-  const filled = 1 + FIELDS.filter((f) => (values[f.key] ?? "").trim()).length;
+  const filled = 1 + FIELDS.filter((f) => isValid(f.key)).length;
   const progress = Math.round((filled / TOTAL_FIELDS) * 100);
   const pricesValid = useMemo(() => {
     try {
@@ -138,6 +170,7 @@ export default function Submit() {
       });
       setPhase(3);
       setStatus({ key: "submit.statusListed", vars: { hash } });
+      try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
     } catch (e) {
       setPhase(0);
       setStatus(e instanceof Error ? { raw: e.message } : { key: "submit.statusFailed" });
@@ -219,6 +252,18 @@ export default function Submit() {
         </div>
       </section>
 
+      {pendingDraft && (
+        <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4" role="status">
+          <p className="min-w-0 flex-1 text-sm text-slate-200">{t("submit.draftFound", { time: new Date(pendingDraft.savedAt).toLocaleString() })}</p>
+          <button className="btn-primary px-4 py-2 text-sm" onClick={() => {
+            setValues(pendingDraft.values); setPrices(pendingDraft.prices);
+            setCategory(pendingDraft.category); setStep(Math.min(4, Math.max(0, pendingDraft.step)));
+            setPendingDraft(null);
+          }}>{t("submit.resumeDraft")}</button>
+          <button className="btn-ghost px-4 py-2 text-sm" onClick={() => { try { window.localStorage.removeItem(DRAFT_KEY); } catch {} setPendingDraft(null); }}>{t("submit.discardDraft")}</button>
+        </div>
+      )}
+
       {/* stepper */}
       <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label={t("submit.stepsAria")}>
         {STEPS.map((s, i) => {
@@ -235,7 +280,7 @@ export default function Submit() {
                   <span className="block truncate text-xs font-bold text-white sm:text-sm">{t(s.nameKey)}</span>
                   <span className="block text-[11px] text-slate-500">
                     {i < 4
-                      ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length, total: s.fields.length + (i === 0 ? 1 : 0) })
+                      ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length + (i === 0 ? 1 : 0), total: s.fields.length + (i === 0 ? 1 : 0) })
                       : t("submit.stepReview")}
                   </span>
                 </span>
@@ -355,7 +400,11 @@ export default function Submit() {
 
           <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[.07] pt-5">
             <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost px-5 py-2.5 text-sm">{t("submit.back")}</button>
-            <span className="text-xs font-semibold text-slate-500">{t("submit.stepOf", { step: step + 1 })}</span>
+            <span className="flex flex-wrap items-center justify-center gap-2">
+              <button onClick={() => saveDraft(false)} className="btn-ghost px-4 py-2 text-[13px]">{t("submit.saveDraft")}</button>
+              {draftSavedAt && <span className="text-[11px] text-slate-500">{t("submit.draftAuto", { time: new Date(draftSavedAt).toLocaleTimeString() })}</span>}
+              <span className="text-xs font-semibold text-slate-500">{t("submit.stepOf", { step: step + 1 })}</span>
+            </span>
             {step < 4
               ? <button onClick={goNext} className="btn-primary px-5 py-2.5 text-sm">{t("submit.continue")}</button>
               : <span className="text-xs font-semibold text-slate-500">{t("submit.finalStep")}</span>}
@@ -433,6 +482,14 @@ export default function Submit() {
               <li><span className="font-bold text-gold">{t("submit.level12Label")}</span> {t("submit.level12Text")}</li>
               <li><span className="font-bold text-rose2">{t("submit.level3Label")}</span> {t("submit.level3Text")}</li>
             </ul>
+            <h3 className="mt-5 text-sm font-extrabold text-white">{t("submit.rightsExplainTitle")}</h3>
+            <ul className="mt-2.5 space-y-1.5">
+              <li>{t("submit.rightsPublic")}</li>
+              <li>{t("submit.rightsPaid")}</li>
+              <li>{t("submit.rightsSealed")}</li>
+            </ul>
+            <h3 className="mt-5 text-sm font-extrabold text-white">{t("submit.licensingTitle")}</h3>
+            <p className="mt-2">{t("submit.licensingBody")}</p>
           </div>
         </aside>
       </div>

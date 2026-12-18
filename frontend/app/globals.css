@@ -12,7 +12,8 @@ body {
   background-color: #070b18;
   background-repeat: no-repeat;
   color: #e2e8f0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  :root{--font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--card-radius:1.5rem;--card-border:rgba(255,255,255,.09);--card-shadow:0 18px 50px -24px rgba(0,0,0,.75)}
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 ::selection { background: rgba(109,124,255,.45); color: #fff; }
@@ -24,6 +25,11 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 input[type="range"] { accent-color: #6d7cff; }
 
 @layer components {
+  .card { border-radius: var(--card-radius); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); }
+  .font-mono, code, kbd { font-family: var(--font-mono); }
+  h1,h2,h3 { letter-spacing: -.01em; text-wrap: balance; }
+  p, li, dd, dt { overflow-wrap: break-word; }
+  img, svg, video { max-width: 100%; }
   .glass {
     background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.018) 55%, rgba(109,124,255,.05));
     border: 1px solid rgba(255,255,255,.09);
