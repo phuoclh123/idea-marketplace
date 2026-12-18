@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-[1280px] gap-10 px-4 sm:px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
-          <p className="text-base font-bold tracking-wide text-fg">IDEA <span className="text-gradient">MARKETPLACE</span></p>
+          <div className="flex items-center gap-3">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.svg" alt="" aria-hidden width={44} height={44} className="h-11 w-11 rounded-[11px] border border-[#6D5BF0]/50 object-cover" /><div><p className="text-base font-bold tracking-wide text-fg">IDEA <span className="text-gradient">MARKETPLACE</span></p><p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[.14em] text-fg3">Sealed ideas · FHE auctions</p></div></div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-fg2">{t("footer.blurb")}</p>
           <p className="mt-4 text-xs text-fg3">{t("footer.motto")}</p>
           <p className="mt-2 max-w-sm text-xs leading-relaxed text-fg3">{t("currency.note")}</p>

@@ -75,10 +75,10 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
       {/* ---------- HERO ---------- */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#2C3A55] bg-[#070B1A] px-5 py-10 shadow-[0_24px_60px_-32px_rgba(124,92,255,.45)] sm:px-10 sm:py-14">
-        <div className="grid-pattern pointer-events-none absolute inset-0 opacity-[.18]" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.35),transparent_65%)]" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-40 right-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,.18),transparent_65%)]" aria-hidden />
+      <section className="relative overflow-hidden rounded-2xl border border-[#2C3A55] bg-[#050816] px-5 py-10 shadow-[0_24px_60px_-32px_rgba(124,92,255,.45)] sm:px-10 sm:py-14">
+        <div className="grid-pattern pointer-events-none absolute inset-0 opacity-[.07]" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.22),transparent_65%)]" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-40 right-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,.10),transparent_65%)]" aria-hidden />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#273247] bg-[#141B2B] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#A5B1C2]">
@@ -115,15 +115,14 @@ export default function Home() {
         </div>
 
         {/* Idea-tree visual (4K asset) + glass fact cards (real mechanics) */}
-        <div className="relative mx-auto aspect-square w-full max-w-[540px] select-none overflow-visible">
-          <div className="pointer-events-none absolute inset-[2%] z-0 rounded-full border border-[#6D5BF0]/35 bg-[radial-gradient(circle_at_50%_78%,rgba(46,230,255,.20),transparent_42%),radial-gradient(circle_at_50%_42%,#14264A_0%,#0B1730_48%,#070B1A_78%)] shadow-[inset_0_0_80px_rgba(77,163,255,.18),0_0_70px_-18px_rgba(124,92,255,.65)]" aria-hidden /><div className="dots-pattern pointer-events-none absolute inset-[4%] z-0 rounded-full opacity-35 [mask-image:radial-gradient(circle,black,transparent_72%)]" aria-hidden />
+        <div className="relative mx-auto aspect-[1.04] w-full max-w-[470px] select-none overflow-visible">
+          <div className="pointer-events-none absolute inset-[8%] z-0 rounded-full bg-[radial-gradient(circle_at_50%_55%,rgba(46,80,180,.16),transparent_62%)]" aria-hidden />
           <svg viewBox="0 0 520 500" className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible" aria-hidden>
             <defs>
               <linearGradient id="orbitRing" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#8B7CF6" /><stop offset="55%" stopColor="#7C5CFF" /><stop offset="100%" stopColor="#22D3EE" />
               </linearGradient>
             </defs>
-            <circle cx="270" cy="250" r="238" fill="none" stroke="rgba(109,91,240,.45)" strokeWidth="1.2" strokeDasharray="4 8" />
             <ellipse cx="270" cy="250" rx="245" ry="150" fill="none" stroke="#6D5BF0" strokeWidth="1.6" opacity=".85" transform="rotate(-24 270 250)" />
             <circle cx="478" cy="205" r="5" fill="#2EE6FF" />
             <circle cx="62" cy="300" r="4.5" fill="#7C5CFF" />
@@ -138,13 +137,13 @@ export default function Home() {
             alt=""
             aria-hidden
             draggable={false}
-            className="pointer-events-none absolute left-1/2 top-1/2 z-[2] block h-[92%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 mix-blend-screen [image-rendering:-webkit-optimize-contrast]"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-[2] block h-[74%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 mix-blend-screen [image-rendering:-webkit-optimize-contrast] [mask-image:radial-gradient(ellipse_68%_74%_at_50%_50%,black_42%,transparent_84%)]"
           />
           {([
-            ["left-0 top-[13%]", "text-[#22D3EE]", t("home.vaultSealedBid"), "•••••• euint64", true],
-            ["right-0 top-[17%]", "text-[#EABF62]", t("home.vaultLosingBids"), t("home.vaultNeverRevealed"), false],
-            ["bottom-[5%] left-0", "text-[#2DD4A7]", t("home.vaultUnlock"), t("home.vaultUnlockSub"), false],
-            ["bottom-[5%] right-0", "text-[#B7A6FF]", t("home.vaultHash"), t("home.vaultOnChain"), true],
+            ["left-0 top-[15%]", "text-[#22D3EE]", t("home.vaultSealedBid"), "•••••• euint64", true],
+            ["right-0 top-[19%]", "text-[#EABF62]", t("home.vaultLosingBids"), t("home.vaultNeverRevealed"), false],
+            ["bottom-[4%] left-0", "text-[#2DD4A7]", t("home.vaultUnlock"), t("home.vaultUnlockSub"), false],
+            ["bottom-[4%] right-0", "text-[#B7A6FF]", t("home.vaultHash"), t("home.vaultOnChain"), true],
           ] as const).map(([pos, tone, label, sub, mono]) => (
             <div key={label} className={`absolute z-[3] ${pos} rounded-xl border border-white/15 bg-[#111827]/85 px-3.5 py-2.5 shadow-[0_14px_34px_-14px_rgba(0,0,0,.8)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#8B7CF6]/70`}>
               <p className={`text-[11px] font-bold uppercase tracking-widest ${tone} [-webkit-font-smoothing:antialiased]`}>{label}</p>
