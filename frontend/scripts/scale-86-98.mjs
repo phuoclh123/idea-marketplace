@@ -83,6 +83,7 @@ for (const a of state.auctions) {
   const auc0 = await read(dep.auction, aucAbi, "getAuction", [BigInt(a.id)]);
   const blk = await pub.getBlock();
   if (Number(blk.timestamp) >= Number(auc0[2])) { a.expiredBeforeBid = true; save(); console.log(`auction ${a.id} EXPIRED before bid (duration too short vs creation phase)`); continue; }
+  if (Number(auc0[7]) >= 2) { a.bidderCount = Number(auc0[7]); save(); continue; }
   const winner = a.id % 2 === 0 ? "bidder1" : "bidder2";
   a.expectedWinner = winner;
   for (const role of ["bidder1", "bidder2"]) {
