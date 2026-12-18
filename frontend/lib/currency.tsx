@@ -29,7 +29,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const fmt = (tbnb: number) => {
     if (currency === "tBNB" || !bnbUsd) return `${trim(tbnb)} tBNB`;
     const usd = tbnb * bnbUsd;
-    return `${trim(tbnb)} tBNB (≈${usd < 1 ? usd.toFixed(3) : usd.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currency})`;
+    return `≈${usd < 1 ? usd.toFixed(3) : usd.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currency}`;
   };
   return <CurrencyCtx.Provider value={{ currency, setCurrency, bnbUsd, fmt }}>{children}</CurrencyCtx.Provider>;
 }
@@ -40,7 +40,7 @@ export function CurrencySwitcher() {
   const { currency, setCurrency } = useCurrency();
   return (
     <span className="relative inline-flex shrink-0 items-center">
-      <span className="mr-1.5 text-[9px] font-semibold uppercase tracking-wider text-[#7E8CA3] inline" title="Display only — settlement in tBNB on BSC Testnet. Rate: CoinGecko BNB/USD reference.">Display only</span><select aria-label="Display currency (display only, settlement in tBNB)" title="Display only — settlement in tBNB on BSC Testnet. Rate: CoinGecko BNB/USD reference." value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}
+      <select aria-label="Display currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}
         className="h-9 cursor-pointer appearance-none rounded-[10px] border border-[#273247] bg-[#111827] pl-2.5 pr-7 text-[13px] font-semibold text-[#F1F5F9] outline-none transition-colors hover:border-[#8B7CF6]/60 focus:border-[#8B7CF6]">
         {CURRENCIES.map((c) => <option key={c} value={c} className="bg-[#111827] text-[#F1F5F9]">{c}</option>)}
       </select>
