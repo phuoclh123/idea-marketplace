@@ -53,7 +53,7 @@ export default function Hunter() {
   const { lang, t } = useLang();
   const [p, setP] = useState<Profile>(EMPTY);
   const [compareIds, setCompareIds] = useState<number[]>([]);
-  const { listings, loading, rpcError, refetch } = useListings(50);
+  const { listings, loading, rpcError, refetch } = useListings(200);
   const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
   const set = (patch: Partial<Profile>) => setP((prev) => ({ ...prev, ...patch }));
 

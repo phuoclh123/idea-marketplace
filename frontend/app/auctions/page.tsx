@@ -54,7 +54,7 @@ export default function Auctions() {
     query: { enabled: CONTRACTS_DEPLOYED },
   });
   const totalAuctions = nextAuctionId !== undefined ? Number(nextAuctionId) - 1 : null;
-  const listIds = totalAuctions ? Array.from({ length: Math.min(totalAuctions, 50) }, (_, i) => i + 1) : [];
+  const listIds = totalAuctions ? Array.from({ length: Math.min(totalAuctions, 200) }, (_, i) => i + 1) : [];
   const { data: auctionList, isLoading: listLoading, isError: listError, refetch: refetchList } = useReadContracts({
     contracts: listIds.map((n) => ({ address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction" as const, args: [BigInt(n)] })),
     query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0 },

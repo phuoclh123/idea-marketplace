@@ -59,7 +59,7 @@ function ExploreInner() {
     else { setLevel(col); setSort("price-asc"); }
   };
 
-  const { listings: all, count, loading, rpcError, refetch: refetchCount } = useListings(50);
+  const { listings: all, count, loading, rpcError, refetch: refetchCount } = useListings(200);
   const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
 
   const catCounts = useMemo(() => {

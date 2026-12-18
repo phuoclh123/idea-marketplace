@@ -134,7 +134,7 @@ export default function Nav() {
           <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("nav.homeAria")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="" width={40} height={40}
-              className="h-9 w-9 shrink-0 rounded-[10px] object-cover shadow-[0_6px_18px_-6px_rgba(139,124,246,.8)] ring-1 ring-white/10 sm:h-11 sm:w-11" />
+              className="h-10 w-10 shrink-0 rounded-[10px] object-cover shadow-[0_6px_18px_-6px_rgba(139,124,246,.8)] ring-1 ring-white/10 sm:h-12 sm:w-12" />
             <span className="min-w-0 leading-none">
               <span className="block text-[11px] font-extrabold tracking-wide text-[#F1F5F9] sm:whitespace-nowrap sm:text-[15px]">
                 <span className="block sm:inline">IDEA</span>{" "}

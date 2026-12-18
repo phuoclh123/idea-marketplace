@@ -37,7 +37,7 @@ export default function Home() {
     if (featLevel === col && featSort === "price-asc") setFeatSort("price-desc");
     else { setFeatLevel(col); setFeatSort("price-asc"); }
   };
-  const { listings, loading: listingsLoading, rpcError: listingsError } = useListings(50);
+  const { listings, loading: listingsLoading, rpcError: listingsError } = useListings(200);
   const featured = useMemo(() => {
     // Real listings (on-chain prices/status; DEMO seed metadata labelled).
     // Default order is trending: quality score first, then newest.
