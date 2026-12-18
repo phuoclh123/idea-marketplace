@@ -56,7 +56,6 @@ export function useListings(limit = 50) {
       const idea = r.result as unknown as
         | {
             creator: string;
-            ciphertextURI?: string;
             category: number;
             level1Price: bigint;
             level2Price: bigint;
@@ -74,7 +73,7 @@ export function useListings(limit = 50) {
       out.push({
         id: i + 1,
         categoryIndex: idea.category,
-        hook: demo ? demo.hook : `${idea.ciphertextURI?.startsWith("test://") ? "TEST — " : ""}${t("explore.sealedHook", { id: i + 1 })}`,
+        hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
         isDemo: Boolean(demo),
         quality: demo ? demo.quality : null,
         sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
