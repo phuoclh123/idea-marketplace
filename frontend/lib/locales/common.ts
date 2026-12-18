@@ -59,7 +59,7 @@ export const common = {
     "ui.qualityTitle": "Quality score {score}/100",
     "art.sealed": "sealed",
     "art.hashCommitted": "hash ✓ committed",
-    "art.bid": "bid ▓▓▓▓ FHE",
+    "art.bid": "bid •••• FHE",
     "art.ariaFallback": "Sealed idea",
   },
   fr: {
@@ -120,7 +120,7 @@ export const common = {
     "ui.qualityTitle": "Score de qualité {score}/100",
     "art.sealed": "scellée",
     "art.hashCommitted": "hachage ✓ engagé",
-    "art.bid": "offre ▓▓▓▓ FHE",
+    "art.bid": "offre •••• FHE",
     "art.ariaFallback": "Idée scellée",
   },
   zh: {
@@ -179,7 +179,7 @@ export const common = {
     "ui.qualityTitle": "质量评分 {score}/100",
     "art.sealed": "已密封",
     "art.hashCommitted": "哈希 ✓ 已承诺",
-    "art.bid": "出价 ▓▓▓▓ FHE",
+    "art.bid": "出价 •••• FHE",
     "art.ariaFallback": "密封创意",
   },
   vi: {
@@ -240,7 +240,7 @@ export const common = {
     "ui.qualityTitle": "Điểm chất lượng {score}/100",
     "art.sealed": "đã niêm phong",
     "art.hashCommitted": "băm ✓ đã cam kết",
-    "art.bid": "giá thầu ▓▓▓▓ FHE",
+    "art.bid": "giá thầu •••• FHE",
     "art.ariaFallback": "Ý tưởng niêm phong",
   },
 } as const;

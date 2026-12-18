@@ -79,10 +79,17 @@ export default function CategoryArt({
           </g>
         )}
         {variant === 2 && (
-          <g fontFamily="ui-monospace, monospace" fontSize="11" fill="#718096">
-            <text x="198" y="52">0x{((seed * 7919) % 65535).toString(16).padStart(4, "0")}…{t("art.sealed")}</text>
-            <text x="198" y="74">{t("art.hashCommitted")}</text>
-            <text x="198" y="96">{t("art.bid")}</text>
+          /* Abstract hash blocks only — no text inside artwork (it clips
+             under slice scaling and in thumbnails). */
+          <g>
+            {[0, 1, 2].map((row) => (
+              <g key={row}>
+                {Array.from({ length: 6 }).map((_, col) => (
+                  <rect key={col} x={216 + col * 13} y={44 + row * 24} width="9" height="9" rx="2"
+                    fill={(seed + row * 6 + col) % 3 === 0 ? "rgba(139,124,246,.55)" : "rgba(113,128,150,.28)"} />
+                ))}
+              </g>
+            ))}
           </g>
         )}
       </svg>

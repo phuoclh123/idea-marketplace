@@ -130,7 +130,7 @@ export default function Auctions() {
               <div className="dots-pattern absolute right-0 top-0 h-24 w-36 opacity-40 [mask-image:radial-gradient(closest-side,black,transparent)]" />
               <p className="relative text-[11px] font-bold uppercase tracking-[.2em] text-slate-400">{t("auctions.competingBids")}</p>
               <div className="relative mt-4 space-y-2.5 font-mono text-sm">
-                {[[t("auctions.bidderA"), "▓▓▓▓▓▓"], [t("auctions.bidderB"), "▓▓▓▓▓▓▓▓"], [t("auctions.you"), "▓▓▓▓▓"]].map(([who, mask], i) => (
+                {[[t("auctions.bidderA"), "••••••"], [t("auctions.bidderB"), "••••••••"], [t("auctions.you"), "•••••"]].map(([who, mask], i) => (
                   <div key={who} className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${i === 2 ? "border-accent/60 bg-accent/15 text-white" : "border-white/[.08] bg-ink/50 text-slate-300"}`}>
                     <span className="font-sans text-[13px] font-semibold">{who}</span>
                     <span className="tracking-widest text-violet-300">{mask}</span>
@@ -286,7 +286,7 @@ export default function Auctions() {
             )}
 
             <dl className="mt-4 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">{Number.isFinite(bidNum) && bidNum > 0 ? `$${bidNum.toLocaleString(locale)}` : "—"} → ▓▓▓▓</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">{Number.isFinite(bidNum) && bidNum > 0 ? `$${bidNum.toLocaleString(locale)}` : "—"} → ••••</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{exists ? `${trimNum(formatEther(auction.collateral))} tBNB` : "—"}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryIfLose")}</dt><dd className="font-semibold text-mint">{t("auctions.ifLoseValue")}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.feeLabel")}</dt><dd className="text-right font-semibold text-white">{t("auctions.feeValue")}</dd></div>
@@ -315,7 +315,7 @@ export default function Auctions() {
                 <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{t("auctions.reviewBody")}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.detailTitle", { id: auctionId })}</dt><dd className="font-mono font-bold text-white">#{auctionId}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">${Number.isFinite(bidNum) ? bidNum.toLocaleString(locale) : "—"} → ▓▓▓▓</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">${Number.isFinite(bidNum) ? bidNum.toLocaleString(locale) : "—"} → ••••</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{trimNum(formatEther(auction.collateral))} tBNB</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all text-right font-mono text-[11px] text-slate-300">{AUCTION_ADDRESS}</dd></div>
                 </dl>

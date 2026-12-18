@@ -9,7 +9,7 @@ import { demoToListing, type Listing } from "@/lib/listing";
 import ScorePanel from "@/components/ScorePanel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
-import { DemoBadge, EmptyState, ErrorState, QualityRing, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
+import { DemoBadge, EmptyState, ErrorState, QualityBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
 import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, escrowAbi, registryAbi } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
@@ -195,14 +195,13 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
               <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {categoryName(idea.category, lang)}
               </span>
-              {demo && <DemoBadge />}
-              <span className="ml-auto"><StatusBadge status={statusKey} /></span>
+              <span className="ml-auto shrink-0"><StatusBadge status={statusKey} /></span>
             </div>
             <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-ink/75 py-1.5 pl-3 pr-4 font-mono text-xs font-semibold text-slate-100 backdrop-blur">
               <span className="anim-pulse-ring h-2 w-2 rounded-full bg-mint" /> {t("detail.sealedOnBsc", { id })}
             </div>
-            {demo && <div className="absolute bottom-4 right-4"><QualityRing score={demo.quality} size={62} /></div>}
           </div>
+          {demo && <QualityBar score={demo.quality} className="mt-4 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3" />}
           <div className="mt-3 grid grid-cols-3 gap-3" role="tablist" aria-label={t("detail.galleryAria")}>
             {([[t("detail.galleryVault"), t("detail.galleryVaultSub")], [t("detail.galleryLayers"), t("detail.galleryLayersSub")], [t("detail.galleryProof"), t("detail.galleryProofSub")]] as const).map(([name, sub], i) => (
               <button key={name} role="tab" aria-selected={gallery === i} onClick={() => setGallery(i)}
@@ -243,7 +242,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 {[t("detail.sectionSituation"), t("detail.sectionConsequences"), t("detail.sectionRootCause"), t("detail.sectionSolution"), t("detail.sectionHowItWorks"), t("detail.sectionMarketRoadmap")].map((s) => (
                   <div key={s} className="flex items-center gap-2.5 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-3 text-sm text-slate-300">
                     <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                    {s}<span className="ml-auto font-mono text-[11px] text-slate-600">▓▓▓▓</span>
+                    {s}<span className="ml-auto font-mono text-[11px] text-slate-600">••••</span>
                   </div>
                 ))}
               </div>
@@ -463,7 +462,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 <a href={`https://testnet.bscscan.com/address/${idea.creator}`} target="_blank" rel="noreferrer"
                   className="break-all font-mono text-xs text-accent transition hover:text-white hover:underline">{shortAddr(idea.creator)} ↗</a>
               </div>
-              {demo && <div className="ml-auto"><QualityRing score={demo.quality} size={54} /></div>}
+              {demo && <QualityBar score={demo.quality} className="ml-auto w-28 shrink-0" />}
             </div>
             <dl className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-3 text-center">
               <div><dd className="font-extrabold text-white">{demo ? demo.deals : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.dealsClosed")}</dt></div>

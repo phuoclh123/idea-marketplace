@@ -27,22 +27,19 @@ export function StatusBadge({ status }: { status: "active" | "sold" | "inactive"
   );
 }
 
-/** Kept for existing callers; single violet tone, no glow. */
-export function QualityRing({ score, size = 52 }: { score: number; size?: number }) {
+/** Quality as a slim progress bar — never a ring overlaying artwork. */
+export function QualityBar({ score, className = "" }: { score: number; className?: string }) {
   const { t } = useLang();
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  const filled = Math.max(0, Math.min(100, score)) / 100;
+  const pct = Math.max(0, Math.min(100, score));
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} title={t("ui.qualityTitle", { score })}>
-      <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90">
-        <circle cx="24" cy="24" r={r} fill="#141B2B" stroke="#273247" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#8B7CF6" strokeWidth="3.5" strokeLinecap="round"
-          strokeDasharray={`${c * filled} ${c}`} />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="text-sm font-bold text-fg">{score}</span>
-        <span className="text-[8px] font-medium uppercase tracking-wider text-fg3">{t("ui.quality")}</span>
+    <div className={className} title={t("ui.qualityTitle", { score })}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-fg3">{t("ui.quality")}</span>
+        <span className="text-sm font-bold text-fg">{score}<span className="text-fg3">/100</span></span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-elevated" role="progressbar"
+        aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t("ui.quality")}>
+        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

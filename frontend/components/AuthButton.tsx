@@ -1,14 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAccount, useConnect } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
+import { usePrivy, useLoginWithOAuth, useLoginWithEmail } from "@privy-io/react-auth";
 
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
 
 function Modal({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
   const { t } = useLang();
-  return (
+  // Portal to <body>: the header's backdrop-blur creates a containing block
+  // that clips position:fixed children, cutting the modal top off.
+  return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}
         className="max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#273247] bg-[#111827] p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,.8)] sm:p-6">
@@ -23,8 +27,7 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
         {children}
         <p className="mt-4 text-xs leading-relaxed text-[#A5B1C2]">{t("auth.privacy")}</p>
       </div>
-    </div>
-  );
+    </div>, document.body);
 }
 
 const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#273247] bg-white/[.03] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50";
@@ -67,8 +70,9 @@ function FallbackAuth() {
 }
 
 function PrivyAuth() {
-  // Lazy require so hooks only run inside PrivyProvider (mounted when app id exists).
-  const { usePrivy, useLoginWithOAuth, useLoginWithEmail } = require("@privy-io/react-auth");
+  // Static imports only: a lazy require() loads a second copy of the Privy
+  // module, whose React context never sees PrivyProvider — `ready` then
+  // stays false forever and the button is stuck on "Please wait…".
   const { t } = useLang();
   const { ready, authenticated, user, logout } = usePrivy();
   const { initOAuth } = useLoginWithOAuth();
@@ -82,6 +86,12 @@ function PrivyAuth() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [readyTimedOut, setReadyTimedOut] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const id = setTimeout(() => setReadyTimedOut(true), 8000);
+    return () => clearTimeout(id);
+  }, [ready]);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,7 +120,7 @@ function PrivyAuth() {
     setBusy(false);
   }
 
-  if (!ready) return <button disabled className={triggerCls} title={t("auth.loading")}><span className="truncate">{t("auth.loading")}</span></button>;
+  if (!ready && !readyTimedOut) return <button disabled className={triggerCls} title={t("auth.loading")}><span className="truncate">{t("auth.loading")}</span></button>;
 
   if (authenticated) {
     return (
@@ -144,6 +154,7 @@ function PrivyAuth() {
       {open && (
         <Modal onClose={() => setOpen(false)}>
           <div className="mt-4 grid gap-2.5">
+            {!ready && <p className="rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>}
             {stage === "choose" && (<>
               <button disabled={busy} className={btnCls} onClick={() => oauth("google")}>
                 <span aria-hidden className="font-extrabold">G</span>{t("auth.google")}</button>
