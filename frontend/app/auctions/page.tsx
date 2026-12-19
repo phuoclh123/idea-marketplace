@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract, useReadContracts, useSwitchChain, useWriteContract } from "wagmi";
+import { useAccount, useReadContract, useReadContracts, useSwitchChain } from "wagmi";
+import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { bscTestnet } from "wagmi/chains";
 import { formatEther } from "viem";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, auctionAbi } from "@/lib/contracts";
@@ -39,7 +40,7 @@ export default function Auctions() {
   const { address, isConnected, chainId } = useAccount();
   const { switchChain } = useSwitchChain();
   const wrongNetwork = isConnected && chainId !== bscTestnet.id;
-  const { writeContractAsync, isPending } = useWriteContract();
+  const { write: writeContractAsync, isPending } = useWalletWrite();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [bidUsd, setBidUsd] = useState("");
@@ -101,7 +102,7 @@ export default function Auctions() {
       setStatus({ key: "auctions.statusPlaced", vars: { hash } });
     } catch (e) {
       setPhase(0);
-      setStatus(e instanceof Error ? { raw: e.message } : { key: "auctions.statusFailed" });
+      const k = walletErrorKey(e); setStatus(k ? { key: k } : e instanceof Error ? { raw: (e as { shortMessage?: string }).shortMessage ?? e.message } : { key: "auctions.statusFailed" });
     }
   }
 

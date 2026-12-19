@@ -18,6 +18,9 @@ export const common = {
     "wallet.connecting": "Connecting…",
     "wallet.switch": "Switch to BSC Testnet",
     "wallet.disconnect": "Disconnect wallet",
+    "wallet.unauthorized": "Your wallet has not authorized this account for the site, so no signing popup could open. Disconnect (top-right), reconnect MetaMask, choose the same account and approve — then try again.",
+    "wallet.rejected": "You rejected the request in your wallet. Nothing was sent.",
+    "wallet.insufficient": "Not enough tBNB for this payment plus gas. Claim free testnet tBNB from the BNB Chain faucet, then retry.",
     "footer.blurb":
       "Confidential finance for idea & IP assets: encrypted documents, layered paid reveals, escrow settlement and sealed-bid auctions computed under Zama FHE.",
     "footer.motto":
@@ -79,6 +82,9 @@ export const common = {
     "wallet.connecting": "Connexion…",
     "wallet.switch": "Passer au testnet BSC",
     "wallet.disconnect": "Déconnecter le portefeuille",
+    "wallet.unauthorized": "Votre portefeuille n'a pas autorisé ce compte pour le site, aucune fenêtre de signature ne peut s'ouvrir. Déconnectez-vous (en haut à droite), reconnectez MetaMask avec le même compte et approuvez, puis réessayez.",
+    "wallet.rejected": "Vous avez rejeté la demande dans votre portefeuille. Rien n'a été envoyé.",
+    "wallet.insufficient": "Pas assez de tBNB pour ce paiement plus le gas. Réclamez du tBNB testnet gratuit au faucet BNB Chain, puis réessayez.",
     "footer.blurb":
       "La finance confidentielle pour les idées et les actifs de propriété intellectuelle : documents chiffrés, révélations payantes par niveaux, règlement sous séquestre et enchères à offres scellées calculées sous Zama FHE.",
     "footer.motto":
@@ -140,6 +146,9 @@ export const common = {
     "wallet.connecting": "连接中…",
     "wallet.switch": "切换到 BSC 测试网",
     "wallet.disconnect": "断开钱包连接",
+    "wallet.unauthorized": "您的钱包尚未为本站授权此账户，因此无法弹出签名窗口。请先断开连接（右上角），重新连接 MetaMask 并选择同一账户批准，然后重试。",
+    "wallet.rejected": "您已在钱包中拒绝该请求，未发送任何交易。",
+    "wallet.insufficient": "tBNB 不足以支付此款项加 gas。请从 BNB Chain 水龙头领取免费测试网 tBNB 后重试。",
     "footer.blurb":
       "面向创意与知识产权资产的保密金融：加密文档、分层付费解锁、托管结算，以及由 Zama FHE 计算的密封出价拍卖。",
     "footer.motto": "创意无处不在，执行成本低廉。正确的创意，交到对的人手中，便无价。",
@@ -199,6 +208,9 @@ export const common = {
     "wallet.connecting": "Đang kết nối…",
     "wallet.switch": "Chuyển sang BSC Testnet",
     "wallet.disconnect": "Ngắt kết nối ví",
+    "wallet.unauthorized": "Ví chưa cấp quyền cho tài khoản này trên trang nên không bật được cửa sổ ký. Hãy ngắt kết nối (góc phải trên), kết nối lại MetaMask, chọn đúng tài khoản này và bấm phê duyệt, rồi thử lại.",
+    "wallet.rejected": "Anh đã từ chối yêu cầu trong ví. Chưa gửi giao dịch nào.",
+    "wallet.insufficient": "Không đủ tBNB cho khoản này cộng phí gas. Hãy claim tBNB testnet miễn phí ở faucet BNB Chain rồi thử lại.",
     "footer.blurb":
       "Tài chính bảo mật cho tài sản ý tưởng & sở hữu trí tuệ: tài liệu mã hoá, mở khoá trả phí theo cấp độ, thanh toán ký quỹ và đấu giá kín được tính toán bằng Zama FHE.",
     "footer.motto":

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract, useWriteContract } from "wagmi";
+import { useAccount, useReadContract } from "wagmi";
+import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { formatEther, parseEther } from "viem";
 import { CATEGORIES, categoryName } from "@/lib/categories";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
@@ -61,7 +62,7 @@ export default function Submit() {
   const { lang, t } = useLang();
   const fieldLabel = (k: FieldKey) => t(`qf.${k}`);
   const { address, isConnected } = useAccount();
-  const { writeContractAsync, isPending } = useWriteContract();
+  const { write: writeContractAsync, isPending } = useWalletWrite();
   const { data: listingFee } = useReadContract({
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "listingFee",
     query: { enabled: CONTRACTS_DEPLOYED },
@@ -179,7 +180,7 @@ export default function Submit() {
       try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
     } catch (e) {
       setPhase(0);
-      setStatus(e instanceof Error ? { raw: e.message } : { key: "submit.statusFailed" });
+      const k = walletErrorKey(e); setStatus(k ? { key: k } : e instanceof Error ? { raw: (e as { shortMessage?: string }).shortMessage ?? e.message } : { key: "submit.statusFailed" });
     }
   }
 

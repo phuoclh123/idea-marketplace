@@ -1,7 +1,8 @@
 "use client";
 import { use, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract, useWriteContract } from "wagmi";
+import { useAccount, useReadContract } from "wagmi";
+import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { formatEther } from "viem";
 import { categoryName } from "@/lib/categories";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
@@ -25,7 +26,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
   const idValid = /^\d+$/.test(id) && BigInt(id) > 0n;
   const ideaId = idValid ? BigInt(id) : 0n;
   const { address, isConnected } = useAccount();
-  const { writeContractAsync, isPending } = useWriteContract();
+  const { write: writeContractAsync, isPending } = useWalletWrite();
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<1 | 2 | 3>(2);
   const [gallery, setGallery] = useState(0);
@@ -51,7 +52,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
         args: [ideaId], value: idea.fullPrice,
       });
       setStatus(t("detail.boughtFullTx", { hash }));
-    } catch (e) { setStatus(e instanceof Error ? e.message : t("detail.buyFailed")); }
+    } catch (e) { const k = walletErrorKey(e); setStatus(k ? t(k) : e instanceof Error ? (e as { shortMessage?: string }).shortMessage ?? e.message : t("detail.buyFailed")); }
   }
 
   async function unlock(lvl: 1 | 2) {
@@ -65,7 +66,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
         args: [ideaId, lvl], value: price,
       });
       setStatus(t("detail.levelUnlockedTx", { lvl, hash }));
-    } catch (e) { setStatus(e instanceof Error ? e.message : t("detail.unlockFailed")); }
+    } catch (e) { const k = walletErrorKey(e); setStatus(k ? t(k) : e instanceof Error ? (e as { shortMessage?: string }).shortMessage ?? e.message : t("detail.unlockFailed")); }
   }
 
   if (!idValid) return (
