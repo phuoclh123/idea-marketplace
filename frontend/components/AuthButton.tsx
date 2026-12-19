@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import Link from "next/link";
+import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { formatEther } from "viem";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
-import { usePrivy, useLoginWithOAuth, useLoginWithEmail, useConnectWallet, useWallets } from "@privy-io/react-auth";
+import { usePrivy, useLoginWithOAuth, useLoginWithEmail, useConnectWallet, useWallets, useLinkAccount } from "@privy-io/react-auth";
 
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
 
@@ -55,45 +57,250 @@ function ExternalWalletOption({ onDone, onError }: { onDone: () => void; onError
   );
 }
 
+
+const AVATAR_GRADIENTS = [
+  "linear-gradient(135deg,#8B7CF6,#22D3EE)",
+  "linear-gradient(135deg,#F59E0B,#EF4444)",
+  "linear-gradient(135deg,#2DD4A7,#0EA5E9)",
+  "linear-gradient(135deg,#EC4899,#8B7CF6)",
+  "linear-gradient(135deg,#22D3EE,#2DD4A7)",
+  "linear-gradient(135deg,#FACC15,#F97316)",
+];
+
+/** Clipboard with fallback: navigator.clipboard is undefined/blocked in some
+ *  in-app browsers and non-secure contexts, which silently broke copy. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+    throw new Error("no clipboard");
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+}
+
+type Profile = { name: string; color: number };
+function loadProfile(): Profile {
+  try {
+    const p = JSON.parse(window.localStorage.getItem("idea-profile-v1") || "{}");
+    return { name: typeof p.name === "string" ? p.name : "", color: Number.isInteger(p.color) ? p.color % AVATAR_GRADIENTS.length : 0 };
+  } catch { return { name: "", color: 0 }; }
+}
+
+/** Professional account menu shared by social login and external wallet:
+ *  identity header, wallet card (real address, balance, copy, explorer),
+ *  quick links, and on-device profile customization. */
+type LinkedState = {
+  google?: string; email?: string; twitter?: string;
+  onLink: (p: "google" | "email" | "twitter") => void;
+  message?: string; messageOk?: boolean;
+};
+function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLabel, onExit, linked }: {
+  displayName: string; subLabel: string; wallet: string; embedded: boolean;
+  chainId?: number; exitLabel: string; onExit: () => void; linked?: LinkedState;
+}) {
+  const { t } = useLang();
+  const { switchChain, isPending: switching } = useSwitchChain();
+  const [menu, setMenu] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "ok" | "fail">("idle");
+  const [profile, setProfile] = useState<Profile>({ name: "", color: 0 });
+  const [draftName, setDraftName] = useState("");
+  const [customizing, setCustomizing] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const { data: balance } = useBalance({
+    address: wallet ? (wallet as `0x${string}`) : undefined,
+    chainId: bscTestnet.id,
+    query: { enabled: Boolean(wallet) },
+  });
+  useEffect(() => { const p = loadProfile(); setProfile(p); setDraftName(p.name); }, []);
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, []);
+  const name = profile.name.trim() || displayName;
+  const initial = name.replace("@", "").slice(0, 1).toUpperCase() || "?";
+  const wrongNet = chainId !== undefined && chainId !== bscTestnet.id;
+  const short = wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : "—";
+  const saveProfile = (p: Profile) => {
+    setProfile(p);
+    try { window.localStorage.setItem("idea-profile-v1", JSON.stringify(p)); } catch {}
+  };
+  const linkCls = "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#F1F5F9] transition-colors hover:bg-white/[.06]";
+  return (
+    <div className="relative shrink-0" ref={ref}>
+      <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" className={triggerCls} title={name}>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+          {initial}
+        </span>
+        <span className="min-w-0 truncate">{name}</span>
+        <span aria-hidden className="shrink-0 text-[10px] text-[#A5B1C2]">▾</span>
+      </button>
+      {menu && (
+        <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)]">
+          <div className="relative overflow-hidden px-4 pb-4 pt-4" style={{ background: "linear-gradient(135deg,rgba(139,124,246,.22),rgba(34,211,238,.10) 60%,transparent)" }}>
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+                {initial}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-white">{name}</p>
+                <p className="truncate text-xs text-[#A5B1C2]">{subLabel}</p>
+              </div>
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A5B1C2]">
+                <span className={`h-1.5 w-1.5 rounded-full ${wrongNet ? "bg-amber-400" : "bg-[#2DD4A7]"}`} aria-hidden />
+                {t("auth.network")}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-4 pb-4">
+            <div className="rounded-xl border border-[#273247] bg-[#0B1020] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">
+                  {embedded ? t("auth.embeddedWallet") : t("auth.yourWallet")}
+                </p>
+                <p className="text-[11px] font-semibold text-[#A5B1C2]">
+                  {t("auth.balance")}: <span className="font-mono font-bold text-white">{balance ? `${Number(formatEther(balance.value)).toFixed(4)} tBNB` : "…"}</span>
+                </p>
+              </div>
+              {wallet ? (
+                <>
+                  <p className="mt-1.5 select-all break-all font-mono text-xs leading-relaxed text-[#F1F5F9]">{wallet}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button className="rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
+                      onClick={async () => {
+                        const ok = await copyText(wallet);
+                        setCopied(ok ? "ok" : "fail");
+                        setTimeout(() => setCopied("idle"), 2200);
+                      }}>
+                      {copied === "ok" ? `✓ ${t("auth.copied")}` : t("auth.copy")}
+                    </button>
+                    <a href={`https://testnet.bscscan.com/address/${wallet}`} target="_blank" rel="noreferrer"
+                      className="flex items-center justify-center rounded-[10px] border border-[#273247] bg-white/[.03] px-3 py-2.5 text-[13px] font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60">
+                      {t("auth.explorer")} ↗
+                    </a>
+                  </div>
+                  {copied === "fail" && <p className="mt-2 text-xs leading-relaxed text-amber-300" role="alert">{t("auth.copyFailed")}</p>}
+                </>
+              ) : (
+                <p className="mt-1.5 text-xs leading-relaxed text-amber-300">{t("auth.walletCreating")}</p>
+              )}
+              {wrongNet && (
+                <button disabled={switching} className="mt-2.5 flex w-full items-center justify-center rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
+                  onClick={() => switchChain({ chainId: bscTestnet.id })}>
+                  {switching ? t("auth.loading") : t("wallet.switch")}
+                </button>
+              )}
+            </div>
+
+            <nav className="mt-2 grid" aria-label={t("auth.account")}>
+              {wallet && <Link href={`/seller/${wallet}`} onClick={() => setMenu(false)} className={linkCls}><span aria-hidden>◆</span>{t("auth.myListings")}</Link>}
+              <Link href="/submit" onClick={() => setMenu(false)} className={linkCls}><span aria-hidden>＋</span>{t("auth.sellIdea")}</Link>
+              <Link href="/auctions" onClick={() => setMenu(false)} className={linkCls}><span aria-hidden>⚖</span>{t("auth.auctions")}</Link>
+              <button onClick={() => setCustomizing(!customizing)} aria-expanded={customizing} className={`${linkCls} text-left`}>
+                <span aria-hidden>✎</span>{t("auth.customize")}
+                <span aria-hidden className="ml-auto text-[10px] text-[#A5B1C2]">{customizing ? "▴" : "▾"}</span>
+              </button>
+            </nav>
+
+            {customizing && (
+              <div className="mt-1 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
+                <label className="block text-xs font-bold text-[#F1F5F9]">{t("auth.displayName")}
+                  <input value={draftName} maxLength={32} onChange={(e) => setDraftName(e.target.value)}
+                    placeholder={displayName}
+                    className="mt-1.5 w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-3 py-2.5 text-sm font-normal text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+                </label>
+                <p className="mt-1 text-[11px] text-[#A5B1C2]">{t("auth.displayNameHint")}</p>
+                <p className="mt-3 text-xs font-bold text-[#F1F5F9]">{t("auth.avatarColor")}</p>
+                <div className="mt-2 flex gap-2">
+                  {AVATAR_GRADIENTS.map((g, i) => (
+                    <button key={g} aria-label={`${t("auth.avatarColor")} ${i + 1}`} aria-pressed={profile.color === i}
+                      onClick={() => saveProfile({ ...profile, color: i })}
+                      className={`h-8 w-8 rounded-full transition-transform hover:scale-110 ${profile.color === i ? "ring-2 ring-white ring-offset-2 ring-offset-[#111827]" : ""}`}
+                      style={{ background: g }} />
+                  ))}
+                </div>
+                <button className="mt-3.5 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
+                  onClick={() => { saveProfile({ ...profile, name: draftName.trim() }); setCustomizing(false); }}>
+                  {t("auth.save")}
+                </button>
+              </div>
+            )}
+
+
+            {linked && (
+              <div className="mt-3 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
+                <p className="text-xs font-bold text-[#F1F5F9]">{t("auth.linkedAccounts")}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#A5B1C2]">{t("auth.linkNote")}</p>
+                <ul className="mt-2.5 space-y-2">
+                  {([
+                    ["google", "Google", linked.google],
+                    ["email", "Email", linked.email],
+                    ["twitter", "X", linked.twitter],
+                  ] as const).map(([provider, label, value]) => (
+                    <li key={provider} className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#273247] bg-[#0B1020] text-xs font-extrabold text-white">
+                        {provider === "google" ? "G" : provider === "email" ? "✉" : "𝕏"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13px] font-bold text-[#F1F5F9]">{label}</span>
+                        {value && <span className="block truncate text-[11px] text-[#A5B1C2]">{value}</span>}
+                      </span>
+                      {value ? (
+                        <span className="shrink-0 rounded-full border border-[#2DD4A7]/40 bg-[#2DD4A7]/10 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#2DD4A7]">✓ {t("auth.linked")}</span>
+                      ) : (
+                        <button onClick={() => linked.onLink(provider)}
+                          className="shrink-0 rounded-full bg-[#8B7CF6] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#7C6CF0]">
+                          {t("auth.link")}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {linked.message && (
+                  <p role="status" className={`mt-2.5 rounded-[10px] border px-3 py-2 text-[11px] leading-relaxed ${linked.messageOk ? "border-[#2DD4A7]/40 bg-[#2DD4A7]/10 text-emerald-200" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>
+                    {linked.message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <button className="mt-2 flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-400/10"
+              onClick={() => { setMenu(false); onExit(); }}>
+              <span aria-hidden>⏻</span>{exitLabel}
+            </button>
+            <span className="sr-only">{short}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Header chip for an external wallet connected without social login:
  *  shortened address, copy, switch-network prompt, disconnect. */
 function WalletChip({ address, chainId }: { address: string; chainId?: number }) {
   const { t } = useLang();
   const { disconnect } = useDisconnect();
-  const { switchChain, isPending: switching } = useSwitchChain();
-  const [menu, setMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
-  const wrongNet = chainId !== undefined && chainId !== bscTestnet.id;
-  const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
   return (
-    <div className="relative shrink-0" ref={ref}>
-      <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={triggerCls} title={short}>
-        <span className={`h-2 w-2 shrink-0 rounded-full ${wrongNet ? "bg-amber-400" : "bg-[#2DD4A7]"}`} aria-hidden />
-        <span className="min-w-0 truncate font-mono">{short}</span>
-      </button>
-      {menu && (
-        <div className="absolute left-1/2 top-full z-[70] mt-2 w-[min(16rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-[#273247] bg-[#111827] p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] sm:left-auto sm:right-0 sm:translate-x-0">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">{t("auth.yourWallet")}</p>
-          <p className="mt-1 break-all font-mono text-xs text-[#F1F5F9]">{address}</p>
-          {wrongNet && (
-            <button disabled={switching} className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
-              onClick={() => switchChain({ chainId: bscTestnet.id })}>
-              {switching ? t("auth.loading") : t("wallet.switch")}
-            </button>
-          )}
-          <button className={`${btnCls} mt-3`} onClick={async () => {
-            try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
-          }}>{copied ? t("auth.copied") : t("auth.copy")}</button>
-          <button className={`${btnCls} mt-2`} onClick={() => { setMenu(false); disconnect(); }}>{t("wallet.disconnect")}</button>
-        </div>
-      )}
-    </div>
+    <AccountMenu
+      displayName={`${address.slice(0, 6)}…${address.slice(-4)}`}
+      subLabel={t("auth.viaWallet")}
+      wallet={address}
+      embedded={false}
+      chainId={chainId}
+      exitLabel={t("wallet.disconnect")}
+      onExit={() => disconnect()}
+    />
   );
 }
 
@@ -149,31 +356,41 @@ function PrivyAuth() {
     onError: () => { setBusy(false); setError(t("auth.walletError")); },
   });
   const [open, setOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"choose" | "email" | "code">("choose");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [linkMessage, setLinkMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const { linkGoogle, linkEmail, linkTwitter } = useLinkAccount({
+    onSuccess: () => setLinkMessage({ text: t("auth.linkSuccess"), ok: true }),
+    onError: () => setLinkMessage({ text: t("auth.linkError"), ok: false }),
+  });
   const [readyTimedOut, setReadyTimedOut] = useState(false);
   useEffect(() => {
     if (ready) return;
     const id = setTimeout(() => setReadyTimedOut(true), 8000);
     return () => clearTimeout(id);
   }, [ready]);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const close = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
   useEffect(() => { if (authenticated) setOpen(false); }, [authenticated]);
 
-  const wallet = address || user?.wallet?.address || "";
+  // Resolve the real embedded wallet from every source Privy exposes:
+  // wagmi address alone is empty until the embedded wallet syncs, and
+  // user.wallet can be absent when several accounts are linked — that is
+  // why the menu showed "—" and copy produced nothing.
+  const embeddedWallet = wallets.find((w) => w.walletClientType === "privy")
+    || wallets.find((w) => (w as { connectorType?: string }).connectorType === "embedded");
+  const linkedWallet = user?.linkedAccounts?.find(
+    (a): a is Extract<typeof a, { type: "wallet" }> => a.type === "wallet",
+  );
+  const wallet = embeddedWallet?.address || user?.wallet?.address || linkedWallet?.address || address || wallets[0]?.address || "";
+  const accountEmail = user?.email?.address || user?.google?.email || "";
   const label = user?.twitter?.username ? `@${user.twitter.username}`
-    : wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : t("auth.account");
+    : user?.google?.name || (accountEmail ? accountEmail.split("@")[0] : "")
+    || (wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : t("auth.account"));
+  const subLabel = user?.twitter?.username ? t("auth.viaX")
+    : user?.google?.email ? `${t("auth.viaGoogle")} · ${user.google.email}`
+    : accountEmail ? `${t("auth.viaEmail")} · ${accountEmail}` : t("auth.account");
 
   async function oauth(provider: "google" | "twitter") {
     setBusy(true); setError("");
@@ -194,24 +411,28 @@ function PrivyAuth() {
 
   if (authenticated) {
     return (
-      <div className="relative shrink-0" ref={menuRef}>
-        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={triggerCls} title={label}>
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8B7CF6] text-[11px] font-extrabold text-white">
-            {label.replace("@", "").slice(0, 1).toUpperCase()}
-          </span>
-          <span className="min-w-0 truncate">{label}</span>
-        </button>
-        {menu && (
-          <div className="absolute left-1/2 top-full z-[70] mt-2 w-[min(16rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-[#273247] bg-[#111827] p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] sm:left-auto sm:right-0 sm:translate-x-0">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">{t("auth.embeddedWallet")}</p>
-            <p className="mt-1 break-all font-mono text-xs text-[#F1F5F9]">{wallet || "—"}</p>
-            <button className={`${btnCls} mt-3`} onClick={async () => {
-              try { await navigator.clipboard.writeText(wallet); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
-            }}>{copied ? t("auth.copied") : t("auth.copy")}</button>
-            <button className={`${btnCls} mt-2`} onClick={() => { setMenu(false); logout(); }}>{t("auth.logout")}</button>
-          </div>
-        )}
-      </div>
+      <AccountMenu
+        displayName={label}
+        subLabel={subLabel}
+        wallet={wallet}
+        embedded
+        chainId={chainId}
+        exitLabel={t("auth.logout")}
+        onExit={() => logout()}
+        linked={{
+          google: user?.google?.email || undefined,
+          email: user?.email?.address || undefined,
+          twitter: user?.twitter?.username ? `@${user.twitter.username}` : undefined,
+          onLink: (p) => {
+            setLinkMessage(null);
+            if (p === "google") linkGoogle();
+            else if (p === "twitter") linkTwitter();
+            else linkEmail();
+          },
+          message: linkMessage?.text,
+          messageOk: linkMessage?.ok,
+        }}
+      />
     );
   }
 
