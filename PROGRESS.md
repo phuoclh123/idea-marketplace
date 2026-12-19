@@ -183,3 +183,15 @@ Script `frontend/scripts/settle-auction.mjs` (idempotent), ví phụ trợ lý q
 - Phase 2 (client-side, labelled estimates): transparent Idea Scoring from public data (10 criteria, missing data = null), Idea Hunter matching with reasons
 - 4 languages EN/FR/ZH/VI for new text; build + tsc pass; routes /, /explore, /idea/[id], /hunter, /seller/[address], /submit, /auctions
 - Live: https://idea-marketplace-zama.vercel.app (BSC testnet only, 0 real funds)
+
+## V2.1 Product Quality — 18/12/2026 (local xong, chờ duyệt push)
+- Visual: logo IDEA MARKETPLACE có khoảng cách, 2 font families, card tokens, sửa tràn nav FR mobile
+- Explore pagination 12/trang; Submit draft autosave/resume + sửa counter 19 + "encrypt & list"; Auctions bỏ nhập ID, danh sách chọn + detail + tx review + wrong-network; Hunter breakdown/watchlist/compare/disclaimer; trang /trust + docs/SECURITY_TRUST.md
+- QA: tsc + build pass, overflow=0 ở 1366/1440/1920/390 x 7 trang, 4 ngôn ngữ mobile, draft autosave/resume pass, RPC-blocked error state pass; screenshots/v21 before/after
+- Push GitHub chờ phê duyệt (approval timeout) — chưa deploy V2.1 lên live
+
+## Hardening v2 — 19/12/2026 (rạng sáng)
+- Contract v2 BSC testnet: registry 0xfb96018bf15b5ceedfa051022664fd5b5b40a4ae, escrow 0xcc46a1f442c035eebd9322de26088791c33f640f, auction 0x36f0fceb00d337734f34d5b471d73baa973becb4. Sourcify exact_match cả 3.
+- Vá: escrow.settleAuction chỉ auction contract; settle KMS checkSignatures on-chain + bind wei = winningCents*weiPerCent (1e10); settle window 7 ngày, quá hạn cancelExpired slash collateral winner cho seller, loser refund; pull-payment fallback; wrapped-key publish on-chain; salted commitment + ECDH buyer wrapping + passphrase recovery (frontend crypto).
+- Test contract 8/8; seed 86 ideas / 99 auctions; evidence auction #99 bid $2,000/$5,000 FHE, close, KMS reveal 500000 cents winner index 1, settle 0x6f171f4d4b8bba3d32ddeec7401fb30d308848e76a53112592a28a33289032ed, refund loser/winner success, access winner = 3. Chi tiết docs/hardening-v2-evidence.json.
+- Giới hạn còn: creator vẫn phải publish wrapped key (threshold/KMS roadmap), tBNB fixed conversion chưa stablecoin, chưa dispute court, MetaMask máy Le/Safari/iOS chưa kiểm chứng, video pitch để sau theo Le.

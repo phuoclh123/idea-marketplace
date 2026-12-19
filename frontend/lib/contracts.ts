@@ -31,6 +31,12 @@ export const registryAbi = [
     ],
     outputs: [{ type: "uint256" }],
   },
+  { type: "function", name: "publishWrappedKey", stateMutability: "nonpayable",
+    inputs: [{ name: "ideaId", type: "uint256" }, { name: "buyer", type: "address" },
+      { name: "wrappedKey", type: "bytes" }], outputs: [] },
+  { type: "function", name: "wrappedKeyOf", stateMutability: "view",
+    inputs: [{ name: "ideaId", type: "uint256" }, { name: "buyer", type: "address" }],
+    outputs: [{ type: "bytes" }] },
 ] as const;
 
 export const escrowAbi = [
@@ -53,6 +59,13 @@ export const auctionAbi = [
   { type: "function", name: "nextAuctionId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "refundCollateral", stateMutability: "nonpayable",
     inputs: [{ name: "auctionId", type: "uint256" }], outputs: [] },
+  { type: "function", name: "settle", stateMutability: "payable",
+    inputs: [{ name: "auctionId", type: "uint256" }, { name: "abiEncodedCleartexts", type: "bytes" },
+      { name: "decryptionProof", type: "bytes" }], outputs: [] },
+  { type: "function", name: "cancelExpired", stateMutability: "nonpayable",
+    inputs: [{ name: "auctionId", type: "uint256" }, { name: "abiEncodedCleartexts", type: "bytes" },
+      { name: "decryptionProof", type: "bytes" }], outputs: [] },
+  { type: "function", name: "weiPerCent", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "getAuction", stateMutability: "view",
     inputs: [{ name: "auctionId", type: "uint256" }],
     outputs: [{ type: "tuple", components: [
@@ -60,5 +73,6 @@ export const auctionAbi = [
       { name: "endTime", type: "uint64" }, { name: "collateral", type: "uint256" },
       { name: "reserveCents", type: "uint256" }, { name: "closed", type: "bool" },
       { name: "settled", type: "bool" }, { name: "bidderCount", type: "uint256" },
+      { name: "cancelled", type: "bool" }, { name: "closedAt", type: "uint64" },
     ] }] },
 ] as const;

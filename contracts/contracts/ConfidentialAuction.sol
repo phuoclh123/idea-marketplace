@@ -23,6 +23,8 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
         uint256 reserveCents; // minimum acceptable winning bid (public)
         bool closed;
         bool settled;
+        bool cancelled;
+        uint64 closedAt;
         address[] bidders;
         euint64 encHighestBid; // encrypted, USD cents
         euint64 encWinnerIndex; // encrypted index into bidders[]
@@ -30,6 +32,13 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
 
     IdeaRegistry public immutable registry;
     EscrowManager public immutable escrow;
+    /// Testnet settlement conversion: wei paid per USD cent of winning bid.
+    /// Binds settlement value on-chain to the KMS-verified winning bid.
+    /// Mainnet plan: confidential stablecoin settlement (roadmap).
+    uint256 public immutable weiPerCent;
+    /// Winner must settle within this window after close, else anyone may
+    /// cancel: losers refund in full, winner collateral is slashed to seller.
+    uint64 public immutable settleWindow;
     uint256 public nextAuctionId = 1;
     mapping(uint256 => Auction) private _auctions;
     mapping(uint256 => mapping(address => bool)) public hasBid;
@@ -40,6 +49,7 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
     event AuctionClosed(uint256 indexed auctionId, uint256 bidderCount);
     event AuctionSettled(uint256 indexed auctionId, address indexed winner, uint256 paidWei);
     event CollateralRefunded(uint256 indexed auctionId, address indexed bidder, uint256 amount);
+    event AuctionCancelled(uint256 indexed auctionId, address indexed winner, uint256 slashedCollateral);
 
     error NotSeller();
     error AuctionEnded();
@@ -50,10 +60,18 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
     error AlreadySettled();
     error BelowReserve();
     error WinnerMismatch();
+    error BadPayment();
+    error SettleWindowExpired();
+    error SettleWindowOpen();
+    error AlreadyCancelled();
 
-    constructor(address registry_, address escrow_) {
+    constructor(address registry_, address escrow_, uint256 weiPerCent_, uint64 settleWindow_) {
+        require(weiPerCent_ > 0, "zero weiPerCent");
+        require(settleWindow_ > 0, "zero settleWindow");
         registry = IdeaRegistry(registry_);
         escrow = EscrowManager(escrow_);
+        weiPerCent = weiPerCent_;
+        settleWindow = settleWindow_;
     }
 
     function createAuction(
@@ -62,8 +80,9 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
         uint256 collateral,
         uint256 reserveCents
     ) external returns (uint256 auctionId) {
+        require(durationSeconds > 0, "zero duration");
         IdeaRegistry.Idea memory idea = registry.getIdea(ideaId);
-        require(idea.active, "idea not active");
+        require(idea.active && !idea.soldExclusive, "idea not active");
         if (idea.creator != msg.sender) revert NotSeller();
         auctionId = nextAuctionId++;
         Auction storage a = _auctions[auctionId];
@@ -88,6 +107,7 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
     ) external payable {
         Auction storage a = _auctions[auctionId];
         if (a.closed || block.timestamp >= a.endTime) revert AuctionEnded();
+        if (msg.sender == a.seller) revert NotSeller();
         if (hasBid[auctionId][msg.sender]) revert AlreadyBid();
         if (msg.value != a.collateral) revert BadCollateral();
 
@@ -120,38 +140,84 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
         if (a.closed) revert AlreadyClosed();
         if (block.timestamp < a.endTime) revert AuctionNotEnded();
         a.closed = true;
+        a.closedAt = uint64(block.timestamp);
         FHE.makePubliclyDecryptable(a.encHighestBid);
         FHE.makePubliclyDecryptable(a.encWinnerIndex);
         emit AuctionClosed(auctionId, a.bidders.length);
     }
 
-    /// @notice Winner pays the revealed winning amount (converted off-chain
-    /// to wei at settlement for the testnet MVP) and receives exclusive
-    /// access; seller/platform split happens in EscrowManager (95/5).
-    /// @dev v1 limitation: revealed values are verified off-chain against
-    /// the publicly decryptable handles before calling settle. On-chain
-    /// KMS signature verification is a Week-2 hardening item.
+    /// @notice Winner settles with KMS-verified public decryption.
+    /// `abiEncodedCleartexts` must encode (winningCents, winnerIndex) in the
+    /// same order as handles [encHighestBid, encWinnerIndex]; FHE.checkSignatures
+    /// verifies KMS signatures on-chain, so revealed values cannot be forged.
+    /// Payment is bound on-chain: msg.value == winningCents * weiPerCent.
     function settle(
         uint256 auctionId,
-        uint256 winnerIndex,
-        uint256 winningCents
+        bytes calldata abiEncodedCleartexts,
+        bytes calldata decryptionProof
     ) external payable {
         Auction storage a = _auctions[auctionId];
         require(a.closed, "not closed");
         if (a.settled) revert AlreadySettled();
+        if (a.cancelled) revert AlreadyCancelled();
+        if (block.timestamp > uint256(a.closedAt) + settleWindow) revert SettleWindowExpired();
+
+        bytes32[] memory handles = new bytes32[](2);
+        handles[0] = euint64.unwrap(a.encHighestBid);
+        handles[1] = euint64.unwrap(a.encWinnerIndex);
+        FHE.checkSignatures(handles, abiEncodedCleartexts, decryptionProof);
+        (uint64 winningCents, uint64 winnerIndex) = abi.decode(abiEncodedCleartexts, (uint64, uint64));
+
         if (winningCents < a.reserveCents) revert BelowReserve();
         require(winnerIndex < a.bidders.length, "bad winner index");
         address winner = a.bidders[winnerIndex];
         if (msg.sender != winner) revert WinnerMismatch();
+        if (msg.value != uint256(winningCents) * weiPerCent) revert BadPayment();
         a.settled = true;
         escrow.settleAuction{value: msg.value}(a.ideaId, winner);
         emit AuctionSettled(auctionId, winner, msg.value);
     }
 
-    /// @notice Losers (and winner after settlement) reclaim collateral.
+    /// @notice After the settle window, anyone may cancel with the same
+    /// KMS-verified reveal: losers can then refund in full and the winner's
+    /// collateral is slashed to the seller. Also usable when there were no
+    /// bids (empty cleartexts/proof) so collateral can never be stuck.
+    function cancelExpired(
+        uint256 auctionId,
+        bytes calldata abiEncodedCleartexts,
+        bytes calldata decryptionProof
+    ) external {
+        Auction storage a = _auctions[auctionId];
+        require(a.closed, "not closed");
+        if (a.settled) revert AlreadySettled();
+        if (a.cancelled) revert AlreadyCancelled();
+        if (block.timestamp <= uint256(a.closedAt) + settleWindow) revert SettleWindowOpen();
+        a.cancelled = true;
+        address winner = address(0);
+        uint256 slashed = 0;
+        if (a.bidders.length > 0) {
+            bytes32[] memory handles = new bytes32[](2);
+            handles[0] = euint64.unwrap(a.encHighestBid);
+            handles[1] = euint64.unwrap(a.encWinnerIndex);
+            FHE.checkSignatures(handles, abiEncodedCleartexts, decryptionProof);
+            (, uint64 winnerIndex) = abi.decode(abiEncodedCleartexts, (uint64, uint64));
+            require(winnerIndex < a.bidders.length, "bad winner index");
+            winner = a.bidders[winnerIndex];
+            slashed = collateralOf[auctionId][winner];
+            if (slashed > 0) {
+                collateralOf[auctionId][winner] = 0;
+                (bool ok, ) = a.seller.call{value: slashed}("");
+                require(ok, "slash transfer failed");
+            }
+        }
+        emit AuctionCancelled(auctionId, winner, slashed);
+    }
+
+    /// @notice Collateral is refundable after settlement, or after an
+    /// expired auction is cancelled (winner collateral already slashed).
     function refundCollateral(uint256 auctionId) external {
         Auction storage a = _auctions[auctionId];
-        require(a.settled, "not settled");
+        require(a.settled || a.cancelled, "not settled");
         uint256 amount = collateralOf[auctionId][msg.sender];
         require(amount > 0, "nothing to refund");
         collateralOf[auctionId][msg.sender] = 0;
@@ -171,11 +237,13 @@ contract ConfidentialAuction is ZamaMultiChainConfig {
             uint256 reserveCents,
             bool closed,
             bool settled,
-            uint256 bidderCount
+            uint256 bidderCount,
+            bool cancelled,
+            uint64 closedAt
         )
     {
         Auction storage a = _auctions[auctionId];
-        return (a.ideaId, a.seller, a.endTime, a.collateral, a.reserveCents, a.closed, a.settled, a.bidders.length);
+        return (a.ideaId, a.seller, a.endTime, a.collateral, a.reserveCents, a.closed, a.settled, a.bidders.length, a.cancelled, a.closedAt);
     }
 
     function encHighestBid(uint256 auctionId) external view returns (euint64) {

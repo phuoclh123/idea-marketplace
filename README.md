@@ -29,9 +29,9 @@ Deployed 17/12/2026. Source of truth: [`deployment.json`](./deployment.json).
 
 | Contract | Address | Deploy tx |
 |---|---|---|
-| `IdeaRegistry` | `0xe6cecd1276ecaa73a7578aca181617526c9b1a62` | `0x8904c86efc24e18e731bfbb094f533ed2f8f97b4c5eb5329cc3db5af8751180d` |
-| `EscrowManager` | `0x7febab6507695e7ad21fc26dac1744bd9e244c80` | `0x6663953a3eeed9c1c8a83cd7d6b107e5cc8165d7d9ed8456fc78f0b8254f933a` |
-| `ConfidentialAuction` | `0x36791781aec2199e9954691b797d141d6d4b8ec4` | `0x8b44424c3fcebbe2f368c2708eb92196268d973cbf9e6cb48c7a5cebd2dbda34` |
+| `IdeaRegistry` | `0xfb96018bf15b5ceedfa051022664fd5b5b40a4ae` | `0xb58e7efec8bb41bd0c7d40eb05886e882fa82a9d4533959341f137faae936980` |
+| `EscrowManager` | `0xcc46a1f442c035eebd9322de26088791c33f640f` | `0x7c10d3208a9c52c4e3a4961e390c5d389df9b0ca3a3698d05b6e026b10744a09` |
+| `ConfidentialAuction` | `0x36f0fceb00d337734f34d5b471d73baa973becb4` | `0x6efbde32f6971e63b4de0f46e68b328f620ab0ab0538cba9835b8f980e2f7d72` |
 
 Wiring (`setEscrowManager`): tx `0x6420635384d6d9f03d1d9ecc2e22b056acab3bfecf47271ec4629988927e1c0b`.
 
@@ -97,9 +97,9 @@ npm run dev
 
 ```bash
 NEXT_PUBLIC_BSC_TESTNET_RPC_URL=https://bsc-testnet-dataseed.bnbchain.org
-NEXT_PUBLIC_REGISTRY_ADDRESS=0xe6cecd1276ecaa73a7578aca181617526c9b1a62
-NEXT_PUBLIC_ESCROW_ADDRESS=0x7febab6507695e7ad21fc26dac1744bd9e244c80
-NEXT_PUBLIC_AUCTION_ADDRESS=0x36791781aec2199e9954691b797d141d6d4b8ec4
+NEXT_PUBLIC_REGISTRY_ADDRESS=0xfb96018bf15b5ceedfa051022664fd5b5b40a4ae
+NEXT_PUBLIC_ESCROW_ADDRESS=0xcc46a1f442c035eebd9322de26088791c33f640f
+NEXT_PUBLIC_AUCTION_ADDRESS=0x36f0fceb00d337734f34d5b471d73baa973becb4
 ```
 
 Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-side AES-256-GCM + content commitment + `listIdea`), Idea Detail (Level 1/2 unlock via `EscrowManager`), Auctions (bid encryption via `@zama-fhe/sdk` 3.9.2 `bscTestnet` preset + `placeBid` with collateral). Connect a wallet on BSC testnet (chain 97); the UI prompts a network switch when needed. When contract addresses are not configured, the UI falls back to clearly labelled demo seed data.
@@ -116,16 +116,16 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 
 ## Honest limitations (MVP status)
 
-- **Settlement verification is off-chain in v1.** At auction close, the winning amount and winner index are made publicly decryptable; `settle()` checks the caller is the revealed winner and the amount meets the reserve, but on-chain KMS signature verification of the decrypted values is not yet implemented. The wei amount paid is supplied at settlement time and is not yet cryptographically bound on-chain to the winning bid.
+- **Settlement is KMS-verified on-chain (v2).** `settle()` verifies Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`). Winner must settle within 7 days or anyone can cancel: losers refund, winner collateral slashes to seller. Live evidence: `docs/hardening-v2-evidence.json`.
 - **Ciphertext storage is a local browser vault in the MVP.** The registry stores a ciphertext URI designed for IPFS/object storage, but the current frontend keeps ciphertext locally; production key wrapping/release per entitled buyer is future work.
 - **Payments are native tBNB, not a confidential token.** Bid *amounts* are FHE-encrypted, but unlock/settlement payments and collateral are public native-token transfers. Confidential-token (cUSDT-style) settlement is the planned next step once token addresses on BSC testnet are verified.
-- **Auction close/settle/refund on testnet are pending** the recorded auction's `endTime`; the lifecycle is proven in local tests and the bids are proven on testnet, but we do not claim the testnet settlement txs yet.
+- **Full lifecycle proven on testnet (v2):** 86 ideas / 99 auctions seeded, evidence auction #99 closed, KMS-revealed ($5,000 winner), settled and collateral refunded — tx hashes in `docs/hardening-v2-evidence.json`. Contract tests 8/8.
 - **Legal IP:** payment grants access and commercial rights under the deal terms recorded by the parties; the platform does not claim automatic global IP title transfer.
 - Testnet only. No mainnet deployment, no real-money flow.
 
 ## Roadmap
 
-1. On-chain KMS decryption-proof verification in `settle()`; bind paid amount to winning bid.
+1. Threshold/KMS automated key release; IPFS ciphertext storage.
 2. Confidential-token settlement (wrap/transfer) so payment amounts are encrypted too.
 3. IPFS/object-storage ciphertext hosting with per-buyer envelope key release gated by on-chain access level.
 4. Private deal room (encrypted negotiation), licensing tiers — **planned, not yet implemented**.

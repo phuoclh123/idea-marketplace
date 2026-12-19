@@ -125,3 +125,13 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 3. Hosted ciphertext (IPFS/object storage) + envelope key release per access level.
 4. Private deal room (encrypted negotiation), reputation, multi-tier licensing.
 5. Idea bounties, royalty marketplace, corporate subscriptions, agent API.
+
+## Hardening v2 settlement flow (19/12/2026)
+
+closeAuction -> public decryption (winner index + winning cents only) ->
+winner calls settle(abiEncodedCleartexts, decryptionProof) with
+msg.value == winningCents * weiPerCent -> contract verifies KMS signatures
+on-chain (FHE.checkSignatures) -> escrow 95/5 split -> exclusive access.
+If winner does not settle within 7 days, anyone cancels with the same proof:
+losers refund, winner collateral slashes to seller. Losing bids are never
+decrypted. See docs/hardening-v2-evidence.json for live testnet tx evidence.

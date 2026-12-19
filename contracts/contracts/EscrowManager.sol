@@ -12,6 +12,9 @@ contract EscrowManager {
     address public immutable platform;
     uint256 public feeBps = 500; // 5%
     bool private _locked;
+    address public auctionContract;
+    /// Pull-payment fallback if a push transfer is rejected by receiver.
+    mapping(address => uint256) public pendingWithdrawals;
 
     event LevelUnlocked(uint256 indexed ideaId, address indexed buyer, uint8 level, uint256 paid);
     event FullPurchased(uint256 indexed ideaId, address indexed buyer, uint256 paid);
@@ -22,6 +25,7 @@ contract EscrowManager {
     error AlreadyUnlocked();
     error Reentrant();
     error NoFixedPrice();
+    error NotAuction();
 
     modifier nonReentrant() {
         if (_locked) revert Reentrant();
@@ -33,6 +37,21 @@ contract EscrowManager {
     constructor(address registry_, address platform_) {
         registry = IdeaRegistry(registry_);
         platform = platform_;
+    }
+
+    function setAuctionContract(address auction_) external {
+        require(msg.sender == platform, "only platform");
+        require(auctionContract == address(0), "auction already set");
+        require(auction_ != address(0), "zero auction");
+        auctionContract = auction_;
+    }
+
+    function withdrawPending() external nonReentrant {
+        uint256 amount = pendingWithdrawals[msg.sender];
+        require(amount > 0, "nothing pending");
+        pendingWithdrawals[msg.sender] = 0;
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "withdraw failed");
     }
 
     function setFeeBps(uint256 feeBps_) external {
@@ -69,7 +88,10 @@ contract EscrowManager {
     /// @notice Settlement hook for ConfidentialAuction winner payment.
     /// The auction contract forwards the winning amount here for fee split.
     function settleAuction(uint256 ideaId, address winner) external payable nonReentrant {
+        if (msg.sender != auctionContract) revert NotAuction();
         IdeaRegistry.Idea memory idea = registry.getIdea(ideaId);
+        if (!idea.active || idea.soldExclusive) revert NotActive();
+        require(msg.value > 0, "zero settlement");
         _split(idea.creator, msg.value);
         registry.markExclusiveSold(ideaId, winner);
         emit FullPurchased(ideaId, winner, msg.value);
@@ -80,11 +102,11 @@ contract EscrowManager {
         uint256 sellerAmount = amount - fee;
         if (sellerAmount > 0) {
             (bool ok1, ) = creator.call{value: sellerAmount}("");
-            require(ok1, "seller transfer failed");
+            if (!ok1) pendingWithdrawals[creator] += sellerAmount;
         }
         if (fee > 0) {
             (bool ok2, ) = platform.call{value: fee}("");
-            require(ok2, "platform transfer failed");
+            if (!ok2) pendingWithdrawals[platform] += fee;
         }
     }
 }

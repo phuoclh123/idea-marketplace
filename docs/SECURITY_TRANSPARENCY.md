@@ -80,3 +80,38 @@ against the code in this repository. It deliberately does not claim more.
   should be withdrawn to a self-custodied wallet. Email/social identity is
   not shown to other users; only a pseudonymous label and shortened address.
 - External wallets (MetaMask) remain fully self-custodied.
+
+## Hardening v2 (19/12/2026)
+
+- **KMS-verified settlement**: `ConfidentialAuction.settle` now requires the
+  Zama KMS public-decryption proof and verifies it on-chain via
+  `FHE.checkSignatures(handles, abiEncodedCleartexts, decryptionProof)`.
+  Revealed winner/amount cannot be forged by the caller.
+- **Payment bound to winning bid**: `msg.value == winningCents * weiPerCent`
+  enforced on-chain (testnet conversion 1 cent = 1e10 wei; mainnet plan is
+  confidential stablecoin settlement).
+- **No stuck collateral**: winner must settle within `settleWindow` (7 days)
+  after close. Afterwards anyone can `cancelExpired` with the same KMS proof:
+  losers refund in full, winner collateral is slashed to the seller.
+- **Escrow caller restriction**: `EscrowManager.settleAuction` only accepts
+  calls from the wired ConfidentialAuction contract (one-time wiring).
+- **Salted commitments**: content hash is `keccak256(salt || plaintext)` with
+  a 32-byte CSPRNG salt, preventing dictionary attacks on low-entropy docs.
+- **Buyer-specific key wrapping**: document key wrapped per buyer with
+  ECDH P-256 + HKDF + AES-256-GCM; only the ciphertext blob is published
+  on-chain (`publishWrappedKey`, creator-only, paid-access buyers only).
+- **Recovery**: passphrase-wrapped vault backup export/import
+  (PBKDF2-SHA256 310k -> AES-256-GCM) in `frontend/lib/crypto.ts`.
+- **Pull-payment fallback**: if a seller/platform push transfer is rejected,
+  funds are credited to `pendingWithdrawals` instead of reverting settlement.
+
+### Remaining limits (honest)
+- Creator must still publish the wrapped key after payment; a creator who
+  disappears before publishing blocks document delivery (threshold/KMS
+  key-release remains roadmap, not implemented).
+- Ciphertext storage is still a local-vault reference in the MVP; production
+  needs IPFS/object storage with availability guarantees.
+- Settlement currency on testnet is tBNB at a fixed weiPerCent conversion,
+  not a market FX rate; stablecoin settlement is roadmap.
+- No automated dispute court; hash commitment proves existence/integrity,
+  not legal IP ownership.

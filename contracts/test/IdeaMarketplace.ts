@@ -17,7 +17,10 @@ async function deployAll() {
   const auction = await ethers.deployContract("ConfidentialAuction", [
     await registry.getAddress(),
     await escrow.getAddress(),
+    10n ** 10n, // weiPerCent: $10,000 winning bid -> 0.01 BNB testnet
+    7 * 24 * 3600, // settle window 7 days
   ]);
+  await escrow.setAuctionContract(await auction.getAddress());
   return { platform, seller, buyerA, buyerB, buyerC, registry, escrow, auction };
 }
 
@@ -92,6 +95,34 @@ describe("IdeaRegistry + EscrowManager", function () {
   });
 });
 
+describe("Hardening v2", function () {
+  it("escrow.settleAuction rejects non-auction callers", async function () {
+    const { seller, buyerA, registry, escrow } = await deployAll();
+    const id = await listIdea(registry, seller);
+    await expect(
+      escrow.connect(buyerA).settleAuction(id, buyerA.address, { value: ethers.parseEther("0.1") }),
+    ).to.be.revertedWithCustomError(escrow, "NotAuction");
+  });
+
+  it("creator publishes buyer-specific wrapped key only after paid access", async function () {
+    const { seller, buyerA, buyerB, registry, escrow } = await deployAll();
+    const id = await listIdea(registry, seller);
+    const blob = ethers.toUtf8Bytes("wrapped-key-ciphertext-for-buyerA");
+    await expect(registry.connect(seller).publishWrappedKey(id, buyerA.address, blob)).to.be.revertedWith(
+      "buyer has no access",
+    );
+    await escrow.connect(buyerA).unlockLevel(id, 1, { value: L1 });
+    await expect(registry.connect(buyerB).publishWrappedKey(id, buyerA.address, blob)).to.be.revertedWithCustomError(
+      registry,
+      "NotCreator",
+    );
+    await registry.connect(seller).publishWrappedKey(id, buyerA.address, blob);
+    expect(ethers.toUtf8String(await registry.wrappedKeyOf(id, buyerA.address))).to.eq(
+      "wrapped-key-ciphertext-for-buyerA",
+    );
+  });
+});
+
 describe("ConfidentialAuction (real FHE sealed bids)", function () {
   it("three encrypted bids: highest wins, losers stay encrypted, settle + refund", async function () {
     const { seller, buyerA, buyerB, buyerC, registry, auction } = await deployAll();
@@ -133,18 +164,33 @@ describe("ConfidentialAuction (real FHE sealed bids)", function () {
     await ethers.provider.send("evm_mine", []);
     await auction.closeAuction(auctionId);
 
-    const highest = await fhevm.helpers.decryptPublicUint64({
-      euint64: await auction.encHighestBid(auctionId),
+    const reveal = await fhevm.client.decryptPublicValuesWithSignatures({
+      encryptedValues: [await auction.encHighestBid(auctionId), await auction.encWinnerIndex(auctionId)],
     });
-    const winnerIndex = await fhevm.helpers.decryptPublicUint64({
-      euint64: await auction.encWinnerIndex(auctionId),
-    });
-    expect(highest).to.eq(1_000_000n);
-    expect(winnerIndex).to.eq(2n); // buyerC
+    const { abiEncodedCleartexts, decryptionProof } = reveal.checkSignaturesArgs;
+    expect(reveal.clearValues[0].value).to.eq(1_000_000n);
+    expect(reveal.clearValues[1].value).to.eq(2n); // buyerC
 
-    // Winner settles (testnet wei amount is symbolic for MVP)
-    const settleWei = ethers.parseEther("0.5");
-    await auction.connect(buyerC).settle(auctionId, winnerIndex, highest, { value: settleWei });
+    // Forged cleartexts must fail KMS verification on-chain
+    const forged = ethers.AbiCoder.defaultAbiCoder().encode(["uint64", "uint64"], [1n, 0n]);
+    let forgedReverted = false;
+    try {
+      await auction.connect(buyerA).settle(auctionId, forged, decryptionProof, { value: 10n ** 10n });
+    } catch {
+      forgedReverted = true;
+    }
+    expect(forgedReverted).to.eq(true);
+    // Payment bound to winning bid: 1,000,000 cents * 1e13 wei/cent = 0.01 BNB
+    let badPayment = "";
+    try {
+      await auction.connect(buyerC).settle(auctionId, abiEncodedCleartexts, decryptionProof, { value: 1n });
+    } catch (e: any) {
+      badPayment = String(e?.message ?? e);
+    }
+    expect(badPayment).to.include("BadPayment");
+    await auction
+      .connect(buyerC)
+      .settle(auctionId, abiEncodedCleartexts, decryptionProof, { value: ethers.parseEther("0.01") });
     expect(await registry.accessLevel(id, buyerC.address)).to.eq(3n);
     const idea = await registry.getIdea(id);
     expect(idea.soldExclusive).to.eq(true);
@@ -171,8 +217,22 @@ describe("ConfidentialAuction (real FHE sealed bids)", function () {
     await ethers.provider.send("evm_increaseTime", [61]);
     await ethers.provider.send("evm_mine", []);
     await auction.closeAuction(1n);
+    const reveal = await fhevm.client.decryptPublicValuesWithSignatures({
+      encryptedValues: [await auction.encHighestBid(1n), await auction.encWinnerIndex(1n)],
+    });
+    const { abiEncodedCleartexts, decryptionProof } = reveal.checkSignaturesArgs;
     await expect(
-      auction.connect(buyerA).settle(1n, 0n, 100_000n, { value: ethers.parseEther("0.1") }),
+      auction.connect(buyerA).settle(1n, abiEncodedCleartexts, decryptionProof, {
+        value: 100_000n * 10n ** 10n,
+      }),
     ).to.be.revertedWithCustomError(auction, "BelowReserve");
+    // After settle window: cancel slashes winner collateral to seller,
+    // so collateral is never stuck even if winner never settles.
+    await ethers.provider.send("evm_increaseTime", [7 * 24 * 3600 + 1]);
+    await ethers.provider.send("evm_mine", []);
+    const sellerBefore = await ethers.provider.getBalance(seller.address);
+    await auction.cancelExpired(1n, abiEncodedCleartexts, decryptionProof);
+    expect((await ethers.provider.getBalance(seller.address)) - sellerBefore).to.eq(COLLATERAL);
+    expect(await auction.collateralOf(1n, buyerA.address)).to.eq(0n);
   });
 });

@@ -32,6 +32,10 @@ contract IdeaRegistry {
     event IdeaDeactivated(uint256 indexed ideaId);
     event AccessGranted(uint256 indexed ideaId, address indexed buyer, uint8 level);
     event ExclusiveSold(uint256 indexed ideaId, address indexed buyer);
+    /// @notice Buyer-specific wrapped document key published by creator.
+    /// The blob is encrypted to the buyer (ECDH-derived AES key off-chain);
+    /// plaintext document keys never go on-chain.
+    event WrappedKeyPublished(uint256 indexed ideaId, address indexed buyer, bytes32 blobHash);
 
     error NotCreator();
     error NotActive();
@@ -41,6 +45,8 @@ contract IdeaRegistry {
     error NotEscrow();
 
     address public escrowManager;
+    /// ideaId => buyer => wrapped-key blob (ciphertext only)
+    mapping(uint256 => mapping(address => bytes)) private _wrappedKeys;
 
     constructor(address platform_, uint256 listingFee_) {
         platform = platform_;
@@ -49,6 +55,8 @@ contract IdeaRegistry {
 
     function setEscrowManager(address escrow_) external {
         require(msg.sender == platform, "only platform");
+        require(escrowManager == address(0), "escrow already set");
+        require(escrow_ != address(0), "zero escrow");
         escrowManager = escrow_;
     }
 
@@ -114,6 +122,21 @@ contract IdeaRegistry {
         idea.active = false;
         accessLevel[ideaId][buyer] = 3;
         emit ExclusiveSold(ideaId, buyer);
+    }
+
+    /// @notice Creator delivers the document key wrapped for a specific buyer
+    /// who has paid for access. Only ciphertext is stored/emitted.
+    function publishWrappedKey(uint256 ideaId, address buyer, bytes calldata wrappedKey) external {
+        Idea storage idea = _ideas[ideaId];
+        if (idea.creator != msg.sender) revert NotCreator();
+        require(accessLevel[ideaId][buyer] > 0, "buyer has no access");
+        require(wrappedKey.length > 0 && wrappedKey.length <= 1024, "bad blob");
+        _wrappedKeys[ideaId][buyer] = wrappedKey;
+        emit WrappedKeyPublished(ideaId, buyer, keccak256(wrappedKey));
+    }
+
+    function wrappedKeyOf(uint256 ideaId, address buyer) external view returns (bytes memory) {
+        return _wrappedKeys[ideaId][buyer];
     }
 
     function getIdea(uint256 ideaId) external view returns (Idea memory) {
