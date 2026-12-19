@@ -189,3 +189,85 @@ input[type="range"] { accent-color: var(--accent); }
   .card-hover { transition: none; }
   .card-hover:hover { transform: none; }
 }
+
+/* ---------- Motion: soft scroll reveal + knowledge-tree parallax ---------- */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(28px) scale(.988);
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity .9s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms),
+    transform .9s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.hero-tree {
+  --hero-rx: 0deg;
+  --hero-ry: 0deg;
+  --hero-mx: 0;
+  --hero-my: 0;
+  perspective: 1150px;
+  cursor: grab;
+  /* Vertical page scroll stays native; horizontal drag rotates the tree. */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-tree[data-dragging="true"] { cursor: grabbing; }
+.hero-tree-stage {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--hero-rx)) rotateY(var(--hero-ry));
+  will-change: transform;
+}
+.hero-tree-glow {
+  transform: translate3d(calc(var(--hero-mx) * -14px), calc(var(--hero-my) * -10px), -46px);
+}
+.hero-tree-orbit {
+  transform: translate3d(calc(var(--hero-mx) * -9px), calc(var(--hero-my) * -7px), -24px);
+}
+.hero-tree-image {
+  transform: translate3d(calc(var(--hero-mx) * 10px), calc(var(--hero-my) * 8px), 30px);
+}
+.hero-tree-card {
+  transform: translate3d(
+    calc(var(--hero-mx) * var(--card-depth, 12px)),
+    calc(var(--hero-my) * var(--card-depth, 12px)),
+    58px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal-pending, .reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+  .hero-tree { cursor: default; }
+  .hero-tree-stage, .hero-tree-glow, .hero-tree-orbit,
+  .hero-tree-image, .hero-tree-card {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* Evidence timeline steps ease in with the section reveal. */
+.reveal-pending .reveal-step {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal-visible .reveal-step {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity .7s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms),
+    transform .7s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending .reveal-step, .reveal-visible .reveal-step {
+    opacity: 1; transform: none; transition: none;
+  }
+}
