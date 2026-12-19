@@ -8,6 +8,26 @@ Built for the BNB Privacy Hackathon, Zama track (Zama Developer Program Season 6
 
 **Confidential finance, not just a marketplace:** sealed-bid price discovery without leaking valuations, private capital allocation into IP assets, and confidential licensing settled through escrow — the private-placement / sealed-tender pattern applied to ideas. Live demo: https://idea-marketplace-zama.vercel.app · Verifiable 3-bid evidence run (1 seller, 3 sealed FHE bids, winner reveal, settle, refunds — every step a real BSC testnet tx): https://idea-marketplace-zama.vercel.app/evidence
 
+> **This is a marketplace where people can trade intellectual property without exposing the information that gives it value.**
+
+## Who buys first (target segments — no invented traction)
+
+We do not claim existing buyers or revenue. The first-buyer segments the product is designed for:
+
+- **AI game studios** — execute fast, need differentiated mechanics/worlds, scout concepts confidentially so rivals cannot copy the direction.
+- **Startups & product teams** — buy validated problem/solution dossiers instead of months of discovery, paying per disclosure layer as conviction grows.
+- **Idea-hunting funds & scouts** — private price discovery on IP assets, like a sealed tender, before committing to build or license.
+
+## Why a seller can list here
+
+- The document is AES-256-GCM encrypted in the seller's browser; only a salted hash commitment and safe metadata go on-chain.
+- Buyers cannot copy the core before paying: each level opens only after on-chain payment, keys are ECDH-wrapped per buyer.
+- Honest limits: the seller must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap); IP dispute resolution is not yet automated. See Trust & Security / `docs/SECURITY_TRANSPARENCY.md`.
+
+## One connected flow (marketplace + auction, not separate modules)
+
+Explore (safe teasers) → idea dossier (paid Level 1/2 unlocks) → sealed-bid FHE auction (valuations never revealed) → escrow settlement + Level 3 unlock via wrapped-key delivery. The marketplace creates the supply of IP assets and the buyers; the auction allocates commercialisation rights under private valuations. Verifiable run: https://idea-marketplace-zama.vercel.app/evidence
+
 ## The problem
 
 An idea is the one asset you cannot show to a buyer before selling it: the moment you reveal the core mechanism, the buyer no longer needs to pay. Public auctions make it worse — every bid leaks how much each buyer values the asset, and losing bidders' valuations stay on-chain forever.

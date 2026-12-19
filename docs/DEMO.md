@@ -26,6 +26,12 @@ Deployed contracts (see [`deployment.json`](../deployment.json)):
 - `EscrowManager`: `0xcc46a1f442c035eebd9322de26088791c33f640f`
 - `ConfidentialAuction`: `0x36f0fceb00d337734f34d5b471d73baa973becb4`
 
+## The one-sentence story (open every demo with this)
+
+> "This is a marketplace where people can trade intellectual property without exposing the information that gives it value."
+
+Demo arc — one connected flow, never module-hopping: **Explore** (safe teaser, core hidden) → **idea dossier** (pay Level 1/2, judge quality) → **sealed-bid FHE auction** (three encrypted bids, losing valuations never revealed) → **escrow settle + Level 3 unlock** (winner pays 95/5, losers refunded, wrapped-key delivery). First-buyer framing while narrating: AI game studios scouting mechanics confidentially, startups buying validated dossiers per disclosure layer, idea-hunting funds running private price discovery. Label these as target segments — do not claim existing buyers/revenue. Seller-trust beats: browser-side AES-256-GCM, salted commitment, paid-level-only key wrapping; state the honest limits (seller online once for key delivery, disputes not automated, testnet/tBNB, no audit yet).
+
 ## Prerequisites
 
 - Node.js 22+ and npm.

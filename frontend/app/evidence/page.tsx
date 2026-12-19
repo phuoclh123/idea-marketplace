@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { EVIDENCE } from "@/lib/evidence";
+import MarketStory from "@/components/MarketStory";
 
 /** FHE demo evidence (V2.3): one seller, three sealed bids, winner reveal,
  *  escrow settle and collateral refunds — every step a real BSC testnet tx. */
@@ -65,6 +66,7 @@ export default function Evidence() {
               <Link href="/trust" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("evidence.ctaTrust")}</Link>
             </div>
           </section>
+          <div className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8"><MarketStory compact /></div>
           <section className="rounded-2xl border border-dashed border-[#344158] bg-[#141B2B] p-6 sm:p-8">
             <h2 className="text-xl font-semibold tracking-tight text-white">{t("evidence.limitsTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("evidence.limitsBody")}</p>
