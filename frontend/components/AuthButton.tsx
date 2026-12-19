@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { useAccount, useBalance, useConnect, useDisconnect, usePublicClient, useSwitchChain } from "wagmi";
+import { useWalletWrite } from "@/lib/walletWrite";
 import { formatEther } from "viem";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
@@ -86,11 +87,71 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 type Profile = { name: string; color: number; avatar: string };
-function loadProfile(): Profile {
+/** Profile (avatar/name/color) is stored PER ACCOUNT. The previous single
+ *  global key "idea-profile-v1" leaked one account's avatar to the next
+ *  account signed in on the same browser. The legacy key is intentionally
+ *  NOT migrated: its owner is unknown, so adopting it would re-create the
+ *  leak for whoever signs in first after this fix. */
+export function profileStorageKey(profileKey: string): string {
+  return `idea-profile-v2:${profileKey}`;
+}
+function loadProfile(profileKey: string): Profile {
   try {
-    const p = JSON.parse(window.localStorage.getItem("idea-profile-v1") || "{}");
+    const p = JSON.parse(window.localStorage.getItem(profileStorageKey(profileKey)) || "{}");
     return { name: typeof p.name === "string" ? p.name : "", color: Number.isInteger(p.color) ? p.color % AVATAR_GRADIENTS.length : 0, avatar: typeof p.avatar === "string" && p.avatar.startsWith("data:image/") ? p.avatar : "" };
   } catch { return { name: "", color: 0, avatar: "" }; }
+}
+
+
+/** Zama's official BSC-testnet confidential stablecoin (ERC-7984).
+ *  Addresses verified on-chain 20/12/2026: cUSDCMock name "Confidential
+ *  USDC (Mock)", 6 decimals, rate 1, underlying USDCMock below; registry
+ *  0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43. Real mint -> approve -> wrap
+ *  flow; unlock/auction settlement still uses tBNB in this release. */
+export const CUSDC_MOCK = "0xbD875FBC6048461f703691793049Da082CeF9e78" as const;
+export const USDC_MOCK = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as const;
+const erc20MintAbi = [
+  { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
+  { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bool" }] },
+] as const;
+const wrapAbi = [
+  { type: "function", name: "wrap", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+] as const;
+
+function CusdcPanel({ wallet }: { wallet: string }) {
+  const { t } = useLang();
+  const { write } = useWalletWrite();
+  const publicClient = usePublicClient({ chainId: bscTestnet.id });
+  const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
+  const amount = 100_000_000n; // 100 tokens, 6 decimals
+  async function mintAndShield() {
+    setState("working");
+    try {
+      const steps = [
+        { address: USDC_MOCK, abi: erc20MintAbi, functionName: "mint", args: [wallet, amount] },
+        { address: USDC_MOCK, abi: erc20MintAbi, functionName: "approve", args: [CUSDC_MOCK, amount] },
+        { address: CUSDC_MOCK, abi: wrapAbi, functionName: "wrap", args: [wallet, amount] },
+      ] as const;
+      for (const step of steps) {
+        const hash = await write(step as never);
+        const receipt = await publicClient?.waitForTransactionReceipt({ hash });
+        if (receipt && receipt.status !== "success") throw new Error("reverted");
+      }
+      setState("done");
+    } catch { setState("error"); }
+  }
+  return (
+    <div className="mt-3 rounded-[10px] border border-violet-400/25 bg-violet-400/[.07] p-3">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-violet-200">{t("auth.cusdcTitle")}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-violet-100/85">{t("auth.cusdcHint")}</p>
+      <button onClick={mintAndShield} disabled={state === "working"}
+        className="mt-2 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
+        {state === "working" ? t("auth.cusdcWorking") : t("auth.cusdcMintWrap")}
+      </button>
+      {state === "done" && <p role="status" className="mt-2 text-[11px] font-semibold text-emerald-300">✓ {t("auth.cusdcDone")}</p>}
+      {state === "error" && <p role="alert" className="mt-2 text-[11px] font-semibold text-rose-300">{t("auth.cusdcError")}</p>}
+    </div>
+  );
 }
 
 /** Professional account menu shared by social login and external wallet:
@@ -101,7 +162,8 @@ type LinkedState = {
   onLink: (p: "google" | "email" | "twitter") => void;
   message?: string; messageOk?: boolean;
 };
-function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLabel, onExit, linked, walletError, walletCreating, onRetryWallet }: {
+function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chainId, exitLabel, onExit, linked, walletError, walletCreating, onRetryWallet }: {
+  profileKey: string;
   displayName: string; subLabel: string; wallet: string; embedded: boolean;
   chainId?: number; exitLabel: string; onExit: () => void; linked?: LinkedState;
   walletError?: string; walletCreating?: boolean; onRetryWallet?: () => void;
@@ -127,7 +189,10 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
     chainId: bscTestnet.id,
     query: { enabled: Boolean(wallet) },
   });
-  useEffect(() => { const p = loadProfile(); setProfile(p); setDraftName(p.name); }, []);
+  useEffect(() => {
+    const p = loadProfile(profileKey);
+    setProfile(p); setDraftName(p.name); setAvatarError(""); setCustomizing(false); setMenu(false);
+  }, [profileKey]);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
@@ -141,7 +206,7 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
   const short = wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : "—";
   const saveProfile = (p: Profile) => {
     setProfile(p);
-    try { window.localStorage.setItem("idea-profile-v1", JSON.stringify(p)); } catch {}
+    try { window.localStorage.setItem(profileStorageKey(profileKey), JSON.stringify(p)); } catch {}
   };
   const avatarImg = (cls: string) => profile.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -218,6 +283,21 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
                     </a>
                   </div>
                   {copied === "fail" && <p className="mt-2 text-xs leading-relaxed text-amber-300" role="alert">{t("auth.copyFailed")}</p>}
+                  {balance && balance.value < 5000000000000000n && (
+                    <div className="mt-3 rounded-[10px] border border-cyan-400/25 bg-cyan-400/[.07] p-3">
+                      <p className="text-[11px] leading-relaxed text-cyan-100/90">{t("auth.faucetHint")}</p>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer"
+                          className="flex items-center justify-center rounded-[10px] border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
+                          {t("auth.faucet")}
+                        </a>
+                        <a href="https://t.me/bnbchain_official_bot" target="_blank" rel="noreferrer"
+                          className="flex items-center justify-center rounded-[10px] border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
+                          {t("auth.faucetBot")}
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : walletError ? (
                 <div className="mt-1.5">
@@ -234,6 +314,7 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
                   {t("auth.walletCreating")}
                 </p>
               )}
+              {wallet && <CusdcPanel wallet={wallet} />}
               {wrongNet && (
                 <button disabled={switching} className="mt-2.5 flex w-full items-center justify-center rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
                   onClick={() => switchChain({ chainId: bscTestnet.id })}>
@@ -356,6 +437,8 @@ function WalletChip({ address, chainId }: { address: string; chainId?: number })
   const { disconnect } = useDisconnect();
   return (
     <AccountMenu
+      key={`wallet:${address.toLowerCase()}`}
+      profileKey={`wallet:${address.toLowerCase()}`}
       displayName={`${address.slice(0, 6)}…${address.slice(-4)}`}
       subLabel={t("auth.viaWallet")}
       wallet={address}
@@ -404,7 +487,7 @@ function PrivyAuth() {
   const { initOAuth } = useLoginWithOAuth();
   const { sendCode, loginWithCode } = useLoginWithEmail();
   const { address, isConnected, chainId } = useAccount();
-  const { wallets, ready: walletsReady } = useWallets();
+  const { wallets } = useWallets();
   const { createWallet } = useCreateWallet();
   const { switchChain } = useSwitchChain();
   // External wallets (MetaMask…) connect through Privy's own modal: the
@@ -465,40 +548,66 @@ function PrivyAuth() {
     : user?.google?.email ? `${t("auth.viaGoogle")} · ${user.google.email}`
     : accountEmail ? `${t("auth.viaEmail")} · ${accountEmail}` : t("auth.account");
 
-  // createOnLogin:"users-without-wallets" never creates an embedded wallet
-  // for an account that already has ANY wallet associated (e.g. a linked
-  // MetaMask), and custom OAuth login can also miss the automatic flow —
-  // the menu then showed "being created…" forever with nothing creating.
-  // Explicitly create the embedded wallet when it is missing, with a
-  // timeout and a retry path instead of an endless spinner.
+  // Embedded-wallet creation must never spin forever. Root causes of the
+  // stuck "being created…" state fixed here:
+  //  1. createOnLogin was "users-without-wallets": accounts that already
+  //     had any wallet associated (e.g. a linked MetaMask) never got an
+  //     embedded wallet automatically. Providers now uses "all-users".
+  //  2. The old effect depended on the whole `user` object and marked the
+  //     attempt as done BEFORE its 2.5s timer fired; any Privy state
+  //     update re-ran the effect, cleanup cancelled the timer, and the
+  //     attempt guard then blocked every retry — spinner forever.
+  //  3. If createWallet() resolved but the wallet had not synced into
+  //     useWallets/user yet, nothing re-checked, so the menu kept showing
+  //     "being created…" with no error and no retry.
+  //  4. The effect was gated on walletsReady; if that never flipped, the
+  //     creation attempt never even started.
+  const hasEmbeddedRef = useRef(false);
+  hasEmbeddedRef.current = hasEmbedded;
+  const userId = user?.id || "";
   useEffect(() => {
-    if (!ready || !authenticated || !walletsReady || !user || hasEmbedded) return;
-    const attemptKey = `${user.id}:${walletRetryNonce}`;
+    if (!ready || !authenticated || !userId || hasEmbedded) return;
+    const attemptKey = `${userId}:${walletRetryNonce}`;
     if (walletAttemptRef.current === attemptKey) return;
     walletAttemptRef.current = attemptKey;
-    let cancelled = false;
-    // Give Privy's automatic createOnLogin a brief chance first so the
-    // manual call does not race it and error with "already exists".
+    let started = false;
+    // Brief grace period for Privy's automatic createOnLogin + wallet sync
+    // so the manual call does not race it ("already exists" is also handled).
     const timer = setTimeout(async () => {
-      if (cancelled) return;
+      started = true;
+      if (hasEmbeddedRef.current) return;
       setWalletCreating(true); setWalletCreateError("");
       try {
         await Promise.race([
           createWallet(),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Timed out after 20s waiting for Privy to create the wallet.")), 20000)),
         ]);
+        // Creation resolved: wait for the wallet to sync into state. If it
+        // does not appear, surface a retry instead of spinning forever.
+        const deadline = Date.now() + 12000;
+        while (!hasEmbeddedRef.current && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        if (!hasEmbeddedRef.current && walletAttemptRef.current === attemptKey) {
+          setWalletCreateError("Wallet was created but has not synced yet. Tap retry, or reload the page.");
+        }
       } catch (e) {
-        if (cancelled) return;
         const msg = e instanceof Error ? e.message : String(e);
-        // Lost the race with automatic creation: the wallet now exists and
-        // will sync into useWallets/user — not an error for the user.
-        if (!/already (has|exists)/i.test(msg)) setWalletCreateError(msg.slice(0, 240));
+        // Lost the race with automatic creation: wallet exists / is syncing.
+        if (!/already (has|exists)/i.test(msg) && walletAttemptRef.current === attemptKey) {
+          setWalletCreateError(msg.slice(0, 240));
+        }
       } finally {
-        if (!cancelled) setWalletCreating(false);
+        if (walletAttemptRef.current === attemptKey) setWalletCreating(false);
       }
-    }, walletRetryNonce === 0 ? 2500 : 0);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [ready, authenticated, walletsReady, user, hasEmbedded, walletRetryNonce, createWallet]);
+    }, walletRetryNonce === 0 ? 3000 : 0);
+    return () => {
+      clearTimeout(timer);
+      // Timer never fired (effect re-ran first): release the attempt guard
+      // so the next run can actually schedule creation.
+      if (!started && walletAttemptRef.current === attemptKey) walletAttemptRef.current = "";
+    };
+  }, [ready, authenticated, userId, hasEmbedded, walletRetryNonce, createWallet]);
 
   async function oauth(provider: "google" | "twitter") {
     setBusy(true); setError("");
@@ -520,6 +629,8 @@ function PrivyAuth() {
   if (authenticated) {
     return (
       <AccountMenu
+        key={user?.id ? `privy:${user.id}` : "privy:pending"}
+        profileKey={user?.id ? `privy:${user.id}` : "privy:pending"}
         displayName={label}
         subLabel={subLabel}
         wallet={wallet}

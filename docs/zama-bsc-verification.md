@@ -61,4 +61,4 @@ Hardhat config dùng mặc định `https://data-seed-prebsc-1-s1.binance.org:85
 - Deploy thật lên BSC testnet (cần ví phụ testnet có tBNB faucet, không dùng ví chính của Le).
 - Mã hoá bid từ frontend bằng `@zama-fhe/sdk` preset bscTestnet + relayer testnet.
 - Xác minh chữ ký KMS on-chain khi settle (v1 verify off-chain qua public decryption).
-- Địa chỉ cUSDCMock/USDCMock từ registry (cần đọc BscScan bằng trình duyệt thật).
+- cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` / USDCMock `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` — verified on-chain 20/12/2026 (name/symbol/6 decimals/rate 1/underlying), mint+wrap evidence in docs/CUSDC.md.

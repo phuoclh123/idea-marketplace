@@ -17,7 +17,7 @@ export default function Providers({ children }: { children: ReactNode }) {
       config={{
         loginMethods: ["google", "email", "twitter", "wallet"],
         appearance: { theme: "dark", accentColor: "#6d7cff", showWalletLoginFirst: false },
-        embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
+        embeddedWallets: { ethereum: { createOnLogin: "all-users" } },
         defaultChain: bscTestnet,
         supportedChains: [bscTestnet],
       }}
