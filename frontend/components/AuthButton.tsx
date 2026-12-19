@@ -115,6 +115,13 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
   const [draftName, setDraftName] = useState("");
   const [customizing, setCustomizing] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const customizeRef = useRef<HTMLDivElement>(null);
+  // Opening Customize grows the menu past short viewports (1366x768 at
+  // 100% zoom): scroll the panel (incl. its Save button) into view inside
+  // the menu's own scroll area instead of leaving Save below the fold.
+  useEffect(() => {
+    if (customizing) customizeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [customizing]);
   const { data: balance, isLoading: balanceLoading, isError: balanceError } = useBalance({
     address: wallet ? (wallet as `0x${string}`) : undefined,
     chainId: bscTestnet.id,
@@ -166,8 +173,8 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
         <span aria-hidden className="shrink-0 text-[10px] text-[#A5B1C2]">▾</span>
       </button>
       {menu && (
-        <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)]">
-          <div className="relative overflow-hidden px-4 pb-4 pt-4" style={{ background: "linear-gradient(135deg,rgba(139,124,246,.22),rgba(34,211,238,.10) 60%,transparent)" }}>
+        <div role="menu" className="absolute right-0 top-full z-[70] mt-2 flex max-h-[calc(100dvh-7.5rem)] w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)]">
+          <div className="relative shrink-0 overflow-hidden px-4 pb-4 pt-4" style={{ background: "linear-gradient(135deg,rgba(139,124,246,.22),rgba(34,211,238,.10) 60%,transparent)" }}>
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
                 {avatarImg("h-full w-full") || initial}
@@ -183,7 +190,7 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
             </div>
           </div>
 
-          <div className="px-4 pb-4">
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-3 [scrollbar-width:thin]">
             <div className="rounded-xl border border-[#273247] bg-[#0B1020] p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">
@@ -246,7 +253,7 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
             </nav>
 
             {customizing && (
-              <div className="mt-1 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
+              <div ref={customizeRef} className="mt-1 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
                 <p className="text-xs font-bold text-[#F1F5F9]">{t("auth.avatarPhoto")}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
@@ -328,11 +335,13 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
               </div>
             )}
 
-            <button className="mt-2 flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-400/10"
+            <span className="sr-only">{short}</span>
+          </div>
+          <div className="shrink-0 border-t border-[#273247] px-4 py-2">
+            <button className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-400/10"
               onClick={() => { setMenu(false); onExit(); }}>
               <span aria-hidden>⏻</span>{exitLabel}
             </button>
-            <span className="sr-only">{short}</span>
           </div>
         </div>
       )}
