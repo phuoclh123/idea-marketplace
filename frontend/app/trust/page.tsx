@@ -1,6 +1,7 @@
 "use client";
 import { AUCTION_ADDRESS, ESCROW_ADDRESS, REGISTRY_ADDRESS } from "@/lib/contracts";
 import { useLang, type Lang } from "@/lib/i18n";
+import PrivacyDiagram from "@/components/PrivacyDiagram";
 
 const SECTIONS: Record<Lang, { title: string; body: string }[]> = {
   en: [
@@ -61,6 +62,9 @@ export default function Trust() {
           <h1 className="mt-1.5 text-3xl font-extrabold text-white sm:text-4xl">{t("trust.title")}</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{t("trust.sub")}</p>
         </div>
+      </section>
+      <section className="glass card mt-6 rounded-3xl p-5 sm:p-6">
+        <PrivacyDiagram compact />
       </section>
       <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
         <section className="glass card rounded-3xl p-5 sm:p-6">

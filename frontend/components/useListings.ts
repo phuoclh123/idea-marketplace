@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useReadContract, useReadContracts } from "wagmi";
+import { keepPreviousData } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
 import { demoToListing, type Listing } from "@/lib/listing";
@@ -31,7 +32,7 @@ export function useListings(limit = 50) {
     address: REGISTRY_ADDRESS,
     abi: registryAbi,
     functionName: "nextIdeaId",
-    query: { enabled: CONTRACTS_DEPLOYED },
+    query: { enabled: CONTRACTS_DEPLOYED, retry: 3, retryDelay: 1500, staleTime: 15_000 },
   });
   const count = nextId ? Number(nextId) - 1 : 0;
   const {
@@ -45,7 +46,7 @@ export function useListings(limit = 50) {
       functionName: "getIdea" as const,
       args: [BigInt(i + 1)] as const,
     })),
-    query: { enabled: CONTRACTS_DEPLOYED && count > 0 },
+    query: { enabled: CONTRACTS_DEPLOYED && count > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
   });
 
   const listings: Listing[] = useMemo(() => {

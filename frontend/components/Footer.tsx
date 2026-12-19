@@ -22,6 +22,7 @@ export default function Footer() {
             <li><Link className="transition-colors hover:text-fg" href="/auctions">{t("footer.auctions")}</Link></li>
             <li><Link className="transition-colors hover:text-fg" href="/submit">{t("footer.submit")}</Link></li>
             <li><Link className="transition-colors hover:text-fg" href="/trust">{t("trust.nav")}</Link></li>
+            <li><Link className="transition-colors hover:text-fg" href="/evidence">{t("nav.evidence")}</Link></li>
             <li><Link className="transition-colors hover:text-fg" href="/whitepaper">Whitepaper</Link></li>
           </ul>
         </nav>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAccount, useReadContract, useReadContracts, useSwitchChain } from "wagmi";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { bscTestnet } from "wagmi/chains";
 import { formatEther } from "viem";
@@ -52,13 +53,13 @@ export default function Auctions() {
   const idValid = selectedId !== null && selectedId > 0;
   const { data: nextAuctionId } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "nextAuctionId",
-    query: { enabled: CONTRACTS_DEPLOYED },
+    query: { enabled: CONTRACTS_DEPLOYED, retry: 3, retryDelay: 1500, refetchInterval: 30_000 },
   });
   const totalAuctions = nextAuctionId !== undefined ? Number(nextAuctionId) - 1 : null;
   const listIds = totalAuctions ? Array.from({ length: Math.min(totalAuctions, 50) }, (_, i) => i + 1) : [];
   const { data: auctionList, isLoading: listLoading, isError: listError, refetch: refetchList } = useReadContracts({
     contracts: listIds.map((n) => ({ address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction" as const, args: [BigInt(n)] })),
-    query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0 },
+    query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
   });
   const listRows = listIds.map((n, i) => ({ id: n, data: auctionList?.[i]?.result as undefined | { ideaId: bigint; seller: string; endTime: bigint; collateral: bigint; reserveCents: bigint; closed: boolean; settled: boolean; bidderCount: bigint } }))
     .filter((r) => r.data && r.data.seller !== "0x0000000000000000000000000000000000000000");
@@ -68,7 +69,7 @@ export default function Auctions() {
   const { data: auction, isLoading, isError, refetch } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction",
     args: [idValid ? BigInt(auctionId) : 0n],
-    query: { enabled: CONTRACTS_DEPLOYED && idValid },
+    query: { enabled: CONTRACTS_DEPLOYED && idValid, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
   });
   const exists = auction && auction.seller !== "0x0000000000000000000000000000000000000000";
   const endMs = exists ? Number(auction.endTime) * 1000 : 0;

@@ -6,6 +6,8 @@ Built for the BNB Privacy Hackathon, Zama track (Zama Developer Program Season 6
 
 *Ideas are everywhere. Execution is cheap. The right idea, in the right hands, is priceless.*
 
+**Confidential finance, not just a marketplace:** sealed-bid price discovery without leaking valuations, private capital allocation into IP assets, and confidential licensing settled through escrow — the private-placement / sealed-tender pattern applied to ideas. Live demo: https://idea-marketplace-zama.vercel.app · Verifiable 3-bid evidence run (1 seller, 3 sealed FHE bids, winner reveal, settle, refunds — every step a real BSC testnet tx): https://idea-marketplace-zama.vercel.app/evidence
+
 ## The problem
 
 An idea is the one asset you cannot show to a buyer before selling it: the moment you reveal the core mechanism, the buyer no longer needs to pay. Public auctions make it worse — every bid leaks how much each buyer values the asset, and losing bidders' valuations stay on-chain forever.

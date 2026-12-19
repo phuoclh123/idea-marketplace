@@ -8,7 +8,7 @@ import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { unwrapPayloadForBuyer, wrapPayloadForBuyer } from "@/lib/crypto";
 import {
   exportKeystoreBackup, fetchCiphertextPackage, importKeystoreBackup, keystoreCounts,
-  loadBuyerKeyPair, loadOrCreateBuyerKeyPair, loadSellerKeys, makeKeyRequest,
+  loadBuyerKeyPair, loadBuyerKeys, loadOrCreateBuyerKeyPair, loadSellerKeys, makeKeyRequest,
   parseKeyRequest, saveBuyerKeys, type KeyBundle,
 } from "@/lib/keystore";
 
@@ -30,6 +30,8 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
   const [busy, setBusy] = useState(false);
   const [passphrase, setPassphrase] = useState("");
   const [counts, setCounts] = useState({ seller: 0, buyer: 0, hasEcdh: false });
+  // Delivery status timeline (V2.3): paid -> waiting seller -> ready -> done.
+  const [keyState, setKeyState] = useState<"unknown" | "waiting" | "ready" | "done">("unknown");
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setCounts(keystoreCounts()); }, []);
@@ -41,6 +43,25 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
     }).catch(() => {});
     return () => { alive = false; };
   }, [ideaId, myLevel, isSeller, address]);
+
+  useEffect(() => {
+    if (isSeller || myLevel === 0 || !address || !publicClient) return;
+    let alive = true;
+    const check = async () => {
+      const local = loadBuyerKeys(ideaId);
+      if (local && (local.doc || local.l2 || local.l3)) { if (alive) setKeyState("done"); return; }
+      try {
+        const blob = await publicClient.readContract({
+          address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "wrappedKeyOf",
+          args: [BigInt(ideaId), address as `0x${string}`],
+        }) as string;
+        if (alive) setKeyState(blob && blob !== "0x" ? "ready" : "waiting");
+      } catch { if (alive) setKeyState((prev) => (prev === "unknown" ? "waiting" : prev)); }
+    };
+    void check();
+    const id = setInterval(check, 20_000);
+    return () => { alive = false; clearInterval(id); };
+  }, [ideaId, myLevel, isSeller, address, publicClient]);
 
   if (!isSeller && myLevel === 0) return null;
 
@@ -142,6 +163,19 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
           <h3 className="text-sm font-extrabold text-white">{t("keys.buyerTitle", { level: myLevel })}</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-slate-400">{t("keys.buyerStep1")}<br />{t("keys.buyerStep2")}</p>
+          <ol className="mt-4 space-y-2" aria-label={t("keys.statusTitle")}>
+            {([
+              [t("keys.statusPaid", { level: myLevel }), true],
+              [keyState === "ready" || keyState === "done" ? t("keys.statusReady") : t("keys.statusWaiting"), keyState === "ready" || keyState === "done"],
+              [t("keys.statusDone"), keyState === "done"],
+            ] as [string, boolean][]).map(([label, done], i) => (
+              <li key={i} className="flex items-start gap-2.5 text-[13px]">
+                <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? "bg-emerald-400/20 text-emerald-300" : "bg-white/[.07] text-slate-400"}`}>{done ? "✓" : i + 1}</span>
+                <span className={done ? "font-semibold text-slate-100" : "text-slate-400"}>{label}</span>
+              </li>
+            ))}
+          </ol>
+          {keyState === "waiting" && <p className="mt-2 text-[12px] leading-relaxed text-amber-200/90">{t("keys.statusWaitingHint")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={copyRequest} disabled={!requestCode} className="btn-ghost px-4 py-2 text-[13px]">
               {copied ? t("keys.copied") : t("keys.copyRequest")}
@@ -157,6 +191,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
           <h3 className="text-sm font-extrabold text-white">{t("keys.sellerTitle")}</h3>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.sellerSub")}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-amber-200/90">{t("keys.statusSellerHint")}</p>
           <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={3}
             placeholder={t("keys.pasteRequest")} aria-label={t("keys.pasteRequest")}
             className="input mt-3 resize-y font-mono text-[12px]" />
