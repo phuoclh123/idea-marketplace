@@ -6,7 +6,7 @@ import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain } fro
 import { formatEther } from "viem";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
-import { usePrivy, useLoginWithOAuth, useLoginWithEmail, useConnectWallet, useWallets, useLinkAccount } from "@privy-io/react-auth";
+import { usePrivy, useLoginWithOAuth, useLoginWithEmail, useConnectWallet, useWallets, useLinkAccount, useCreateWallet } from "@privy-io/react-auth";
 
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
 
@@ -85,12 +85,12 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-type Profile = { name: string; color: number };
+type Profile = { name: string; color: number; avatar: string };
 function loadProfile(): Profile {
   try {
     const p = JSON.parse(window.localStorage.getItem("idea-profile-v1") || "{}");
-    return { name: typeof p.name === "string" ? p.name : "", color: Number.isInteger(p.color) ? p.color % AVATAR_GRADIENTS.length : 0 };
-  } catch { return { name: "", color: 0 }; }
+    return { name: typeof p.name === "string" ? p.name : "", color: Number.isInteger(p.color) ? p.color % AVATAR_GRADIENTS.length : 0, avatar: typeof p.avatar === "string" && p.avatar.startsWith("data:image/") ? p.avatar : "" };
+  } catch { return { name: "", color: 0, avatar: "" }; }
 }
 
 /** Professional account menu shared by social login and external wallet:
@@ -101,19 +101,21 @@ type LinkedState = {
   onLink: (p: "google" | "email" | "twitter") => void;
   message?: string; messageOk?: boolean;
 };
-function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLabel, onExit, linked }: {
+function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLabel, onExit, linked, walletError, walletCreating, onRetryWallet }: {
   displayName: string; subLabel: string; wallet: string; embedded: boolean;
   chainId?: number; exitLabel: string; onExit: () => void; linked?: LinkedState;
+  walletError?: string; walletCreating?: boolean; onRetryWallet?: () => void;
 }) {
   const { t } = useLang();
   const { switchChain, isPending: switching } = useSwitchChain();
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState<"idle" | "ok" | "fail">("idle");
-  const [profile, setProfile] = useState<Profile>({ name: "", color: 0 });
+  const [profile, setProfile] = useState<Profile>({ name: "", color: 0, avatar: "" });
+  const [avatarError, setAvatarError] = useState("");
   const [draftName, setDraftName] = useState("");
   const [customizing, setCustomizing] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { data: balance } = useBalance({
+  const { data: balance, isLoading: balanceLoading, isError: balanceError } = useBalance({
     address: wallet ? (wallet as `0x${string}`) : undefined,
     chainId: bscTestnet.id,
     query: { enabled: Boolean(wallet) },
@@ -134,12 +136,31 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
     setProfile(p);
     try { window.localStorage.setItem("idea-profile-v1", JSON.stringify(p)); } catch {}
   };
+  const avatarImg = (cls: string) => profile.avatar ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={profile.avatar} alt="" className={`${cls} object-cover`} />
+  ) : null;
+  const onAvatarFile = async (file: File | undefined) => {
+    setAvatarError("");
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif)$/.test(file.type) || file.size > 8 * 1024 * 1024) { setAvatarError(t("auth.avatarInvalid")); return; }
+    try {
+      const bmp = await createImageBitmap(file);
+      const size = 256, canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("canvas");
+      const scale = Math.max(size / bmp.width, size / bmp.height);
+      const w = bmp.width * scale, h = bmp.height * scale;
+      ctx.drawImage(bmp, (size - w) / 2, (size - h) / 2, w, h);
+      saveProfile({ ...profile, avatar: canvas.toDataURL("image/webp", 0.85) });
+    } catch { setAvatarError(t("auth.avatarInvalid")); }
+  };
   const linkCls = "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#F1F5F9] transition-colors hover:bg-white/[.06]";
   return (
     <div className="relative shrink-0" ref={ref}>
       <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" className={triggerCls} title={name}>
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
-          {initial}
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-extrabold text-white" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+          {avatarImg("h-full w-full") || initial}
         </span>
         <span className="min-w-0 truncate">{name}</span>
         <span aria-hidden className="shrink-0 text-[10px] text-[#A5B1C2]">▾</span>
@@ -148,8 +169,8 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
         <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)]">
           <div className="relative overflow-hidden px-4 pb-4 pt-4" style={{ background: "linear-gradient(135deg,rgba(139,124,246,.22),rgba(34,211,238,.10) 60%,transparent)" }}>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
-                {initial}
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+                {avatarImg("h-full w-full") || initial}
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-extrabold text-white">{name}</p>
@@ -169,7 +190,7 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
                   {embedded ? t("auth.embeddedWallet") : t("auth.yourWallet")}
                 </p>
                 <p className="text-[11px] font-semibold text-[#A5B1C2]">
-                  {t("auth.balance")}: <span className="font-mono font-bold text-white">{balance ? `${Number(formatEther(balance.value)).toFixed(4)} tBNB` : "…"}</span>
+                  {t("auth.balance")}: <span className="font-mono font-bold text-white">{wallet ? (balance ? `${Number(formatEther(balance.value)).toFixed(4)} tBNB` : balanceLoading && !balanceError ? "…" : "—") : "—"}</span>
                 </p>
               </div>
               {wallet ? (
@@ -191,8 +212,20 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
                   </div>
                   {copied === "fail" && <p className="mt-2 text-xs leading-relaxed text-amber-300" role="alert">{t("auth.copyFailed")}</p>}
                 </>
+              ) : walletError ? (
+                <div className="mt-1.5">
+                  <p className="text-xs leading-relaxed text-rose-300" role="alert">{t("auth.walletCreateFailed")}</p>
+                  <p className="mt-1 break-words text-[11px] leading-relaxed text-[#A5B1C2]">{walletError}</p>
+                  <button onClick={onRetryWallet} disabled={walletCreating}
+                    className="mt-2.5 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
+                    {walletCreating ? t("auth.walletCreating") : t("auth.walletRetry")}
+                  </button>
+                </div>
               ) : (
-                <p className="mt-1.5 text-xs leading-relaxed text-amber-300">{t("auth.walletCreating")}</p>
+                <p className="mt-1.5 flex items-center gap-2 text-xs leading-relaxed text-amber-300" role="status">
+                  <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-amber-300/30 border-t-amber-300" aria-hidden />
+                  {t("auth.walletCreating")}
+                </p>
               )}
               {wrongNet && (
                 <button disabled={switching} className="mt-2.5 flex w-full items-center justify-center rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
@@ -214,7 +247,28 @@ function AccountMenu({ displayName, subLabel, wallet, embedded, chainId, exitLab
 
             {customizing && (
               <div className="mt-1 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
-                <label className="block text-xs font-bold text-[#F1F5F9]">{t("auth.displayName")}
+                <p className="text-xs font-bold text-[#F1F5F9]">{t("auth.avatarPhoto")}</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+                    {avatarImg("h-full w-full") || initial}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <label className="cursor-pointer rounded-[10px] bg-[#8B7CF6] px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-[#7C6CF0]">
+                      {profile.avatar ? t("auth.avatarChange") : t("auth.avatarUpload")}
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only"
+                        onChange={(e) => { onAvatarFile(e.target.files?.[0]); e.target.value = ""; }} />
+                    </label>
+                    {profile.avatar && (
+                      <button onClick={() => saveProfile({ ...profile, avatar: "" })}
+                        className="rounded-[10px] border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-[12px] font-bold text-rose-200 transition-colors hover:bg-rose-400/15">
+                        {t("auth.avatarRemove")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#A5B1C2]">{t("auth.avatarHint")}</p>
+                {avatarError && <p role="alert" className="mt-1.5 text-[11px] font-semibold text-rose-300">{avatarError}</p>}
+                <label className="mt-3.5 block text-xs font-bold text-[#F1F5F9]">{t("auth.displayName")}
                   <input value={draftName} maxLength={32} onChange={(e) => setDraftName(e.target.value)}
                     placeholder={displayName}
                     className="mt-1.5 w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-3 py-2.5 text-sm font-normal text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
@@ -341,7 +395,8 @@ function PrivyAuth() {
   const { initOAuth } = useLoginWithOAuth();
   const { sendCode, loginWithCode } = useLoginWithEmail();
   const { address, isConnected, chainId } = useAccount();
-  const { wallets } = useWallets();
+  const { wallets, ready: walletsReady } = useWallets();
+  const { createWallet } = useCreateWallet();
   const { switchChain } = useSwitchChain();
   // External wallets (MetaMask…) connect through Privy's own modal: the
   // @privy-io/wagmi config strips injected connectors, so wagmi connect()
@@ -362,6 +417,10 @@ function PrivyAuth() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [linkMessage, setLinkMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [walletCreating, setWalletCreating] = useState(false);
+  const [walletCreateError, setWalletCreateError] = useState("");
+  const [walletRetryNonce, setWalletRetryNonce] = useState(0);
+  const walletAttemptRef = useRef("");
   const { linkGoogle, linkEmail, linkTwitter } = useLinkAccount({
     onSuccess: () => setLinkMessage({ text: t("auth.linkSuccess"), ok: true }),
     onError: () => setLinkMessage({ text: t("auth.linkError"), ok: false }),
@@ -378,12 +437,17 @@ function PrivyAuth() {
   // wagmi address alone is empty until the embedded wallet syncs, and
   // user.wallet can be absent when several accounts are linked — that is
   // why the menu showed "—" and copy produced nothing.
-  const embeddedWallet = wallets.find((w) => w.walletClientType === "privy")
-    || wallets.find((w) => (w as { connectorType?: string }).connectorType === "embedded");
-  const linkedWallet = user?.linkedAccounts?.find(
+  const isEmbedded = (w?: { walletClientType?: string; connectorType?: string }) =>
+    w?.walletClientType === "privy" || w?.walletClientType === "privy-v2" || w?.connectorType === "embedded";
+  const embeddedWallet = wallets.find(isEmbedded);
+  const linkedWallets = user?.linkedAccounts?.filter(
     (a): a is Extract<typeof a, { type: "wallet" }> => a.type === "wallet",
-  );
-  const wallet = embeddedWallet?.address || user?.wallet?.address || linkedWallet?.address || address || wallets[0]?.address || "";
+  ) || [];
+  const linkedEmbedded = linkedWallets.find(isEmbedded);
+  const hasEmbedded = Boolean(embeddedWallet || linkedEmbedded || isEmbedded(user?.wallet || undefined));
+  const wallet = embeddedWallet?.address || linkedEmbedded?.address
+    || (isEmbedded(user?.wallet || undefined) ? user?.wallet?.address : "")
+    || "";
   const accountEmail = user?.email?.address || user?.google?.email || "";
   const label = user?.twitter?.username ? `@${user.twitter.username}`
     : user?.google?.name || (accountEmail ? accountEmail.split("@")[0] : "")
@@ -391,6 +455,41 @@ function PrivyAuth() {
   const subLabel = user?.twitter?.username ? t("auth.viaX")
     : user?.google?.email ? `${t("auth.viaGoogle")} · ${user.google.email}`
     : accountEmail ? `${t("auth.viaEmail")} · ${accountEmail}` : t("auth.account");
+
+  // createOnLogin:"users-without-wallets" never creates an embedded wallet
+  // for an account that already has ANY wallet associated (e.g. a linked
+  // MetaMask), and custom OAuth login can also miss the automatic flow —
+  // the menu then showed "being created…" forever with nothing creating.
+  // Explicitly create the embedded wallet when it is missing, with a
+  // timeout and a retry path instead of an endless spinner.
+  useEffect(() => {
+    if (!ready || !authenticated || !walletsReady || !user || hasEmbedded) return;
+    const attemptKey = `${user.id}:${walletRetryNonce}`;
+    if (walletAttemptRef.current === attemptKey) return;
+    walletAttemptRef.current = attemptKey;
+    let cancelled = false;
+    // Give Privy's automatic createOnLogin a brief chance first so the
+    // manual call does not race it and error with "already exists".
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setWalletCreating(true); setWalletCreateError("");
+      try {
+        await Promise.race([
+          createWallet(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Timed out after 20s waiting for Privy to create the wallet.")), 20000)),
+        ]);
+      } catch (e) {
+        if (cancelled) return;
+        const msg = e instanceof Error ? e.message : String(e);
+        // Lost the race with automatic creation: the wallet now exists and
+        // will sync into useWallets/user — not an error for the user.
+        if (!/already (has|exists)/i.test(msg)) setWalletCreateError(msg.slice(0, 240));
+      } finally {
+        if (!cancelled) setWalletCreating(false);
+      }
+    }, walletRetryNonce === 0 ? 2500 : 0);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [ready, authenticated, walletsReady, user, hasEmbedded, walletRetryNonce, createWallet]);
 
   async function oauth(provider: "google" | "twitter") {
     setBusy(true); setError("");
@@ -419,6 +518,9 @@ function PrivyAuth() {
         chainId={chainId}
         exitLabel={t("auth.logout")}
         onExit={() => logout()}
+        walletError={walletCreateError}
+        walletCreating={walletCreating}
+        onRetryWallet={() => { walletAttemptRef.current = ""; setWalletCreateError(""); setWalletRetryNonce((n) => n + 1); }}
         linked={{
           google: user?.google?.email || undefined,
           email: user?.email?.address || undefined,
