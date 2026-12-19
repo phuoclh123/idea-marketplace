@@ -88,7 +88,7 @@ On-chain prices are seller-set amounts in wei; the dollar figures are product de
 5. The revealed winner calls `settle(auctionId, winnerIndex, winningCents)` with payment; below-reserve or non-winner settlement reverts. Funds route through `EscrowManager` (95/5) and the idea is marked exclusively sold.
 6. After settlement, every bidder (winner included) reclaims collateral via `refundCollateral`.
 
-Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,000 and $5,000, reserve $1,000). The full lifecycle including close/settle/refund is proven in the local FHEVM test suite (6/6 tests, including a $2,000/$5,000/$10,000 three-bid scenario). Testnet close/settle/refund transactions are pending the recorded auction's end time and are not claimed yet.
+Proven on BSC testnet on the current v2 contracts: evidence auction #99 ran the full lifecycle — two real encrypted bids ($2,000 and $5,000), close with KMS-verified reveal of the $5,000 winner only, escrow settlement, and loser collateral refund (tx hashes in [`DEMO.md`](./DEMO.md) and `hardening-v2-evidence.json`). The local FHEVM test suite passes 8/8, including a $2,000/$5,000/$10,000 three-bid scenario.
 
 ## Threat model
 
@@ -99,9 +99,9 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 | Buyer reads the idea without paying | Client-side AES-256-GCM; plaintext never on-chain; access levels granted only by `EscrowManager` after exact payment | Ciphertext on IPFS when configured (local-vault fallback labelled); seller must be online to deliver wrapped keys until threshold release ships |
 | Bid leakage / valuation scraping | Bids are `euint64` end-to-end; homomorphic comparison; events carry no amounts; only winner + winning amount revealed at close | Bidder addresses and timing are public; payment/collateral amounts in tBNB are public |
 | Seller shill-bidding or leader probing | Seller cannot decrypt the encrypted leader; one bid per address; collateral required per bid | Sybil bidders with multiple funded wallets are not prevented (collateral raises cost only) |
-| Winner refuses to pay | Collateral deposit; exclusive sale recorded only on settlement | v1 has no slashing/forfeit path if the winner never settles; collateral refund requires settlement, so funds can stay locked in a failed auction |
-| Settlement manipulation | `settle` requires closed auction, caller == revealed winner, amount ≥ reserve, single settlement | **v1 verifies decrypted winner/amount off-chain**; no on-chain KMS signature check yet, and the wei paid is not yet bound on-chain to `winningCents` — a dishonest winner could underpay relative to the revealed bid until this is hardened |
-| Escrow hook abuse | Registry accepts access grants only from `EscrowManager`; reentrancy guard on payments | `EscrowManager.settleAuction` does not yet restrict its caller to `ConfidentialAuction`; must be locked down before any value-bearing deployment |
+| Winner refuses to pay | Collateral deposit; exclusive sale recorded only on settlement; 7-day settle window, then anyone can cancel with the KMS proof — losers refund, winner collateral slashes to seller | Seller still waits out the settle window before the slash path opens |
+| Settlement manipulation | `settle` verifies Zama KMS signatures on-chain (`FHE.checkSignatures`), requires caller == revealed winner and `msg.value == winningCents * weiPerCent`, single settlement | Payment is tBNB at a fixed testnet conversion, not a confidential token yet |
+| Escrow hook abuse | Registry accepts access grants only from `EscrowManager`; `EscrowManager.settleAuction` only accepts calls from the wired `ConfidentialAuction` contract; reentrancy guard on payments | Platform address still controls fee bps and escrow wiring |
 | Double sale | `soldExclusive` flag + `AlreadySold`; listing deactivated on sale | Off-platform resale of a revealed idea cannot be prevented by contract logic |
 | Off-platform circumvention ("going direct") | Low 5% fee, escrow safety, reputation accrual, hidden deal price | Cannot be eliminated; mitigated economically, not cryptographically |
 | Platform key compromise | No user document keys held server-side by design; no private keys in repo | Platform address controls listing fee / fee bps / escrow wiring |
@@ -109,18 +109,18 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 
 ## Known limitations (explicit)
 
-1. **Settle v1 verifies off-chain.** Public decryption reveals winner index and winning amount; `settle()` trusts the supplied values subject to winner/reserve checks. On-chain KMS decryption-proof verification and binding the paid wei amount to the winning bid are the top hardening items.
+1. **Settle is KMS-verified on-chain (v2).** `settle()` checks Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`); evidence in `hardening-v2-evidence.json`.
 2. **Ciphertext hosting depends on deployment config.** With `PINATA_JWT` set, packages are pinned to IPFS and buyers fetch by CID from any machine; without it, packages stay in the seller's local vault. Per-buyer wrapped-key delivery is live; automated threshold release is not.
 3. **Payments are native tBNB, not a confidential token.** Bid amounts are FHE-encrypted; unlock payments, settlement, and collateral are public transfers. Confidential-token (cUSDT-style) settlement is planned once BSC-testnet token addresses are verified from official sources.
-4. **Collateral lifecycle gaps:** refund requires settlement; no winner-default slashing or timeout path yet.
-5. **`settleAuction` caller restriction** to the auction contract is not yet enforced (see threat model).
+4. **Winner-default path:** if the winner does not settle within 7 days, anyone can cancel with the same KMS proof — losers refund in full, winner collateral slashes to the seller.
+5. **`settleAuction` caller restriction** to the wired auction contract is enforced (see threat model).
 6. **Legal IP:** payment grants access plus commercial rights under the parties' deal terms; the contracts record the transaction but do not by themselves effect automatic global IP title transfer.
 7. **Testnet only.** No mainnet deployment; Zama Protocol on BSC mainnet was announced as forthcoming (2027) at verification time.
 8. Source verification: all three contracts are exact-match verified on Sourcify (chain 97); Sourcify forwarded verification to BscScan, whose display status is not yet independently confirmed.
 
 ## Roadmap
 
-1. On-chain KMS proof verification in `settle()`; bind payment to winning bid; restrict `settleAuction` caller; collateral timeout/slashing.
+1. ~~On-chain KMS proof verification, payment binding, `settleAuction` caller restriction, collateral timeout/slashing~~ — shipped in hardening v2 (19/12/2026).
 2. Confidential-token settlement so amounts paid are encrypted, not just amounts bid.
 3. Threshold/KMS automated key release gated by on-chain access level (seller-online wrapped delivery is live).
 4. Private deal room (encrypted negotiation), reputation, multi-tier licensing.

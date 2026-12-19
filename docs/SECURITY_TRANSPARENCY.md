@@ -127,8 +127,10 @@ against the code in this repository. It deliberately does not claim more.
 - Creator must still publish the wrapped key after payment; a creator who
   disappears before publishing blocks document delivery (threshold/KMS
   key-release remains roadmap, not implemented).
-- Ciphertext storage is still a local-vault reference in the MVP; production
-  needs IPFS/object storage with availability guarantees.
+- Ciphertext package v3 (no keys inside) uploads to IPFS via Pinata when
+  `PINATA_JWT` is configured on the deployment; without it, listings fall
+  back to the seller's local vault, labelled in the UI. A single pinning
+  account is a durability single point of failure until dual-pinning ships.
 - Settlement currency on testnet is tBNB at a fixed weiPerCent conversion,
   not a market FX rate; stablecoin settlement is roadmap.
 - No automated dispute court; hash commitment proves existence/integrity,

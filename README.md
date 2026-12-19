@@ -39,7 +39,7 @@ Transactions can be inspected on the BSC testnet explorer (testnet.bscscan.com) 
 
 ## On-chain evidence (BSC testnet, real FHE — no simulation)
 
-End-to-end run against the deployed contracts, 17/12/2026:
+End-to-end run recorded 17/12/2026 on the superseded v1 contracts (same flow; current v2 addresses are in the table above):
 
 - **Test A — list an idea** (`listIdea`, content-hash commitment + safe metadata):
   `0xd3232828f457613ebdcd6c981b811203e7a7a0ffa5afbf495dc51653d1ff0f12`
@@ -51,7 +51,7 @@ End-to-end run against the deployed contracts, 17/12/2026:
   - Bidder 1, encrypted bid of $2,000 via `@zama-fhe/sdk` `bscTestnet` preset: `0xccc1c9ff4646c8aaf9e6ab99b85de6c26f15b957423c2572c2092245722042cb`
   - Bidder 2, encrypted bid of $5,000: `0x2b8b249c2d5155c13afea30dc65de77d4df47fd431f2a141e180dcae2dafdcb1`
 
-  Both bids succeeded on testnet; neither bid amount is readable on-chain. Closing the auction, public decryption of the winner, settlement, and loser collateral refund after `endTime` are the next recorded steps (see limitations). The full auction lifecycle — including a three-bid $2,000/$5,000/$10,000 scenario, winner selection, settlement, refunds, duplicate-bid rejection, below-reserve rejection, and the 95/5 split — is covered by the local contract test suite (6/6 passing on the FHEVM local mock stack).
+  Both bids succeeded on testnet; neither bid amount is readable on-chain. The full lifecycle has since been proven on the current v2 contracts: evidence auction #99 closed with a KMS-verified reveal ($5,000 winner, losing bid never revealed), settled through escrow, and refunded the loser's collateral — tx hashes in [`docs/DEMO.md`](./docs/DEMO.md) and `docs/hardening-v2-evidence.json`. The local contract test suite passes 8/8 on the FHEVM local mock stack, including the three-bid $2,000/$5,000/$10,000 scenario, duplicate-bid and below-reserve rejection, and the 95/5 split.
 
 ## How it works
 
@@ -77,7 +77,7 @@ See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the four security layer
 ```bash
 cd contracts
 npm install
-npm test        # 6/6 unit tests on the local FHEVM mock stack
+npm test        # 8/8 unit tests on the local FHEVM mock stack
 npm run compile
 ```
 
