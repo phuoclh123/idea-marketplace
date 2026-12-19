@@ -185,14 +185,14 @@ export default function Auctions() {
               ) : filteredRows.length === 0 ? (
                 <EmptyState title={t("auctions.emptyTitle")} body={listRows.length === 0 ? t("auctions.emptyBody") : t("auctions.filterEmpty")} />
               ) : (
-                <ul className="grid gap-2">
+                <ul className="grid max-h-[420px] gap-2 overflow-y-auto overscroll-contain pr-1">
                   {filteredRows.map(({ id, data }) => {
                     const endedRow = Number(data!.endTime) * 1000 <= Date.now();
                     const label = data!.settled ? t("auctions.stateSettled") : data!.closed ? t("auctions.stateClosed") : endedRow ? t("auctions.stateEndedAwaiting") : t("auctions.stateLive");
                     const on = selectedId === id;
                     return (
                       <li key={id}>
-                        <button onClick={() => { setSelectedId(id); setReviewing(false); setPhase(0); setStatus(null); }} aria-pressed={on}
+                        <button onClick={() => { setSelectedId(id); setReviewing(false); setPhase(0); setStatus(null); if (window.innerWidth < 1024) setTimeout(() => document.getElementById("bid-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} aria-pressed={on}
                           className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-ink/50 hover:border-accent/40"}`}>
                           <span className="font-mono text-sm font-extrabold text-white">#{id}</span>
                           <span className="text-[13px] font-semibold text-slate-200">{t("auctions.ideaLink", { id: data!.ideaId.toString() })}</span>
@@ -270,7 +270,7 @@ export default function Auctions() {
           </section>
 
           {/* ------- bid panel ------- */}
-          <section className="glass-strong rounded-2xl p-5 sm:p-6 lg:sticky lg:top-32" aria-label={t("auctions.bidPanelAria")}>
+          <section id="bid-panel" className="glass-strong scroll-mt-28 rounded-2xl p-5 sm:p-6 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label={t("auctions.bidPanelAria")}>
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
               {t("auctions.yourBid")}
@@ -333,14 +333,14 @@ export default function Auctions() {
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{trimNum(formatEther(auction.collateral))} tBNB</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all text-right font-mono text-[11px] text-slate-300">{AUCTION_ADDRESS}</dd></div>
                 </dl>
-                <button onClick={() => { setReviewing(false); void placeBid(); }} disabled={isPending || phase === 1 || wrongNetwork}
+                <button id="bid-confirm" onClick={() => { setReviewing(false); void placeBid(); }} disabled={isPending || phase === 1 || wrongNetwork}
                   className="btn-primary mt-4 w-full px-6 py-3">
                   {phase === 1 ? t("auctions.btnEncrypting") : isPending || phase === 2 ? t("auctions.btnPlacing") : t("auctions.reviewConfirm")}
                 </button>
                 <button onClick={() => setReviewing(false)} className="btn-ghost mt-2 w-full px-6 py-2.5 text-sm">{t("auctions.reviewCancel")}</button>
               </div>
             ) : (
-              <button onClick={() => setReviewing(true)} disabled={!live || !exists || wrongNetwork || !(Number.isFinite(bidNum) && bidNum > 0)}
+              <button onClick={() => { setReviewing(true); setTimeout(() => document.getElementById("bid-confirm")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }} disabled={!live || !exists || wrongNetwork || !(Number.isFinite(bidNum) && bidNum > 0)}
                 className="btn-primary mt-5 w-full px-6 py-3.5">
                 {!exists ? t("auctions.btnSelectLive") : !live ? t("auctions.btnClosed") : t("auctions.btnPlace")}
               </button>
