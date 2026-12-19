@@ -4,9 +4,9 @@ Step-by-step demo of the confidential-finance core — FHE sealed-bid auction, e
 
 Deployed contracts (see [`deployment.json`](../deployment.json)):
 
-- `IdeaRegistry`: `0xe6cecd1276ecaa73a7578aca181617526c9b1a62`
-- `EscrowManager`: `0x7febab6507695e7ad21fc26dac1744bd9e244c80`
-- `ConfidentialAuction`: `0x36791781aec2199e9954691b797d141d6d4b8ec4`
+- `IdeaRegistry`: `0xfb96018bf15b5ceedfa051022664fd5b5b40a4ae`
+- `EscrowManager`: `0xcc46a1f442c035eebd9322de26088791c33f640f`
+- `ConfidentialAuction`: `0x36f0fceb00d337734f34d5b471d73baa973becb4`
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ Deployed contracts (see [`deployment.json`](../deployment.json)):
 # 1) Verify contracts locally (optional but recommended before demoing)
 cd contracts
 npm install
-npm test          # expect 6/6 passing, incl. $2,000/$5,000/$10,000 sealed-bid scenario
+npm test          # expect 8/8 passing, incl. $2,000/$5,000/$10,000 sealed-bid scenario
 
 # 2) Run the frontend against the deployed testnet contracts
 cd ../frontend
@@ -34,9 +34,9 @@ Fill `frontend/.env.local` with the deployed addresses:
 
 ```bash
 NEXT_PUBLIC_BSC_TESTNET_RPC_URL=https://bsc-testnet-dataseed.bnbchain.org
-NEXT_PUBLIC_REGISTRY_ADDRESS=0xe6cecd1276ecaa73a7578aca181617526c9b1a62
-NEXT_PUBLIC_ESCROW_ADDRESS=0x7febab6507695e7ad21fc26dac1744bd9e244c80
-NEXT_PUBLIC_AUCTION_ADDRESS=0x36791781aec2199e9954691b797d141d6d4b8ec4
+NEXT_PUBLIC_REGISTRY_ADDRESS=0xfb96018bf15b5ceedfa051022664fd5b5b40a4ae
+NEXT_PUBLIC_ESCROW_ADDRESS=0xcc46a1f442c035eebd9322de26088791c33f640f
+NEXT_PUBLIC_AUCTION_ADDRESS=0x36f0fceb00d337734f34d5b471d73baa973becb4
 ```
 
 If the addresses are left empty, the UI shows clearly labelled demo seed data instead of live listings — check this first if Explore looks static.
@@ -50,7 +50,7 @@ If the addresses are left empty, the UI shows clearly labelled demo seed data in
 3. Submit. The browser encrypts the document with AES-256-GCM, computes the keccak256 content commitment, and calls `listIdea` with the listing fee.
 4. Open **Explore**: the listing shows only safe metadata (category, hook, prices). Point out what is *not* visible: no title detail, no mechanism, no plaintext anywhere on-chain.
 
-Evidence from our recorded run: `listIdea` tx `0xd3232828f457613ebdcd6c981b811203e7a7a0ffa5afbf495dc51653d1ff0f12`.
+Recorded v1 run (superseded contracts, same flow): `listIdea` tx `0xd3232828f457613ebdcd6c981b811203e7a7a0ffa5afbf495dc51653d1ff0f12`.
 
 ### Test B — Buyer unlocks progressively (pay a little, learn a little)
 
@@ -59,7 +59,7 @@ Evidence from our recorded run: `listIdea` tx `0xd3232828f457613ebdcd6c981b81120
 3. Unlock **Level 2**: preview layer (market opportunity, feasibility) becomes visible — still no proprietary mechanism. On-chain `accessLevel` for the buyer is now 2.
 4. Try unlocking the same level again: the contract rejects it (`AlreadyUnlocked`). Access is granted only by `EscrowManager` after verified payment.
 
-Evidence: Level 1 tx `0xeabc8be667f86a6d13dfe7948b2268bb9394777e696eaf8441d7bf05dfa2ef65`; Level 2 tx `0x733cafe851932a2c0b2908426b93f9c8ebec2846340db9697c5317743cbcc7e3`.
+Recorded v1 run: Level 1 tx `0xeabc8be667f86a6d13dfe7948b2268bb9394777e696eaf8441d7bf05dfa2ef65`; Level 2 tx `0x733cafe851932a2c0b2908426b93f9c8ebec2846340db9697c5317743cbcc7e3`.
 
 ### Test C — Sealed-bid FHE auction (nobody sees any bid)
 
@@ -71,7 +71,7 @@ Evidence: Level 1 tx `0xeabc8be667f86a6d13dfe7948b2268bb9394777e696eaf8441d7bf05
 6. The revealed **winner** calls `settle` with payment: funds split 95/5 through `EscrowManager`, the idea is marked exclusively sold, and Level 3 access is granted to the winner.
 7. The **loser** calls `refundCollateral` and reclaims the 0.01 tBNB deposit.
 
-Evidence so far on testnet: `createAuction` tx `0x9c9daacefbecfad3bcdbc260f090b6c9254e02cd2ea216d8379834941acaf204`; encrypted $2,000 bid tx `0xccc1c9ff4646c8aaf9e6ab99b85de6c26f15b957423c2572c2092245722042cb`; encrypted $5,000 bid tx `0x2b8b249c2d5155c13afea30dc65de77d4df47fd431f2a141e180dcae2dafdcb1`. Steps 5–7 are proven in the local test suite (`npm test` in `contracts/`, three-bid scenario) and are pending on the recorded testnet auction until its end time — do not present testnet settle/refund txs until they exist. For a live recording, create a fresh short-duration auction in advance so close/settle/refund can be shown in one take.
+Evidence on the current v2 contracts (auction #99, see `hardening-v2-evidence.json`): create `0x74fc92eacbee0e7915407a103a961da8c7502d2f9502d888f855bf7dd821ae00`; encrypted $2,000 bid `0x1955100da0fe1deaee6815cb75a69ed4b5e251ab80627df8d554fbd243076f50`; encrypted $5,000 bid `0x7bbde2f02a1927b3ac8ebc266b52fb647b0d95973f17a66296972605a1de1922`; close with KMS-verified reveal `0x50f87a5069ee7736d5972fb10eb6a88b2f440e1ad76e861c26db8df615ec2844`; settle `0x6f171f4d4b8bba3d32ddeec7401fb30d308848e76a53112592a28a33289032ed`; loser refund `0xcb858001fa02fcb070c3a19f2e5c08cf25cba32151f88275949afde5dc90b5aa`. The losing bid was never revealed; winner access level ended at 3. The catalogue was seeded to 86 ideas / 99 auctions on these contracts.
 
 ### Scripted alternative (no clicking)
 
@@ -109,4 +109,5 @@ Production notes:
 
 - Pre-create a short-duration auction so close/settle/refund happen on camera; keep the recorded evidence tx hashes (above) on the end card or in the video description.
 - Show the explorer transaction for a bid to prove no plaintext amount exists.
-- State limitations honestly if asked: settlement verification is off-chain in v1, ciphertext hosting is a local-vault MVP, payments are tBNB pending confidential-token settlement (see [`ARCHITECTURE.md`](./ARCHITECTURE.md)).
+- State limitations honestly: settlement reveal is KMS-verified on-chain in v2, but the creator must still publish the buyer-wrapped key (threshold/KMS key release is roadmap), ciphertext for attachments is browser-held in this MVP, and payment uses tBNB at a fixed testnet conversion pending confidential-token (ERC-7984/cUSDT) settlement (see [`SECURITY_TRANSPARENCY.md`](./SECURITY_TRANSPARENCY.md)).
+- Differentiation line for judges: this is not another encrypted payroll or dark pool — it is confidential capital allocation for IP: sealed-bid price discovery plus progressive paid disclosure, so an idea can be priced and sold without being given away.
