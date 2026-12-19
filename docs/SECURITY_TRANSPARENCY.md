@@ -115,3 +115,21 @@ against the code in this repository. It deliberately does not claim more.
   not a market FX rate; stablecoin settlement is roadmap.
 - No automated dispute court; hash commitment proves existence/integrity,
   not legal IP ownership.
+
+## Sealed media attachments (concept images & work files)
+
+- Sellers may attach 1–5 concept images and up to 3 work-in-progress files
+  (PDF/DOCX/XLSX/PPTX/TXT/MD/CSV/JSON/ZIP, max 1 MB each; images max 8 MB
+  input, downscaled client-side to ≤1600px WebP/JPEG). Total sealed media is
+  capped at ~3.2 MB in this MVP.
+- Image #1 is sealed in a **Level 2 bundle**; images #2–5 and all files are
+  sealed in a separate **Level 3 bundle**. Each bundle is its own
+  AES-256-GCM ciphertext with its own key (`frontend/lib/attachments.ts`),
+  so Level 2 access never exposes Level 3 media keys.
+- Only the attachment **counts** (manifest) are stored in plaintext in the
+  local vault; names, sizes and contents exist only inside the ciphertext.
+- Storage limit, stated plainly: ciphertext bundles live in the seller's
+  browser local vault (`local-vault://…`), same MVP custody as the document
+  (§2). A buyer on another browser cannot fetch the bundles yet; production
+  requires durable ciphertext storage (IPFS/object storage) plus wrapped-key
+  delivery checked against the on-chain access record before real funds.

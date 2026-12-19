@@ -59,3 +59,11 @@ Mitigations on roadmap: relayer-submitted bids, uniform collateral, batched clos
 - `settleAuction` caller not restricted; collateral can stick if winner never
   settles; settlement wei not bound to winning bid; KMS signature not verified
   on-chain. Contract hardening required before mainnet; addresses unchanged in V2.1.
+
+## Sealed media attachments
+
+Concept images (1–5) and work files (≤3) are encrypted per access level:
+image #1 at Level 2, the rest at Level 3, each bundle with its own
+AES-256-GCM key. In this testnet MVP the ciphertext lives in the seller's
+browser local vault (total cap ~3.2 MB); cross-device buyer delivery via
+durable storage + wrapped keys is roadmap, not yet live.

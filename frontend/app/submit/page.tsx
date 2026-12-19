@@ -10,6 +10,8 @@ import { encryptDocument, hookHash } from "@/lib/crypto";
 import CategoryArt, { CategoryIcon, categoryArt } from "@/components/CategoryArt";
 import { SellerAvatar, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
+import MediaUploader from "@/components/MediaUploader";
+import { MAX_TOTAL_STORED, formatBytes, totalStored, type Attachment } from "@/lib/attachments";
 
 /**
  * 19 quality fields: category (picker) + 18 profile fields below.
@@ -75,6 +77,8 @@ export default function Submit() {
   const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0);
   const [attempted, setAttempted] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [images, setImages] = useState<Attachment[]>([]);
+  const [files, setFiles] = useState<Attachment[]>([]);
   const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string } }>(null);
   const draftLoaded = useRef(false);
   const DRAFT_KEY = "idea-submit-draft-v1";
@@ -165,9 +169,22 @@ export default function Submit() {
       setPhase(1);
       setStatus({ key: "submit.statusEncrypting" });
       const enc = await encryptDocument(document);
-      // MVP ciphertext storage: local vault reference; production uses IPFS/object storage.
+      // Sealed media: image #1 -> Level 2 bundle; images #2-5 + files ->
+      // Level 3 bundle. Each bundle has its own AES-256-GCM key.
+      const l2Bundle = images.length ? await encryptDocument(JSON.stringify([images[0]])) : null;
+      const l3Items = [...images.slice(1), ...files];
+      const l3Bundle = l3Items.length ? await encryptDocument(JSON.stringify(l3Items)) : null;
       const uri = `local-vault://${enc.contentHash}`;
-      localStorage.setItem(uri, JSON.stringify(enc));
+      try {
+        localStorage.setItem(uri, JSON.stringify({
+          v: 2, doc: enc,
+          media: { manifest: { images: images.length, files: files.length }, l2: l2Bundle, l3: l3Bundle },
+        }));
+      } catch {
+        setPhase(0);
+        setStatus({ key: "media.errTotal", vars: { max: formatBytes(MAX_TOTAL_STORED) } });
+        return;
+      }
       setPhase(2);
       setStatus({ key: "submit.statusListing" });
       const hash = await writeContractAsync({
@@ -325,6 +342,7 @@ export default function Submit() {
                 </>
               )}
               <div className="mt-6 space-y-5">{STEPS[step].fields.map(field)}</div>
+              {step === 3 && <MediaUploader images={images} files={files} setImages={setImages} setFiles={setFiles} />}
             </div>
           )}
 
@@ -370,6 +388,20 @@ export default function Submit() {
                   );
                 })}
               </dl>
+
+              <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("media.reviewTitle")}</p>
+                <p className="mt-1 font-semibold text-slate-100">
+                  {images.length + files.length === 0
+                    ? t("media.reviewNone")
+                    : t("media.reviewLine", { images: images.length, files: files.length, size: formatBytes(totalStored([...images, ...files])) })}
+                </p>
+                {(images.length > 0 || files.length > 0) && (
+                  <button type="button" onClick={() => setStep(3)} className="mt-2 text-[12px] font-bold text-accent transition hover:text-white hover:underline">
+                    {t("media.title")} →
+                  </button>
+                )}
+              </div>
 
               <dl className="mt-5 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.feeLabel")}</dt>
