@@ -277,7 +277,7 @@ export const home = {
     "home.vaultOnChain": "keccak256 ✓ on-chain",
     "home.vaultLosingBids": "Giá thầu thua",
     "home.vaultNeverRevealed": "Không bao giờ bị lộ",
-    "home.vaultUnlock": "Mở khóa theo cấp",
+    "home.vaultUnlock": "Mở khoá theo cấp",
     "home.vaultUnlockSub": "L1 tiêu đề · L2 xem trước · L3 toàn bộ",
     "home.heroBadge": "Tài chính bảo mật cho ý tưởng & sở hữu trí tuệ",
     "home.heroHeading": "Khám phá, bảo vệ & kiếm tiền từ ý tưởng",

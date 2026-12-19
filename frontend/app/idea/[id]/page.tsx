@@ -9,6 +9,7 @@ import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
 import { demoToListing, type Listing } from "@/lib/listing";
 import ScorePanel from "@/components/ScorePanel";
 import AttachmentGallery from "@/components/AttachmentGallery";
+import KeyDeliveryPanel from "@/components/KeyDeliveryPanel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
 import { DemoBadge, EmptyState, ErrorState, QualityBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
@@ -299,7 +300,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             </div>
           </section>
 
-          <AttachmentGallery ciphertextURI={idea.ciphertextURI} myLevel={myLevel} isSeller={Boolean(address && address.toLowerCase() === idea.creator.toLowerCase())} />
+          <AttachmentGallery ideaId={id} contentHash={idea.contentHash} ciphertextURI={idea.ciphertextURI} myLevel={myLevel} isSeller={Boolean(address && address.toLowerCase() === idea.creator.toLowerCase())} />
+
+          <KeyDeliveryPanel ideaId={id} contentHash={idea.contentHash} ciphertextURI={idea.ciphertextURI} myLevel={myLevel} isSeller={Boolean(address && address.toLowerCase() === idea.creator.toLowerCase())} address={address} />
 
           <ScorePanel listing={listing} />
 

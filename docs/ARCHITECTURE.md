@@ -32,7 +32,7 @@ The seller's document is encrypted in the browser with AES-256-GCM via WebCrypto
 
 Public metadata is deliberately limited to category, safe hook, format, and seller reputation signals. The core mechanism is never in public metadata.
 
-**MVP status:** ciphertext currently lives in a local browser vault; `ciphertextURI` is designed for IPFS/object storage, which is the next step together with per-buyer envelope key wrapping.
+**Status (19/12/2026):** the ciphertext package v3 (document + media ciphertext, IVs, salt, manifest — no keys; the upload API rejects key material) is uploaded to IPFS via Pinata through a wallet-signed server route (`PINATA_JWT` server-only) and addressed by the on-chain `ipfs://` URI. Without storage configured it falls back to the seller's local vault, labelled in the UI. Keys live in a separate seller keystore.
 
 ### Layer 2 — Confidential price discovery (Zama FHE)
 
@@ -58,7 +58,7 @@ This is the core confidential-finance primitive: a sealed-bid allocation where t
 
 Access is a per-buyer level recorded on-chain (`accessLevel[ideaId][buyer]`, 0–3). Only `EscrowManager` may call `grantAccess` / `markExclusiveSold` in the registry (`NotEscrow` otherwise), and it does so only after exact-payment checks. The design intent is that decryption keys for each disclosure layer are released only to wallets whose on-chain access level entitles them, and the platform backend never holds blanket decryption rights over user documents.
 
-**MVP status:** the on-chain access ledger is live and enforced; automated per-buyer key wrapping/release against hosted ciphertext is future work while ciphertext sits in the local vault.
+**Status (19/12/2026):** per-buyer envelope key delivery is live in the frontend: buyer ECDH P-256 keypair + key-request code, seller wraps only the paid levels' keys (ECDH + HKDF + AES-256-GCM) after checking `accessLevel` on-chain, publishes the wrapped blob via `publishWrappedKey`, buyer unwraps locally. Automated threshold/KMS release (no seller online) remains roadmap.
 
 ### Layer 4 — Smart-contract settlement (BSC)
 
@@ -96,7 +96,7 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 
 | Threat | Mitigation in current build | Residual risk |
 |---|---|---|
-| Buyer reads the idea without paying | Client-side AES-256-GCM; plaintext never on-chain; access levels granted only by `EscrowManager` after exact payment | MVP ciphertext in local vault; hosted ciphertext + key release not yet productionised |
+| Buyer reads the idea without paying | Client-side AES-256-GCM; plaintext never on-chain; access levels granted only by `EscrowManager` after exact payment | Ciphertext on IPFS when configured (local-vault fallback labelled); seller must be online to deliver wrapped keys until threshold release ships |
 | Bid leakage / valuation scraping | Bids are `euint64` end-to-end; homomorphic comparison; events carry no amounts; only winner + winning amount revealed at close | Bidder addresses and timing are public; payment/collateral amounts in tBNB are public |
 | Seller shill-bidding or leader probing | Seller cannot decrypt the encrypted leader; one bid per address; collateral required per bid | Sybil bidders with multiple funded wallets are not prevented (collateral raises cost only) |
 | Winner refuses to pay | Collateral deposit; exclusive sale recorded only on settlement | v1 has no slashing/forfeit path if the winner never settles; collateral refund requires settlement, so funds can stay locked in a failed auction |
@@ -110,7 +110,7 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 ## Known limitations (explicit)
 
 1. **Settle v1 verifies off-chain.** Public decryption reveals winner index and winning amount; `settle()` trusts the supplied values subject to winner/reserve checks. On-chain KMS decryption-proof verification and binding the paid wei amount to the winning bid are the top hardening items.
-2. **Ciphertext is in a local browser vault (MVP).** IPFS/object-storage hosting with per-buyer envelope key release gated by on-chain access level is designed (`ciphertextURI`) but not yet live.
+2. **Ciphertext hosting depends on deployment config.** With `PINATA_JWT` set, packages are pinned to IPFS and buyers fetch by CID from any machine; without it, packages stay in the seller's local vault. Per-buyer wrapped-key delivery is live; automated threshold release is not.
 3. **Payments are native tBNB, not a confidential token.** Bid amounts are FHE-encrypted; unlock payments, settlement, and collateral are public transfers. Confidential-token (cUSDT-style) settlement is planned once BSC-testnet token addresses are verified from official sources.
 4. **Collateral lifecycle gaps:** refund requires settlement; no winner-default slashing or timeout path yet.
 5. **`settleAuction` caller restriction** to the auction contract is not yet enforced (see threat model).
@@ -122,7 +122,7 @@ Proven on BSC testnet so far: auction creation and two real encrypted bids ($2,0
 
 1. On-chain KMS proof verification in `settle()`; bind payment to winning bid; restrict `settleAuction` caller; collateral timeout/slashing.
 2. Confidential-token settlement so amounts paid are encrypted, not just amounts bid.
-3. Hosted ciphertext (IPFS/object storage) + envelope key release per access level.
+3. Threshold/KMS automated key release gated by on-chain access level (seller-online wrapped delivery is live).
 4. Private deal room (encrypted negotiation), reputation, multi-tier licensing.
 5. Idea bounties, royalty marketplace, corporate subscriptions, agent API.
 

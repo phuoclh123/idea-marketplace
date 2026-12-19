@@ -15,8 +15,11 @@ Plaintext never goes on-chain and never reaches site servers.
 ## Key management
 
 - Per-document random AES-256-GCM key + 96-bit IV via WebCrypto (`frontend/lib/crypto.ts`).
-- MVP honesty: ciphertext + key stay in the creator's browser vault (localStorage
-  reference `local-vault://<contentHash>`). This is **not** production custody.
+- Ciphertext package v3 (no keys; upload API rejects key material) is pinned
+  to IPFS via Pinata when `PINATA_JWT` is configured (wallet-signed upload,
+  JWT server-only); otherwise it falls back to the seller's local vault,
+  labelled in the UI. Keys stay in a separate seller keystore with
+  passphrase-wrapped recovery export/import. This is **not** production custody.
 - Production requirement: threshold/KMS key wrapping; no single party holds the raw
   document key; key rotation on re-listing; wrapped-key delivery logged against the
   on-chain access record.
@@ -64,6 +67,7 @@ Mitigations on roadmap: relayer-submitted bids, uniform collateral, batched clos
 
 Concept images (1–5) and work files (≤3) are encrypted per access level:
 image #1 at Level 2, the rest at Level 3, each bundle with its own
-AES-256-GCM key. In this testnet MVP the ciphertext lives in the seller's
-browser local vault (total cap ~3.2 MB); cross-device buyer delivery via
-durable storage + wrapped keys is roadmap, not yet live.
+AES-256-GCM key. Ciphertext packages (cap ~3.2 MB media) pin to IPFS when
+storage is configured, so buyers fetch from any machine; wrapped-key
+delivery per paid level is live in the frontend. Automated threshold
+release remains roadmap.

@@ -12,40 +12,55 @@ against the code in this repository. It deliberately does not claim more.
 - The sealed document contains all 19 quality fields. Plaintext is never
   sent on-chain and never sent to a third-party AI service.
 
-## 2. Key management — current MVP limits (read this)
+## 2. Key management + ciphertext storage (upgraded 19/12/2026)
 
-- The raw document key is exported and stored **in the creator's browser
-  local vault** together with the ciphertext reference
-  (`local-vault://<contentHash>` URI is what goes on-chain).
-- There is **no server-side KMS, no threshold key release, and no key
-  wrapping** in the current MVP. Key wrapping (encrypting the document key
-  to each authorized buyer's public key) and threshold/KMS release are
-  roadmap items, clearly labelled as such in the UI Trust page.
-- Consequence: if the creator clears browser storage or loses the device,
-  the document key is **unrecoverable** and the sealed document cannot be
-  decrypted by anyone, including the platform. There is no recovery path in
-  the MVP. Production must move ciphertext to durable storage (IPFS/object
-  storage) and keys to wrapped/threshold custody before real funds.
+- **Ciphertext package v3** (`frontend/lib/keystore.ts`): document + media
+  ciphertext, IVs, salt, manifest — **no keys inside**. The upload API
+  (`frontend/app/api/ciphertext/route.ts`) rejects any package containing
+  key material, requires an EIP-191 wallet signature over the package
+  SHA-256 + timestamp, rate-limits per wallet, and pins to **IPFS via
+  Pinata** with a server-only `PINATA_JWT` (free tier 1 GB / 500 files).
+  The on-chain `ciphertextURI` is then `ipfs://<CID>` and buyers fetch the
+  package from public gateways on any machine. Without `PINATA_JWT` the
+  package falls back to the seller's browser local vault
+  (`local-vault://<contentHash>`), labelled honestly in the UI.
+- **Keys** live in a separate seller keystore (localStorage namespace
+  `idea-seller-keys-v1`, keyed by contentHash), never uploaded.
+- **Wrapped-key delivery is live end-to-end in the frontend**: the buyer
+  generates an ECDH P-256 keypair and sends the seller a key-request code;
+  the seller checks the buyer's paid `accessLevel` on-chain, wraps **only
+  the paid levels' keys** (ECDH + HKDF-SHA256 -> AES-256-GCM,
+  `wrapPayloadForBuyer`), and publishes only the wrapped blob via
+  `IdeaRegistry.publishWrappedKey`. The buyer reads `wrappedKeyOf` and
+  unwraps locally. Level 1 receives no document key (the document key
+  opens the full text, so it is Level 3 only; media L2/L3 keys follow
+  their levels).
+- **Recovery**: the whole keystore (seller keys + buyer keys + buyer ECDH
+  keypair) exports as one passphrase-wrapped backup
+  (PBKDF2-SHA256 310k -> AES-256-GCM) and imports on a new device.
+- Honest limits: the seller must come online once to deliver wrapped keys
+  (automated threshold/KMS release is roadmap); losing device + backup
+  still loses keys; a single Pinata account is a durability single point
+  of failure until dual-pinning ships. We do not claim production custody.
 
 ## 3. Access control after payment
 
 - `EscrowManager.unlockLevel` / `buyFull` record the buyer's access level in
   `IdeaRegistry.accessLevel(ideaId, buyer)` on-chain and split payment
   95% seller / 5% platform.
-- The on-chain record proves payment and access level. In the MVP the
-  actual key handover to the buyer is not automated end-to-end (see §2);
-  the access record is the authorization source a production key-release
-  service would check before unwrapping a key.
+- Key delivery is gated on that record: the seller UI reads `accessLevel`
+  before wrapping, and `publishWrappedKey` reverts unless the buyer holds
+  access. The contract cannot force a seller to deliver; it makes delivery
+  (and non-delivery) publicly auditable via `WrappedKeyPublished`.
 
 ## 4. Hash commitment and provenance
 
-- `contentHash = keccak256(plaintext document)` and
-  `hookHash = keccak256(hook)` are stored on-chain at listing time.
-- This proves a specific document existed at listing time and detects later
-  modification. It does **not** prove legal ownership, copyright, or
-  patentability. No salt is used yet: a short/guessable document could in
-  principle be brute-force matched against its hash. Salted commitments are
-  on the roadmap.
+- `contentHash = keccak256(salt || plaintext document)` with a 32-byte
+  CSPRNG salt (salt travels inside the ciphertext package and is revealed
+  with the document key at Level 3); `hookHash = keccak256(hook)`.
+- This proves a specific document existed at listing time, detects later
+  modification, and prevents dictionary attacks on short documents. It does
+  **not** prove legal ownership, copyright, or patentability.
 
 ## 5. What is public on-chain
 
@@ -65,13 +80,16 @@ against the code in this repository. It deliberately does not claim more.
 - FHE does not encrypt documents, does not hide addresses/timing, and does
   not prevent screenshots or off-platform negotiation after access is sold.
 
-## 7. Known contract hardening items (not yet redeployed)
+## 7. Contract hardening status (v2, deployed)
 
-- `settleAuction` caller is not restricted; collateral can stay locked if
-  the winner never settles; the settled wei amount is not cryptographically
-  bound to the decrypted winning bid; KMS decryption signatures are not yet
-  verified on-chain. These are documented in `docs/AUDIT_V2.md` and must be
-  fixed before mainnet value.
+- Hardening v2 is deployed (registry `0xfb96018b…`, escrow `0xcc46a1f4…`,
+  auction `0x36f0fceb…`, Sourcify exact_match): `settleAuction` restricted
+  to the auction contract, KMS decryption signatures verified on-chain,
+  settled wei bound to the winning bid (`winningCents * weiPerCent`),
+  7-day settle window with `cancelExpired` slashing winner collateral to
+  the seller and refunding losers, pull-payment fallback.
+- Remaining before mainnet value: external audit, threshold/KMS key
+  release, dual-pin ciphertext durability, dispute court.
 
 ## 8. Wallets and login
 

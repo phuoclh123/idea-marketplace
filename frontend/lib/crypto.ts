@@ -98,6 +98,28 @@ export async function unwrapKeyForBuyer(blobB64: string, buyerPrivateJwk: JsonWe
   return b64(raw);
 }
 
+/** Wrap an arbitrary JSON payload (the per-level key bundle a buyer paid
+ *  for: {doc?, l2?, l3?} base64 keys) to one buyer's ECDH public key.
+ *  Only the returned ciphertext blob is published on-chain. */
+export async function wrapPayloadForBuyer(payloadJson: string, buyerPublicJwk: JsonWebKey): Promise<string> {
+  const ephemeral = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey", "deriveBits"]);
+  const buyerPublic = await crypto.subtle.importKey("jwk", buyerPublicJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const wrapKey = await deriveWrapKey(ephemeral.privateKey, buyerPublic);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const wrapped = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, wrapKey, enc.encode(payloadJson));
+  const ephemeralPublicJwk = await crypto.subtle.exportKey("jwk", ephemeral.publicKey);
+  return b64(enc.encode(JSON.stringify({ v: 2, epk: ephemeralPublicJwk, iv: b64(iv), wrapped: b64(wrapped) })));
+}
+
+export async function unwrapPayloadForBuyer(blobB64: string, buyerPrivateJwk: JsonWebKey): Promise<string> {
+  const blob = JSON.parse(dec.decode(unb64(blobB64)));
+  const buyerPrivate = await crypto.subtle.importKey("jwk", buyerPrivateJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey", "deriveBits"]);
+  const ephemeralPublic = await crypto.subtle.importKey("jwk", blob.epk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const wrapKey = await deriveWrapKey(buyerPrivate, ephemeralPublic);
+  const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(blob.iv) }, wrapKey, unb64(blob.wrapped));
+  return dec.decode(raw);
+}
+
 // --- Recovery export/import (passphrase-wrapped vault backup) ---
 async function passphraseKey(passphrase: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   const material = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey", "deriveBits"]);

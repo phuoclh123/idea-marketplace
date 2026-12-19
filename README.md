@@ -56,7 +56,8 @@ End-to-end run against the deployed contracts, 17/12/2026:
 ## How it works
 
 ```
-Seller browser ──AES-256-GCM──▶ ciphertext (MVP: local browser vault; IPFS/object storage next)
+Seller browser ──AES-256-GCM──▶ ciphertext package v3 (no keys) ──signed upload──▶ IPFS/Pinata (local-vault fallback)
+Seller keystore ──ECDH wrap paid levels──▶ wrapped blob on-chain ──▶ buyer unwraps locally
       │
       └─ keccak256 commitment + safe metadata ──▶ IdeaRegistry (BSC testnet)
 Buyer ──pay Level 1/2──▶ EscrowManager ──95/5 split──▶ seller / platform
@@ -117,7 +118,7 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 ## Honest limitations (MVP status)
 
 - **Settlement is KMS-verified on-chain (v2).** `settle()` verifies Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`). Winner must settle within 7 days or anyone can cancel: losers refund, winner collateral slashes to seller. Live evidence: `docs/hardening-v2-evidence.json`.
-- **Ciphertext storage is a local browser vault in the MVP.** The registry stores a ciphertext URI designed for IPFS/object storage, but the current frontend keeps ciphertext locally; production key wrapping/release per entitled buyer is future work.
+- **Ciphertext storage:** package v3 (no keys inside) uploads to IPFS via Pinata when `PINATA_JWT` is configured on the deployment (free tier 1 GB, server-only secret, wallet-signed uploads); otherwise it falls back to the seller's local vault, labelled in the UI. Per-buyer wrapped-key delivery (ECDH P-256 + HKDF + AES-256-GCM, blob on-chain) and passphrase recovery backup are live; the seller must be online to deliver until threshold/KMS automated release ships.
 - **Payments are native tBNB, not a confidential token.** Bid *amounts* are FHE-encrypted, but unlock/settlement payments and collateral are public native-token transfers. Confidential-token (cUSDT-style) settlement is the planned next step once token addresses on BSC testnet are verified.
 - **Full lifecycle proven on testnet (v2):** 86 ideas / 99 auctions seeded, evidence auction #99 closed, KMS-revealed ($5,000 winner), settled and collateral refunded — tx hashes in `docs/hardening-v2-evidence.json`. Contract tests 8/8.
 - **Legal IP:** payment grants access and commercial rights under the deal terms recorded by the parties; the platform does not claim automatic global IP title transfer.
@@ -125,9 +126,9 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 
 ## Roadmap
 
-1. Threshold/KMS automated key release; IPFS ciphertext storage.
+1. Threshold/KMS automated key release (seller-online wrapped delivery is live).
 2. Confidential-token settlement (wrap/transfer) so payment amounts are encrypted too.
-3. IPFS/object-storage ciphertext hosting with per-buyer envelope key release gated by on-chain access level.
+3. Dual-pin ciphertext (second IPFS provider / Filecoin) so a single pinning account is not a durability single point of failure.
 4. Private deal room (encrypted negotiation), licensing tiers — **planned, not yet implemented**.
 5. Idea bounties, idea journal, royalty marketplace, corporate subscriptions, agent API — **planned**.
 

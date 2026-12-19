@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
-import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
+import { useWalletSign, useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
+import { saveSellerKeys, storeCiphertextPackage, type SealedPackageV3 } from "@/lib/keystore";
 import { formatEther, parseEther } from "viem";
 import { CATEGORIES, categoryName } from "@/lib/categories";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
@@ -65,6 +66,7 @@ export default function Submit() {
   const fieldLabel = (k: FieldKey) => t(`qf.${k}`);
   const { address, isConnected } = useAccount();
   const { write: writeContractAsync, isPending } = useWalletWrite();
+  const { sign } = useWalletSign();
   const { data: listingFee } = useReadContract({
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "listingFee",
     query: { enabled: CONTRACTS_DEPLOYED },
@@ -174,12 +176,28 @@ export default function Submit() {
       const l2Bundle = images.length ? await encryptDocument(JSON.stringify([images[0]])) : null;
       const l3Items = [...images.slice(1), ...files];
       const l3Bundle = l3Items.length ? await encryptDocument(JSON.stringify(l3Items)) : null;
-      const uri = `local-vault://${enc.contentHash}`;
+      // Ciphertext package v3 contains NO keys. Keys go to the seller
+      // keystore (separate localStorage namespace, recovery-exportable);
+      // the package goes to IPFS via the signed upload API when storage is
+      // configured, else the local vault fallback — labelled in status.
+      const pkg: SealedPackageV3 = {
+        v: 3,
+        contentHash: enc.contentHash,
+        manifest: { images: images.length, files: files.length },
+        doc: { ciphertextB64: enc.ciphertextB64, ivB64: enc.ivB64, saltB64: enc.saltB64 },
+        media: {
+          l2: l2Bundle ? { ciphertextB64: l2Bundle.ciphertextB64, ivB64: l2Bundle.ivB64 } : null,
+          l3: l3Bundle ? { ciphertextB64: l3Bundle.ciphertextB64, ivB64: l3Bundle.ivB64 } : null,
+        },
+      };
+      let uri: string;
       try {
-        localStorage.setItem(uri, JSON.stringify({
-          v: 2, doc: enc,
-          media: { manifest: { images: images.length, files: files.length }, l2: l2Bundle, l3: l3Bundle },
-        }));
+        saveSellerKeys(enc.contentHash, {
+          doc: enc.keyB64, l2: l2Bundle?.keyB64, l3: l3Bundle?.keyB64, saltB64: enc.saltB64,
+        });
+        const stored = await storeCiphertextPackage(pkg, sign);
+        uri = stored.uri;
+        setStatus({ key: stored.provider === "ipfs" ? "keys.storageIpfs" : "keys.storageLocal", vars: { uri } });
       } catch {
         setPhase(0);
         setStatus({ key: "media.errTotal", vars: { max: formatBytes(MAX_TOTAL_STORED) } });

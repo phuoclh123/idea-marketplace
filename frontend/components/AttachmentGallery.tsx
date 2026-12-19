@@ -1,47 +1,52 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { decryptDocument } from "@/lib/crypto";
-import { formatBytes, parseVault, type Attachment } from "@/lib/attachments";
+import { formatBytes, type Attachment } from "@/lib/attachments";
+import {
+  fetchCiphertextPackage, loadBuyerKeys, loadSellerKeys, openMediaBundle,
+} from "@/lib/keystore";
 
-type Enc = { ciphertextB64: string; ivB64: string; keyB64: string };
-
-async function openBundle(enc: unknown): Promise<Attachment[]> {
-  if (!enc) return [];
-  const e = enc as Enc;
-  const plain = await decryptDocument(e.ciphertextB64, e.ivB64, e.keyB64);
-  const list = JSON.parse(plain) as Attachment[];
-  return Array.isArray(list) ? list : [];
-}
-
-/** Sealed media on Idea Detail. Bundles decrypt only when the connected
- *  wallet's on-chain access level (or being the seller) allows it. */
-export default function AttachmentGallery({ ciphertextURI, myLevel, isSeller }: {
-  ciphertextURI: string; myLevel: number; isSeller: boolean;
+/** Sealed media on Idea Detail. The ciphertext package is fetched from its
+ *  on-chain URI (IPFS/object storage or legacy local vault); bundles decrypt
+ *  only with keys this browser legitimately holds: seller keys, unwrapped
+ *  buyer keys for the paid level, or legacy same-browser keys. */
+export default function AttachmentGallery({ ideaId, contentHash, ciphertextURI, myLevel, isSeller }: {
+  ideaId: string; contentHash: string; ciphertextURI: string; myLevel: number; isSeller: boolean;
 }) {
   const { t } = useLang();
   const [state, setState] = useState<"loading" | "absent" | "ready">("loading");
   const [manifest, setManifest] = useState<{ images: number; files: number } | null>(null);
   const [l2, setL2] = useState<Attachment[]>([]);
   const [l3, setL3] = useState<Attachment[]>([]);
+  const [waitingKeys, setWaitingKeys] = useState(false);
   const canL2 = isSeller || myLevel >= 2;
   const canL3 = isSeller || myLevel >= 3;
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const vault = parseVault(window.localStorage.getItem(ciphertextURI));
-      if (!vault) { if (alive) setState("absent"); return; }
-      if (alive) setManifest(vault.media.manifest);
+      const fetched = await fetchCiphertextPackage(ciphertextURI);
+      if (!fetched) { if (alive) setState("absent"); return; }
+      const { pkg, legacyKeys } = fetched;
+      if (alive) setManifest(pkg.manifest);
+      const sellerKeys = isSeller ? loadSellerKeys(contentHash) : null;
+      const buyerKeys = !isSeller ? loadBuyerKeys(ideaId) : null;
+      const l2Key = sellerKeys?.l2 ?? buyerKeys?.l2 ?? legacyKeys?.l2;
+      const l3Key = sellerKeys?.l3 ?? buyerKeys?.l3 ?? legacyKeys?.l3;
       const [a, b] = await Promise.all([
-        canL2 ? openBundle(vault.media.l2).catch(() => []) : Promise.resolve([]),
-        canL3 ? openBundle(vault.media.l3).catch(() => []) : Promise.resolve([]),
+        canL2 ? openMediaBundle(pkg.media.l2, l2Key).catch(() => []) : Promise.resolve([]),
+        canL3 ? openMediaBundle(pkg.media.l3, l3Key).catch(() => []) : Promise.resolve([]),
       ]);
       if (!alive) return;
-      setL2(a); setL3(b); setState("ready");
+      setL2(a); setL3(b);
+      setWaitingKeys(
+        (canL2 && pkg.manifest.images > 0 && a.length === 0) ||
+        (canL3 && Math.max(0, pkg.manifest.images - 1) + pkg.manifest.files > 0 && b.length === 0),
+      );
+      setState("ready");
     })();
     return () => { alive = false; };
-  }, [ciphertextURI, canL2, canL3]);
+  }, [ideaId, contentHash, ciphertextURI, canL2, canL3, isSeller]);
 
   if (state === "loading") return null;
   const images = manifest?.images ?? 0;
@@ -76,6 +81,8 @@ export default function AttachmentGallery({ ciphertextURI, myLevel, isSeller }: 
         <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-200/90">{t("media.notInVault")}</p>
       ) : images === 0 && files === 0 ? (
         <p className="mt-4 text-sm italic text-slate-500">{t("media.none")}</p>
+      ) : waitingKeys && l2.length === 0 && l3.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-accent/30 bg-accent/[.07] px-3.5 py-2.5 text-[12px] leading-relaxed text-slate-200">{t("media.waitingKeys")}</p>
       ) : (
         <div className="mt-5 space-y-4">
           {images > 0 && (canL2 && l2.length > 0 ? (

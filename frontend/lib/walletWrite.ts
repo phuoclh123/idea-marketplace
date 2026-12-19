@@ -9,7 +9,7 @@
 // eth_requestAccounts (authorization popup) and BSC testnet switch first.
 // Embedded Privy wallets (social login) keep the wagmi path, which works.
 import { useCallback, useState } from "react";
-import { useAccount, useWriteContract } from "wagmi";
+import { useAccount, useSignMessage, useWriteContract } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
 import { createWalletClient, custom, type Abi, type Address, type Hash } from "viem";
 
@@ -115,6 +115,27 @@ export function useWalletWrite() {
   }, [address, connector, writeContractAsync]);
 
   return { write, isPending };
+}
+
+/** Sign a plain message (EIP-191) through the same provider selection as
+ *  contract writes: embedded Privy via wagmi, external via the EIP-6963
+ *  provider that actually holds the account. */
+export function useWalletSign() {
+  const { address, connector } = useAccount();
+  const { signMessageAsync } = useSignMessage();
+  const sign = useCallback(async (message: string): Promise<string> => {
+    const isEmbedded = connector?.id?.startsWith("io.privy.wallet");
+    if (!address || isEmbedded) return signMessageAsync({ message });
+    const provider = await providerFor(address);
+    if (!provider) {
+      const err = new Error("WALLET_NOT_AUTHORIZED") as Error & { code?: number };
+      err.code = 4100;
+      throw err;
+    }
+    const client = createWalletClient({ account: address as Address, chain: bscTestnet, transport: custom(provider) });
+    return client.signMessage({ message });
+  }, [address, connector, signMessageAsync]);
+  return { sign };
 }
 
 /** Map raw wallet errors to a short localized message key. */

@@ -189,7 +189,7 @@ export const auth = {
     "auth.email": "Tiếp tục với email",
     "auth.x": "Tiếp tục với X",
     "auth.wallet": "Dùng ví riêng của tôi",
-    "auth.walletError": "Kết nối ví chưa xong. Bạn mở khóa MetaMask, phê duyệt yêu cầu rồi thử lại nhé.",
+    "auth.walletError": "Kết nối ví chưa xong. Bạn mở khoá MetaMask, phê duyệt yêu cầu rồi thử lại nhé.",
     "auth.yourWallet": "Ví của bạn",
     "auth.emailPlaceholder": "ban@vidu.com",
     "auth.sendCode": "Gửi mã",
@@ -238,6 +238,6 @@ export const auth = {
     "auth.linkError": "Liên kết chưa xong. Nếu Google/X/email đó đã lỡ tạo một tài khoản riêng với ví riêng, Privy không tự gộp được hai tài khoản đã tồn tại — hãy giữ tài khoản đang chứa tài sản, liên kết các cách còn lại tại đây trước, và chuyển số dư testnet từ ví phụ sang ví này.",
     "auth.linkSuccess": "Đã liên kết. Cách đăng nhập này giờ mở cùng một ví.",
     "trust.embeddedTitle": "Đăng nhập mạng xã hội & ví tích hợp",
-    "trust.embeddedBody": "Khi bạn đăng nhập bằng Google, email hoặc X, nhà cung cấp ví (Privy) tự tạo ví tích hợp cho bạn — không cần cài extension hay giữ seed phrase. Khóa được chia giữa thiết bị của bạn và nhà cung cấp, tiện lợi nhưng không giống tự giữ khóa 100% như MetaMask. Với số tiền lớn, hãy rút về ví bạn tự kiểm soát hoàn toàn. Email và danh tính mạng xã hội không bao giờ hiện cho người khác; sàn chỉ hiện tên giả danh và địa chỉ ví rút gọn.",
+    "trust.embeddedBody": "Khi bạn đăng nhập bằng Google, email hoặc X, nhà cung cấp ví (Privy) tự tạo ví tích hợp cho bạn — không cần cài extension hay giữ seed phrase. Khoá được chia giữa thiết bị của bạn và nhà cung cấp, tiện lợi nhưng không giống tự giữ khoá 100% như MetaMask. Với số tiền lớn, hãy rút về ví bạn tự kiểm soát hoàn toàn. Email và danh tính mạng xã hội không bao giờ hiện cho người khác; sàn chỉ hiện tên giả danh và địa chỉ ví rút gọn.",
   },
 };
