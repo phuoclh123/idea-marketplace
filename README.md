@@ -10,9 +10,9 @@ Built for the BNB Privacy Hackathon, Zama track (Zama Developer Program Season 6
 
 > **This is a marketplace where people can trade intellectual property without exposing the information that gives it value.**
 
-## Who buys first (target segments — no invented traction)
+## Priority customer segments
 
-We do not claim existing buyers or revenue. The first-buyer segments the product is designed for:
+IDEA MARKETPLACE is currently in its testnet release phase. The segments below represent our initial target market; user and revenue figures will be reported as the marketplace grows:
 
 - **AI game studios** — execute fast, need differentiated mechanics/worlds, scout concepts confidentially so rivals cannot copy the direction.
 - **Startups & product teams** — buy validated problem/solution dossiers instead of months of discovery, paying per disclosure layer as conviction grows.
@@ -22,7 +22,7 @@ We do not claim existing buyers or revenue. The first-buyer segments the product
 
 - The document is AES-256-GCM encrypted in the seller's browser; only a salted hash commitment and safe metadata go on-chain.
 - Buyers cannot copy the core before paying: each level opens only after on-chain payment, keys are ECDH-wrapped per buyer.
-- Honest limits: the seller must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap); IP dispute resolution is not yet automated. See Trust & Security / `docs/SECURITY_TRANSPARENCY.md`.
+- Current scope: the seller must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap); IP dispute resolution is not yet automated. See Trust & Security / `docs/SECURITY_TRANSPARENCY.md`.
 
 ## One connected flow (marketplace + auction, not separate modules)
 
@@ -165,6 +165,6 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 ## V2 advisor upgrade (Phase 0–2)
 
 - Full audit: `docs/AUDIT_V2.md` (working / partial / demo / broken / missing / security).
-- Idea Detail is an investment-style dossier (problem, solution overview, target market, business model, feasibility, competitive landscape, commercial opportunity, locked levels). Demo listings carry illustrative structured data labelled DEMO; on-chain listings without public metadata say so — nothing is invented.
+- Idea Detail is an investment-style dossier (problem, solution overview, target market, business model, feasibility, competitive landscape, commercial opportunity, locked levels). Demo listings carry illustrative structured data labelled DEMO; on-chain listings without public metadata say so — metadata is shown only when the seller has published it.
 - Transparent client-side Idea Scoring from public data only (10 criteria, reasons, missing fields shown; estimate, not an investment guarantee) and an Idea Hunter that ranks live listings against capital/skills/category/time with match reasons.
 - Seller profiles are derived from on-chain listings/sales only. Deal Room, Bounty and Journal remain roadmap items and are labelled planned in the UI.

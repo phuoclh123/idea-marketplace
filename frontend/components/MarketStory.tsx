@@ -3,7 +3,7 @@ import { useLang } from "@/lib/i18n";
 
 /** V2.4 story section: one-sentence positioning, connected flow
  *  Explore -> dossier -> sealed-bid auction -> escrow/unlock, first-buyer
- *  target segments (labelled, no invented traction) and seller trust.
+ *  priority customer segments and seller trust.
  *  Secondary section only — hero/logo untouched. */
 export default function MarketStory({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();

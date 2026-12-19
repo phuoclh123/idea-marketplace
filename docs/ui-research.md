@@ -84,7 +84,7 @@ Hacom/Phong Vũ: tìm kiếm chỉ trả bài mạng xã hội, không mở đư
 ## 4. Áp dụng cụ thể cho IDEA MARKETPLACE
 
 ### 4.1 Hero (Home)
-- Giữ tiêu đề + 2 CTA hiện tại; bổ sung hàng **trust stats định lượng thật** dưới CTA (kiểu Patent Monetize): số listing live, số bid kín đã đặt, phí nền tảng 5%, "BSC testnet · 0 USD tiền thật" — chỉ số nào kiểm chứng được từ contract mới hiện, không bịa.
+- Giữ tiêu đề + 2 CTA hiện tại; bổ sung hàng **trust stats định lượng thật** dưới CTA (kiểu Patent Monetize): số listing live, số bid kín đã đặt, phí nền tảng 5%, "BSC testnet · 0 USD tiền thật" — chỉ hiển thị chỉ số kiểm chứng được từ contract.
 - Thêm **ô tìm kiếm lớn trong hero** (kiểu Gumroad) với gợi ý danh mục bên dưới: người mua đến với nhu cầu cụ thể, không chỉ lướt. Placeholder ví dụ: "Search sealed ideas — e.g. AI game, cold-chain, payroll…".
 - Dải **"Ending soon"** (đấu giá sắp đóng, đếm ngược kiểu AppSumo) và **"New today"** (kiểu Product Hunt) ngay dưới hero trước lưới demo: tạo nhịp sống cho sàn, phục vụ demo 3 phút.
 - Khối 3 bước hiện tại nâng thành **quy trình đánh số có trạng thái** cho cả hai phía (Seller: Encrypt → List → Auction; Buyer: Unlock L1 → Preview L2 → Sealed bid) — người xem pitch hiểu luồng trong 10 giây.

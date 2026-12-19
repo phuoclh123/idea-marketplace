@@ -1,5 +1,5 @@
 // V2.4: one-sentence story, first-buyer segments, seller trust, connected flow.
-// No invented users: segments are target buyers, labelled as such. EN/FR/ZH/VI parity.
+// Priority customer segments for the current release. EN/FR/ZH/VI parity.
 export const v24 = {
   en: {
     "story.eyebrow": "Why IDEA MARKETPLACE",
@@ -14,7 +14,7 @@ export const v24 = {
     "story.flow3Body": "Bid encrypted with Zama FHE. Rivals, the seller and the chain never see your valuation.",
     "story.flow4Title": "4 · Escrow & unlock",
     "story.flow4Body": "Winner settles through escrow (95/5), losers reclaim collateral, Level 3 opens via wrapped-key delivery.",
-    "story.buyersTitle": "Who buys first (target segments — no invented traction)",
+    "story.buyersTitle": "Priority customer segments",
     "story.buyer1Title": "AI game studios",
     "story.buyer1Body": "Studios that can execute fast but need differentiated mechanics and worlds. They scout concepts confidentially so rivals cannot copy the direction.",
     "story.buyer2Title": "Startups & product teams",
@@ -24,7 +24,7 @@ export const v24 = {
     "story.trustTitle": "Why a seller can list here",
     "story.trust1": "Your document is AES-256-GCM encrypted in your browser; only a salted hash commitment and safe metadata go on-chain.",
     "story.trust2": "Buyers cannot copy the core before paying: each level opens only after on-chain payment, and keys are wrapped per buyer (ECDH).",
-    "story.trust3": "Honest limits: you must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap), and IP disputes are not yet automated — see Trust & Security.",
+    "story.trust3": "Current scope: you must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap), and IP disputes are not yet automated — see Trust & Security.",
   },
   fr: {
     "story.eyebrow": "Pourquoi IDEA MARKETPLACE",
@@ -39,7 +39,7 @@ export const v24 = {
     "story.flow3Body": "Enchérissez chiffré avec Zama FHE. Rivaux, vendeur et chaîne ne voient jamais votre valorisation.",
     "story.flow4Title": "4 · Séquestre & déblocage",
     "story.flow4Body": "Le gagnant règle via séquestre (95/5), les perdants récupèrent leur garantie, le niveau 3 s'ouvre via livraison de clé enveloppée.",
-    "story.buyersTitle": "Qui achète en premier (segments cibles — aucune traction inventée)",
+    "story.buyersTitle": "Segments clients prioritaires",
     "story.buyer1Title": "Studios de jeux IA",
     "story.buyer1Body": "Studios capables d'exécuter vite mais en quête de mécaniques différenciées. Ils repèrent les concepts en confidentialité pour que les rivaux ne copient pas la direction.",
     "story.buyer2Title": "Startups & équipes produit",
@@ -49,7 +49,7 @@ export const v24 = {
     "story.trustTitle": "Pourquoi un vendeur peut lister ici",
     "story.trust1": "Votre document est chiffré AES-256-GCM dans votre navigateur ; seuls un engagement haché salé et des métadonnées sûres vont on-chain.",
     "story.trust2": "Les acheteurs ne peuvent pas copier le cœur avant de payer : chaque niveau ne s'ouvre qu'après paiement on-chain, clés enveloppées par acheteur (ECDH).",
-    "story.trust3": "Limites honnêtes : vous devez vous connecter une fois pour livrer les clés (remise seuil/KMS automatique : feuille de route), et les litiges IP ne sont pas encore automatisés — voir Confiance & Sécurité.",
+    "story.trust3": "Périmètre actuel : vous devez vous connecter une fois pour livrer les clés (remise seuil/KMS automatique : feuille de route), et les litiges IP ne sont pas encore automatisés — voir Confiance & Sécurité.",
   },
   zh: {
     "story.eyebrow": "为什么选择 IDEA MARKETPLACE",
@@ -64,7 +64,7 @@ export const v24 = {
     "story.flow3Body": "用 Zama FHE 加密出价。竞争对手、卖家和链都看不到你的估值。",
     "story.flow4Title": "4 · 托管与解锁",
     "story.flow4Body": "赢家通过托管结算（95/5），输家收回抵押，3 级通过包裹密钥交付开启。",
-    "story.buyersTitle": "谁先购买（目标客群——不虚构 traction）",
+    "story.buyersTitle": "优先目标客群",
     "story.buyer1Title": "AI 游戏工作室",
     "story.buyer1Body": "执行很快但需要差异化机制与世界观的工作室。它们保密地侦察概念，避免竞争对手复制方向。",
     "story.buyer2Title": "初创公司与产品团队",
@@ -74,7 +74,7 @@ export const v24 = {
     "story.trustTitle": "卖家为何可以在此上架",
     "story.trust1": "你的文档在浏览器中以 AES-256-GCM 加密；只有加盐哈希承诺与安全元数据上链。",
     "story.trust2": "买家付款前无法复制核心：每一级仅在链上付款后开启，密钥按买家包裹（ECDH）。",
-    "story.trust3": "诚实的限制：你必须上线一次交付包裹密钥（门限/KMS 自动释放为路线图），IP 争议尚未自动化——见信任与安全。",
+    "story.trust3": "当前范围：你必须上线一次交付包裹密钥（门限/KMS 自动释放为路线图），IP 争议尚未自动化——见信任与安全。",
   },
   vi: {
     "story.eyebrow": "Vì sao IDEA MARKETPLACE",
@@ -89,7 +89,7 @@ export const v24 = {
     "story.flow3Body": "Đặt giá mã hoá bằng Zama FHE. Đối thủ, người bán và chuỗi không thấy định giá của bạn.",
     "story.flow4Title": "4 · Escrow & mở khoá",
     "story.flow4Body": "Người thắng thanh toán qua escrow (95/5), người thua nhận lại ký quỹ, cấp 3 mở qua giao khoá bọc.",
-    "story.buyersTitle": "Ai mua trước (nhóm mục tiêu — không bịa traction)",
+    "story.buyersTitle": "Phân khúc khách hàng mục tiêu",
     "story.buyer1Title": "Studio game AI",
     "story.buyer1Body": "Studio thực thi nhanh nhưng cần cơ chế và thế giới khác biệt. Họ săn concept bí mật để đối thủ không sao chép hướng đi.",
     "story.buyer2Title": "Startup & đội sản phẩm",
@@ -99,6 +99,6 @@ export const v24 = {
     "story.trustTitle": "Vì sao người bán yên tâm niêm yết",
     "story.trust1": "Tài liệu mã hoá AES-256-GCM ngay trong trình duyệt của bạn; chỉ cam kết băm có salt và metadata an toàn lên chuỗi.",
     "story.trust2": "Người mua không sao chép được lõi trước khi trả tiền: mỗi cấp chỉ mở sau thanh toán on-chain, khoá bọc riêng từng người mua (ECDH).",
-    "story.trust3": "Giới hạn trung thực: bạn phải online một lần để giao khoá bọc (tự động threshold/KMS là roadmap), tranh chấp IP chưa tự động hoá — xem Trust & Security.",
+    "story.trust3": "Phạm vi hiện tại: bạn phải online một lần để giao khoá bọc (tự động threshold/KMS là roadmap), tranh chấp IP chưa tự động hoá — xem Trust & Security.",
   },
 } as const;
