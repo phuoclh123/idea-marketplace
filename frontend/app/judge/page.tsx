@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { EVIDENCE } from "@/lib/evidence";
 import { Reveal } from "@/components/Motion";
+import PrivacyDiagram from "@/components/PrivacyDiagram";
 
 /** Judge tour (V2.5): 60 seconds, no wallet. Four steps over the real
  *  evidence run (idea #87, auction #100): problem, three sealed bids,
@@ -84,9 +85,13 @@ export default function Judge() {
             <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaTry")}</Link>
             <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaAuctions")}</Link>
           </div>
+          <p className="mt-5 rounded-xl border border-[#344158] bg-[#111827] px-4 py-3 text-xs leading-relaxed text-[#A5B1C2]"><b className="text-white">{t("cusdc.scopeTitle")}:</b> {t("cusdc.scopeBody")}</p>
           <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">
             {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
           </p>
+        </Reveal>
+        <Reveal className={card}>
+          <PrivacyDiagram compact />
         </Reveal>
       </div>
     </div>

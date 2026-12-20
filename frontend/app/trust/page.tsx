@@ -71,6 +71,10 @@ export default function Trust() {
           <h2 className="text-base font-extrabold text-white">{t("trust.embeddedTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-400">{t("trust.embeddedBody")}</p>
         </section>
+        <section className="glass card rounded-3xl p-5 sm:p-6">
+          <h2 className="text-base font-extrabold text-white">{t("cusdc.scopeTitle")}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">{t("cusdc.scopeBody")}</p>
+        </section>
         {SECTIONS[lang].map((s) => (
           <section key={s.title} className="glass card rounded-3xl p-5 sm:p-6">
             <h2 className="text-base font-extrabold text-white">{s.title}</h2>

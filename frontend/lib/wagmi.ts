@@ -20,7 +20,7 @@ const rpcUrls = [
 ].filter((u, i, a): u is string => Boolean(u) && a.indexOf(u) === i);
 const transports = {
   [bscTestnet.id]: fallback(
-    rpcUrls.map((url) => http(url, { retryCount: 3, retryDelay: 800, timeout: 10_000 })),
+    rpcUrls.map((url) => http(url, { retryCount: 1, retryDelay: 400, timeout: 4_000 })),
     { rank: false },
   ),
 };

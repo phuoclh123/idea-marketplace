@@ -51,15 +51,15 @@ export default function Auctions() {
 
   const auctionId = selectedId === null ? "" : String(selectedId);
   const idValid = selectedId !== null && selectedId > 0;
-  const { data: nextAuctionId } = useReadContract({
+  const { data: nextAuctionId, isError: nextError, refetch: refetchNext } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "nextAuctionId",
-    query: { enabled: CONTRACTS_DEPLOYED, retry: 3, retryDelay: 1500, refetchInterval: 30_000 },
+    query: { enabled: CONTRACTS_DEPLOYED, retry: 2, retryDelay: 800, refetchInterval: 30_000 },
   });
   const totalAuctions = nextAuctionId !== undefined ? Number(nextAuctionId) - 1 : null;
   const listIds = totalAuctions ? Array.from({ length: Math.min(totalAuctions, 50) }, (_, i) => i + 1) : [];
   const { data: auctionList, isLoading: listLoading, isError: listError, refetch: refetchList } = useReadContracts({
     contracts: listIds.map((n) => ({ address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction" as const, args: [BigInt(n)] })),
-    query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
+    query: { enabled: CONTRACTS_DEPLOYED && listIds.length > 0, retry: 2, retryDelay: 800, placeholderData: keepPreviousData },
   });
   const listRows = listIds.map((n, i) => ({ id: n, data: auctionList?.[i]?.result as undefined | { ideaId: bigint; seller: string; endTime: bigint; collateral: bigint; reserveCents: bigint; closed: boolean; settled: boolean; bidderCount: bigint } }))
     .filter((r) => r.data && r.data.seller !== "0x0000000000000000000000000000000000000000");
@@ -69,7 +69,7 @@ export default function Auctions() {
   const { data: auction, isLoading, isError, refetch } = useReadContract({
     address: AUCTION_ADDRESS, abi: auctionAbi, functionName: "getAuction",
     args: [idValid ? BigInt(auctionId) : 0n],
-    query: { enabled: CONTRACTS_DEPLOYED && idValid, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
+    query: { enabled: CONTRACTS_DEPLOYED && idValid, retry: 2, retryDelay: 800, placeholderData: keepPreviousData },
   });
   const exists = auction && auction.seller !== "0x0000000000000000000000000000000000000000";
   const endMs = exists ? Number(auction.endTime) * 1000 : 0;
@@ -175,14 +175,14 @@ export default function Auctions() {
               ))}
             </div>
             <div className="mt-3">
-              {totalAuctions === null || listLoading ? (
+              {(totalAuctions === null && !nextError) || (listLoading && listRows.length === 0) ? (
                 <div className="grid gap-2" aria-label={t("auctions.loadingList")}>
                   {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
                   <p className="text-[13px] text-slate-500">{t("auctions.loadingList")}</p>
                 </div>
-              ) : listError ? (
+              ) : nextError || listError ? (
                 <ErrorState title={t("auctions.readErrorTitle")} body={t("auctions.readErrorBody")}
-                  action={<button onClick={() => refetchList()} className="btn-primary px-5 py-2.5 text-sm">{t("auctions.retry")}</button>} />
+                  action={<button onClick={() => { refetchNext(); refetchList(); }} className="btn-primary px-5 py-2.5 text-sm">{t("auctions.retry")}</button>} />
               ) : filteredRows.length === 0 ? (
                 <EmptyState title={t("auctions.emptyTitle")} body={listRows.length === 0 ? t("auctions.emptyBody") : t("auctions.filterEmpty")} />
               ) : (
