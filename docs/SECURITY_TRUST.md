@@ -16,7 +16,7 @@ Plaintext never goes on-chain and never reaches site servers.
 
 - Per-document random AES-256-GCM key + 96-bit IV via WebCrypto (`frontend/lib/crypto.ts`).
 - Ciphertext package v3 (no keys; upload API rejects key material) is pinned
-  to IPFS via Pinata when `PINATA_JWT` is configured (wallet-signed upload,
+  to IPFS via Lighthouse when `LIGHTHOUSE_API_KEY` is configured (Pinata fallback) (wallet-signed upload,
   JWT server-only); otherwise it falls back to the seller's local vault,
   labelled in the UI. Keys stay in a separate seller keystore with
   passphrase-wrapped recovery export/import. This is **not** production custody.

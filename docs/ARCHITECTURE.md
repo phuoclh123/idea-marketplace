@@ -32,7 +32,7 @@ The seller's document is encrypted in the browser with AES-256-GCM via WebCrypto
 
 Public metadata is deliberately limited to category, safe hook, format, and seller reputation signals. The core mechanism is never in public metadata.
 
-**Status (19/12/2026):** the ciphertext package v3 (document + media ciphertext, IVs, salt, manifest — no keys; the upload API rejects key material) is uploaded to IPFS via Pinata through a wallet-signed server route (`PINATA_JWT` server-only) and addressed by the on-chain `ipfs://` URI. Without storage configured it falls back to the seller's local vault, labelled in the UI. Keys live in a separate seller keystore.
+**Status (19/12/2026):** the ciphertext package v3 (document + media ciphertext, IVs, salt, manifest — no keys; the upload API rejects key material) is uploaded to IPFS via Lighthouse (Pinata fallback) through a wallet-signed server route (`LIGHTHOUSE_API_KEY` server-only) and addressed by the on-chain `ipfs://` URI. Without storage configured it falls back to the seller's local vault, labelled in the UI. Keys live in a separate seller keystore.
 
 ### Layer 2 — Confidential price discovery (Zama FHE)
 
@@ -110,7 +110,7 @@ Proven on BSC testnet on the current v2 contracts: evidence auction #99 ran the 
 ## Known limitations (explicit)
 
 1. **Settle is KMS-verified on-chain (v2).** `settle()` checks Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`); evidence in `hardening-v2-evidence.json`.
-2. **Ciphertext hosting depends on deployment config.** With `PINATA_JWT` set, packages are pinned to IPFS and buyers fetch by CID from any machine; without it, packages stay in the seller's local vault. Per-buyer wrapped-key delivery is live; automated threshold release is not.
+2. **Ciphertext hosting depends on deployment config.** With `LIGHTHOUSE_API_KEY` set, packages are pinned to IPFS and buyers fetch by CID from any machine; without it, packages stay in the seller's local vault. Per-buyer wrapped-key delivery is live; automated threshold release is not.
 3. **Payments are native tBNB, not a confidential token.** Bid amounts are FHE-encrypted; unlock payments, settlement, and collateral are public transfers. Confidential-token (cUSDT-style) settlement is planned once BSC-testnet token addresses are verified from official sources.
 4. **Winner-default path:** if the winner does not settle within 7 days, anyone can cancel with the same KMS proof — losers refund in full, winner collateral slashes to the seller.
 5. **`settleAuction` caller restriction** to the wired auction contract is enforced (see threat model).

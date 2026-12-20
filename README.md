@@ -140,7 +140,7 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 ## Honest limitations (MVP status)
 
 - **Settlement is KMS-verified on-chain (v2).** `settle()` verifies Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`). Winner must settle within 7 days or anyone can cancel: losers refund, winner collateral slashes to seller. Live evidence: `docs/hardening-v2-evidence.json`.
-- **Ciphertext storage:** package v3 (no keys inside) uploads to IPFS via Pinata when `PINATA_JWT` is configured on the deployment (free tier 1 GB, server-only secret, wallet-signed uploads); otherwise it falls back to the seller's local vault, labelled in the UI. Per-buyer wrapped-key delivery (ECDH P-256 + HKDF + AES-256-GCM, blob on-chain) and passphrase recovery backup are live; the seller must be online to deliver until threshold/KMS automated release ships.
+- **Ciphertext storage:** package v3 (no keys inside) uploads to IPFS via Lighthouse when `LIGHTHOUSE_API_KEY` is configured on the deployment (Pinata `PINATA_JWT` fallback; server-only secret, wallet-signed uploads); otherwise it falls back to the seller's local vault, labelled in the UI. Per-buyer wrapped-key delivery (ECDH P-256 + HKDF + AES-256-GCM, blob on-chain) and passphrase recovery backup are live; the seller must be online to deliver until threshold/KMS automated release ships.
 - **Payments are native tBNB, not a confidential token.** Bid *amounts* are FHE-encrypted, but unlock/settlement payments and collateral are public native-token transfers. Zama's official cUSDCMock (ERC-7984) mint + shield already works in the account menu (see `docs/CUSDC.md`); confidential-stablecoin settlement is the planned v3 step and is not yet live.
 - **Full lifecycle proven on testnet (v2):** 86 ideas / 99 auctions seeded, evidence auction #99 closed, KMS-revealed ($5,000 winner), settled and collateral refunded — tx hashes in `docs/hardening-v2-evidence.json`. Contract tests 8/8.
 - **Legal IP:** payment grants access and commercial rights under the deal terms recorded by the parties; the platform does not claim automatic global IP title transfer.
@@ -152,7 +152,7 @@ Measured FHE/mainnet cost table (gas from the auction #100 evidence run,
 USD scenarios, HCU estimate) and the full mainnet-readiness roadmap:
 `docs/MAINNET_READINESS.md`, also on the Trust and Judge pages.
 
-1. IPFS ciphertext pinning in production (`PINATA_JWT` server key; code live, local-vault fallback labelled), then dual-pin (second provider / Filecoin).
+1. IPFS ciphertext pinning in production (`LIGHTHOUSE_API_KEY` server key, Pinata fallback; code live, local-vault fallback labelled), then dual-pin (second provider / Filecoin).
 2. Confidential-token settlement (v3, cUSDC ERC-7984) so payment amounts are encrypted too — mint + shield already live, settlement not yet.
 3. Threshold/KMS automated key release (seller-online wrapped delivery is live).
 4. Dispute & escrow-hold terms, then independent audit + bug bounty on v3.

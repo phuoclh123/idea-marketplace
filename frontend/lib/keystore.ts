@@ -4,7 +4,7 @@
 // - CIPHERTEXT PACKAGE (v3): document + media ciphertext, IVs, salt and the
 //   public manifest. Contains NO keys (the upload API rejects packages that
 //   contain key material). Stored on IPFS via Pinata when the deployment has
-//   PINATA_JWT configured (server-only secret, wallet-signed upload), so a
+//   LIGHTHOUSE_API_KEY / PINATA_JWT configured (server-only secret, wallet-signed upload), so a
 //   buyer on another machine can fetch it by CID. Without storage configured
 //   it falls back to the seller's browser local vault, labelled as such.
 // - KEYS: per-level AES keys stay in the seller's browser keystore, keyed by
@@ -101,9 +101,9 @@ async function sha256Hex(text: string): Promise<string> {
 export const uploadMessage = (sha256: string, ts: number) =>
   `IDEA MARKETPLACE ciphertext upload\nsha256:${sha256}\nts:${ts}`;
 
-/** Upload the ciphertext package to IPFS (Pinata) through our API route.
+/** Upload the ciphertext package to IPFS (Lighthouse/Pinata) through our API route.
  *  The wallet signature proves the uploader controls a wallet and binds the
- *  exact package hash; the Pinata JWT never reaches the browser. Falls back
+ *  exact package hash; provider keys never reach the browser. Falls back
  *  to the local vault when storage is not configured or upload fails. */
 export async function storeCiphertextPackage(
   pkg: SealedPackageV3,
@@ -133,6 +133,8 @@ const IPFS_GATEWAYS = [
   "https://gateway.pinata.cloud/ipfs/",
   "https://ipfs.io/ipfs/",
   "https://dweb.link/ipfs/",
+  "https://w3s.link/ipfs/",
+  "https://nftstorage.link/ipfs/",
 ];
 
 /** Fetch a ciphertext package from wherever its on-chain URI points.

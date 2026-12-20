@@ -1,14 +1,16 @@
-// Ciphertext package upload -> IPFS (Pinata), server-side only.
+// Ciphertext package upload -> IPFS (Lighthouse primary, Pinata fallback),
+// server-side only.
 //
 // Security model:
 // - The package is AES-256-GCM ciphertext + IVs + salt + manifest. It must
 //   contain NO key material: any "keyB64" field is rejected outright.
 // - Upload requires a wallet signature over the package SHA-256 + timestamp
 //   (EIP-191), so anonymous quota abuse is attributable and rate-limited
-//   per wallet address. The Pinata JWT (PINATA_JWT) stays on the server.
-// - Without PINATA_JWT the route returns 501 and the client falls back to
-//   the seller's local vault, labelled honestly in the UI.
-// Free tier: Pinata 1 GB / 500 files / 10 GB bandwidth, no card required.
+//   per wallet address. Provider keys (LIGHTHOUSE_API_KEY / PINATA_JWT)
+//   stay on the server and never reach the browser.
+// - Without any provider key the route returns 501 and the client falls
+//   back to the seller's local vault, labelled honestly in the UI.
+// Free tiers: Lighthouse 5 GB trial / Pinata 1 GB, no card required.
 import { createHash } from "node:crypto";
 import { recoverMessageAddress } from "viem";
 
@@ -26,13 +28,19 @@ function rateLimited(address: string): boolean {
   return list.length > 20; // 20 uploads/hour/wallet
 }
 
+function provider() {
+  if (process.env.LIGHTHOUSE_API_KEY) return "lighthouse-ipfs";
+  if (process.env.PINATA_JWT) return "pinata-ipfs";
+  return null;
+}
+
 export async function GET() {
-  return Response.json({ configured: Boolean(process.env.PINATA_JWT), provider: "pinata-ipfs" });
+  const p = provider();
+  return Response.json({ configured: Boolean(p), provider: p ?? "none" });
 }
 
 export async function POST(req: Request) {
-  const jwt = process.env.PINATA_JWT;
-  if (!jwt) return Response.json({ error: "storage-not-configured" }, { status: 501 });
+  if (!provider()) return Response.json({ error: "storage-not-configured" }, { status: 501 });
 
   let payload: { package?: string; sha256?: string; ts?: number; signature?: string };
   try { payload = await req.json(); } catch { return Response.json({ error: "bad-json" }, { status: 400 }); }
@@ -60,6 +68,25 @@ export async function POST(req: Request) {
   if (rateLimited(address.toLowerCase()))
     return Response.json({ error: "rate-limited" }, { status: 429 });
 
+  // Lighthouse (primary): Kubo-compatible /api/v0/add, Bearer API key.
+  const lhKey = process.env.LIGHTHOUSE_API_KEY;
+  if (lhKey) {
+    const form = new FormData();
+    form.append("file", new Blob([body], { type: "application/json" }), `idea-ciphertext-${pkg.contentHash}.json`);
+    const res = await fetch(
+      "https://upload.lighthouse.storage/api/v0/add?cid-version=1&raw-leaves=true&pin=true",
+      { method: "POST", headers: { Authorization: `Bearer ${lhKey}` }, body: form },
+    );
+    if (!res.ok) return Response.json({ error: "pin-failed", status: res.status }, { status: 502 });
+    const text = await res.text();
+    let cid: string | undefined;
+    try { cid = (JSON.parse(text.trim().split("\n").pop() ?? "{}") as { Hash?: string }).Hash; } catch { /* handled below */ }
+    if (!cid) return Response.json({ error: "pin-failed" }, { status: 502 });
+    return Response.json({ uri: `ipfs://${cid}`, cid, provider: "lighthouse-ipfs" });
+  }
+
+  // Pinata (fallback).
+  const jwt = process.env.PINATA_JWT as string;
   const apiBase = process.env.PINATA_API_URL ?? "https://api.pinata.cloud";
   const form = new FormData();
   form.append("file", new Blob([body], { type: "application/json" }), `idea-ciphertext-${pkg.contentHash}.json`);

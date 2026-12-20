@@ -19,9 +19,9 @@ against the code in this repository. It deliberately does not claim more.
   (`frontend/app/api/ciphertext/route.ts`) rejects any package containing
   key material, requires an EIP-191 wallet signature over the package
   SHA-256 + timestamp, rate-limits per wallet, and pins to **IPFS via
-  Pinata** with a server-only `PINATA_JWT` (free tier 1 GB / 500 files).
+  Lighthouse** with a server-only `LIGHTHOUSE_API_KEY` (Pinata `PINATA_JWT` fallback).
   The on-chain `ciphertextURI` is then `ipfs://<CID>` and buyers fetch the
-  package from public gateways on any machine. Without `PINATA_JWT` the
+  package from public gateways on any machine. Without a provider key the
   package falls back to the seller's browser local vault
   (`local-vault://<contentHash>`), labelled honestly in the UI.
 - **Keys** live in a separate seller keystore (localStorage namespace
@@ -128,7 +128,7 @@ against the code in this repository. It deliberately does not claim more.
   disappears before publishing blocks document delivery (threshold/KMS
   key-release remains roadmap, not implemented).
 - Ciphertext package v3 (no keys inside) uploads to IPFS via Pinata when
-  `PINATA_JWT` is configured on the deployment; without it, listings fall
+  `LIGHTHOUSE_API_KEY` is configured on the deployment; without it, listings fall
   back to the seller's local vault, labelled in the UI. A single pinning
   account is a durability single point of failure until dual-pinning ships.
 - Settlement currency on testnet is tBNB at a fixed weiPerCent conversion,
