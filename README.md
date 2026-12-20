@@ -148,11 +148,16 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 
 ## Roadmap
 
-1. Threshold/KMS automated key release (seller-online wrapped delivery is live).
-2. Confidential-token settlement (wrap/transfer) so payment amounts are encrypted too.
-3. Dual-pin ciphertext (second IPFS provider / Filecoin) so a single pinning account is not a durability single point of failure.
-4. Private deal room (encrypted negotiation), licensing tiers — **planned, not yet implemented**.
-5. Idea bounties, idea journal, royalty marketplace, corporate subscriptions, agent API — **planned**.
+Measured FHE/mainnet cost table (gas from the auction #100 evidence run,
+USD scenarios, HCU estimate) and the full mainnet-readiness roadmap:
+`docs/MAINNET_READINESS.md`, also on the Trust and Judge pages.
+
+1. IPFS ciphertext pinning in production (`PINATA_JWT` server key; code live, local-vault fallback labelled), then dual-pin (second provider / Filecoin).
+2. Confidential-token settlement (v3, cUSDC ERC-7984) so payment amounts are encrypted too — mint + shield already live, settlement not yet.
+3. Threshold/KMS automated key release (seller-online wrapped delivery is live).
+4. Dispute & escrow-hold terms, then independent audit + bug bounty on v3.
+5. BSC mainnet launch when Zama Protocol is live on BSC mainnet.
+6. Private deal room (encrypted negotiation), licensing tiers, idea bounties, idea journal, royalty marketplace, corporate subscriptions, agent API — **planned, not yet implemented**.
 
 ## Security rules we hold
 

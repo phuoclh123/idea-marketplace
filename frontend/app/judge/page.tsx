@@ -4,6 +4,7 @@ import { useLang } from "@/lib/i18n";
 import { EVIDENCE } from "@/lib/evidence";
 import { Reveal } from "@/components/Motion";
 import PrivacyDiagram from "@/components/PrivacyDiagram";
+import MainnetReadiness from "@/components/MainnetReadiness";
 
 /** Judge tour (V2.5): 60 seconds, no wallet. Four steps over the real
  *  evidence run (idea #87, auction #100): problem, three sealed bids,
@@ -92,6 +93,9 @@ export default function Judge() {
         </Reveal>
         <Reveal className={card}>
           <PrivacyDiagram compact />
+        </Reveal>
+        <Reveal className={card}>
+          <MainnetReadiness />
         </Reveal>
       </div>
     </div>
