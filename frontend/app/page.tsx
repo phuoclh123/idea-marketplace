@@ -14,6 +14,7 @@ import { demoToListing } from "@/lib/listing";
 import { SkeletonCard } from "@/components/ui";
 import PrivacyDiagram from "@/components/PrivacyDiagram";
 import MarketStory from "@/components/MarketStory";
+import WhyCustomers from "@/components/WhyCustomers";
 import { HeroTreeVisual, Reveal } from "@/components/Motion";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, auctionAbi, registryAbi } from "@/lib/contracts";
 
@@ -152,8 +153,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- WHY CUSTOMERS (slim, under hero) ---------- */}
+      <Reveal className="mt-7"><WhyCustomers /></Reveal>
+
       {/* ---------- FEATURED ---------- */}
-      <Reveal className="mt-14">
+      <Reveal className="mt-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.trendingEyebrow")}</p>
