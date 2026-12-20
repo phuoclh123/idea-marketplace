@@ -89,17 +89,57 @@ export function CategoryIcon({ index, className = "h-6 w-6" }: { index: number; 
  * preview). `variant` adds a small abstract motif for the gallery.
  */
 export default function CategoryArt({
-  index, seed = 0, variant = 0, className = "", label, compact = false, showCategory = true, large = false,
-}: { index: number; seed?: number; variant?: number; className?: string; label?: string; compact?: boolean; showCategory?: boolean; large?: boolean }) {
+  index, seed = 0, variant = 0, className = "", label, compact = false, showCategory = true, large = false, small = false, isDemo = false, centered = false,
+}: { index: number; seed?: number; variant?: number; className?: string; label?: string; compact?: boolean; showCategory?: boolean; large?: boolean; small?: boolean; isDemo?: boolean; centered?: boolean }) {
   const { lang, t } = useLang();
   const art = categoryArt(index);
   const name = categoryName(index, lang);
+
+  // Small grid (sample B, chosen 2026-12-20): two equal 50/50 columns —
+  // left category name + #id · sealed + DEMO stacked and vertically
+  // centred, right icon centred in its half, hairline divider between.
+  // The large-grid editorial layout (faint number, bottom-left name)
+  // unbalanced the 112px frame, so it is not reused here.
+  if (small) {
+    return (
+      <div className={`relative overflow-hidden bg-[#0E1626] ${className}`} role="img" aria-label={label ?? name ?? t("art.ariaFallback")}>
+        <div
+          className="absolute inset-0 transition duration-300 group-hover:brightness-125"
+          style={{ background: `linear-gradient(115deg, transparent 56%, ${hexGlow(art.from, 0.3)} 56.2%, ${hexGlow(art.to, 0.2)})` }}
+        />
+        <div className="absolute inset-0 grid grid-cols-2">
+          <div className="flex min-w-0 flex-col justify-center gap-2 px-[18px]">
+            {name && <span className="line-clamp-2 text-[15px] font-extrabold leading-[1.3] text-slate-100">{name}</span>}
+            <span className="whitespace-nowrap font-mono text-[11px] tracking-[.03em] text-[#7E8CA3]">
+              #{seed} · <span className="uppercase">{t("card.sealed")}</span>
+            </span>
+            {isDemo && (
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-gold/45 bg-gold/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.08em] text-gold">
+                <span className="h-[5px] w-[5px] rounded-full bg-gold" /> {t("ui.demo")}
+              </span>
+            )}
+          </div>
+          <div className="relative flex items-center justify-center">
+            <span aria-hidden className="absolute bottom-[18px] left-0 top-[18px] w-px bg-gradient-to-b from-transparent via-[#344158] to-transparent" />
+            <div
+              className="transition duration-300 group-hover:scale-105"
+              style={{ filter: `drop-shadow(0 8px 18px ${hexGlow(art.from, 0.6)})` }}
+            >
+              <CategoryIcon index={index} className="h-[52px] w-[52px]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`relative overflow-hidden bg-[#0E1626] ${className}`} role="img" aria-label={label ?? name ?? t("art.ariaFallback")}>
-      {/* diagonal category wash, editorial split at 56% */}
+      {/* diagonal category wash, editorial split at 56% (42% in the
+          small list thumb so the wash covers the tile evenly) */}
       <div
         className="absolute inset-0 transition duration-300 group-hover:brightness-125"
-        style={{ background: `linear-gradient(115deg, transparent 56%, ${hexGlow(art.from, 0.3)} 56.2%, ${hexGlow(art.to, 0.2)})` }}
+        style={{ background: `linear-gradient(115deg, transparent ${centered ? 42 : 56}%, ${hexGlow(art.from, 0.3)} ${centered ? 42.2 : 56.2}%, ${hexGlow(art.to, 0.2)})` }}
       />
       {!compact && seed > 0 && (
         <span aria-hidden className={`absolute left-3.5 top-0 select-none font-extrabold leading-none tracking-tighter text-white/[.055] ${large ? "text-[7.5rem]" : "text-[4.75rem]"}`}>
@@ -130,10 +170,10 @@ export default function CategoryArt({
         </span>
       )}
       <div
-        className={`absolute top-1/2 -translate-y-1/2 transition duration-300 group-hover:scale-105 ${compact ? "right-3" : large ? "right-14" : "right-7"}`}
+        className={`absolute top-1/2 -translate-y-1/2 transition duration-300 group-hover:scale-105 ${centered ? "left-1/2 -translate-x-1/2" : compact ? "right-3" : large ? "right-14" : "right-7"}`}
         style={{ filter: `drop-shadow(0 10px 22px ${hexGlow(art.from, 0.65)})` }}
       >
-        <CategoryIcon index={index} className={compact ? "h-9 w-9" : large ? "h-32 w-32" : "h-20 w-20"} />
+        <CategoryIcon index={index} className={centered ? "h-[26px] w-[26px]" : compact ? "h-9 w-9" : large ? "h-32 w-32" : "h-20 w-20"} />
       </div>
     </div>
   );

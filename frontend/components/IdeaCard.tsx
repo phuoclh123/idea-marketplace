@@ -37,9 +37,11 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
         <CategoryArt
           index={listing.categoryIndex}
           seed={listing.id}
+          small={compact}
+          isDemo={listing.isDemo}
           className={compact ? "h-28 w-full" : "h-[160px] w-full"}
         />
-        {listing.isDemo && (
+        {!compact && listing.isDemo && (
           <span className="absolute right-3 top-3">
             <DemoBadge />
           </span>

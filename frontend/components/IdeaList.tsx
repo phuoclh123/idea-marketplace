@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import CategoryArt from "./CategoryArt";
+import CategoryArt, { categoryArt } from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
 import type { Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
@@ -106,8 +106,11 @@ export default function IdeaList({
                   aria-label={t("card.viewAria", { id: l.id })}>
                   <td className="max-w-[235px] px-4 py-2.5">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border border-[#273247]">
-                        <CategoryArt index={l.categoryIndex} seed={l.id} compact className="h-full w-full" />
+                      <span
+                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border"
+                        style={{ borderColor: categoryArt(l.categoryIndex).glow }}
+                      >
+                        <CategoryArt index={l.categoryIndex} seed={l.id} compact centered className="h-full w-full" />
                       </span>
                       <span className="min-w-0">
                         <span className="flex items-center gap-2">
