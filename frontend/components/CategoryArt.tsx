@@ -1,15 +1,37 @@
 "use client";
+import { useId } from "react";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 
 /**
- * Category identity is the stroke icon only — one neutral violet/gray palette
- * for every category. `from`/`to`/`glow` are kept (other pages read them) but
- * now always resolve to the design-system violet/gray, never per-category hues.
+ * Category identity: one restrained jewel-tone gradient per category
+ * (from -> to), shared by the homepage tiles, Explore filters, Submit
+ * picker and idea thumbnails so a category reads the same everywhere.
+ * Saturation stays moderate against the navy surface — colour identifies,
+ * it does not shout.
  */
-const ART_FROM = "#8B7CF6";
-const ART_TO = "#A5B1C2";
-const ART_GLOW = "rgba(139,124,246,0.12)";
+const CATEGORY_PALETTES: [string, string][] = [
+  ["#8B7CF6", "#22D3EE"], // AI & Emerging Technology — violet -> cyan
+  ["#22D3EE", "#3B82F6"], // Blockchain & Web3 — cyan -> blue
+  ["#F472B6", "#A78BFA"], // Gaming & Entertainment — pink -> violet
+  ["#818CF8", "#38BDF8"], // Space & Deep Science — indigo -> sky
+  ["#FB7185", "#FB923C"], // Healthcare & Biotechnology — rose -> orange
+  ["#FBBF24", "#F97316"], // Industry & Manufacturing — amber -> orange
+  ["#34D399", "#22D3EE"], // Agriculture & Ocean Economy — emerald -> cyan
+  ["#FACC15", "#34D399"], // Finance & Banking — gold -> emerald
+  ["#E879F9", "#8B7CF6"], // Creator Economy & Media — fuchsia -> violet
+  ["#38BDF8", "#818CF8"], // Education & Knowledge — sky -> indigo
+  ["#2DD4BF", "#38BDF8"], // Smart City & Infrastructure — teal -> sky
+  ["#FB923C", "#FACC15"], // Consumer Products & Lifestyle — coral -> amber
+  ["#A3E635", "#2DD4BF"], // Cybersecurity & Privacy — lime -> teal
+  ["#FB923C", "#F43F5E"], // Aerospace & Defense — orange -> rose
+  ["#E879F9", "#FBBF24"], // Crazy Ideas — fuchsia -> amber
+];
+
+function hexGlow(hex: string, alpha: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
 
 const CATEGORY_PATHS: string[] = [
   "M9 9h6v6H9zM5 5h14v14H5zM12 2v3M12 19v3M2 12h3M19 12h3", // AI cpu
@@ -30,7 +52,10 @@ const CATEGORY_PATHS: string[] = [
 ];
 
 export const CATEGORY_ART: { from: string; to: string; glow: string; path: string }[] =
-  CATEGORY_PATHS.map((path) => ({ from: ART_FROM, to: ART_TO, glow: ART_GLOW, path }));
+  CATEGORY_PATHS.map((path, i) => {
+    const [from, to] = CATEGORY_PALETTES[i % CATEGORY_PALETTES.length];
+    return { from, to, glow: hexGlow(from, 0.35), path };
+  });
 
 export function categoryArt(index: number) {
   return CATEGORY_ART[index] ?? CATEGORY_ART[0];
@@ -38,26 +63,35 @@ export function categoryArt(index: number) {
 
 export function CategoryIcon({ index, className = "h-6 w-6" }: { index: number; className?: string }) {
   const art = categoryArt(index);
+  const gid = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke={`url(#cat-${gid})`} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <defs>
+        <linearGradient id={`cat-${gid}`} x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={art.from} />
+          <stop offset="100%" stopColor={art.to} />
+        </linearGradient>
+      </defs>
       <path d={art.path} />
     </svg>
   );
 }
 
 /**
- * Neutral abstract thumbnail for a sealed idea: flat card→elevated background,
- * fine line motif, category icon in a bordered frame. No per-category color,
- * no glow, no lock medallion. `variant` changes the motif for the gallery.
+ * Abstract thumbnail for a sealed idea: navy background washed with the
+ * category gradient, fine line motif, gradient category icon in a glowing
+ * frame. `variant` changes the motif for the gallery.
  */
 export default function CategoryArt({
   index, seed = 0, variant = 0, className = "", label, compact = false,
 }: { index: number; seed?: number; variant?: number; className?: string; label?: string; compact?: boolean }) {
   const { lang, t } = useLang();
+  const art = categoryArt(index);
   const rot = ((seed * 37) % 24) - 12;
   return (
     <div className={`relative overflow-hidden ${className}`} role="img" aria-label={label ?? categoryName(index, lang) ?? t("art.ariaFallback")}>
-      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #141B2B 0%, #1B2435 100%)" }} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, #141B2B 0%, #1B2435 55%, ${hexGlow(art.from, 0.16)} 130%)` }} />
+      <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-60 blur-2xl transition duration-300 group-hover:opacity-100" style={{ background: hexGlow(art.from, 0.22) }} />
       <div className="grid-pattern absolute inset-0 opacity-70" />
       <svg viewBox="0 0 320 180" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
         <g transform={`rotate(${rot} 160 90)`}>
@@ -94,8 +128,15 @@ export default function CategoryArt({
         )}
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`flex ${compact ? "h-11 w-11 rounded-xl" : "h-[4.5rem] w-[4.5rem] rounded-2xl"} items-center justify-center border border-border-strong bg-surface text-accent-soft transition duration-300 group-hover:border-accent/50`}>
-          <CategoryIcon index={index} className={compact ? "h-6 w-6" : "h-9 w-9"} />
+        <div
+          className={`flex ${compact ? "h-12 w-12 rounded-xl" : "h-[4.5rem] w-[4.5rem] rounded-2xl"} items-center justify-center border backdrop-blur-sm transition duration-300 group-hover:scale-105`}
+          style={{
+            background: `linear-gradient(135deg, ${hexGlow(art.from, 0.18)}, ${hexGlow(art.to, 0.1)})`,
+            borderColor: hexGlow(art.from, 0.45),
+            boxShadow: `0 8px 28px -8px ${hexGlow(art.from, 0.55)}`,
+          }}
+        >
+          <CategoryIcon index={index} className={compact ? "h-7 w-7" : "h-10 w-10"} />
         </div>
       </div>
     </div>

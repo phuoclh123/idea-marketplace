@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useReadContract } from "wagmi";
 import IdeaCard from "@/components/IdeaCard";
 import IdeaList, { ViewModeToggle, type ListSortColumn, type ViewMode } from "@/components/IdeaList";
-import { CategoryIcon } from "@/components/CategoryArt";
+import { CategoryIcon, categoryArt } from "@/components/CategoryArt";
 import { CATEGORIES, categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 import { useListings } from "@/components/useListings";
@@ -189,16 +189,27 @@ export default function Home() {
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.categoriesEyebrow")}</p>
         <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.categoriesTitle")}</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {CATEGORIES.map((c, i) => (
+          {CATEGORIES.map((c, i) => {
+            const art = categoryArt(i);
+            return (
             <Link key={c} href={`/explore?cat=${i}`}
-              className="group min-w-0 rounded-2xl border border-[#273247] bg-[#141B2B] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#344158]">
-              <span className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#273247] bg-[#1A2338] text-[#B7A6FF]">
-                <CategoryIcon index={i} className="h-6 w-6" />
+              style={{ ["--cat" as string]: art.from }}
+              className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--cat)]">
+              <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-0 blur-2xl transition duration-300 group-hover:opacity-100"
+                style={{ background: art.glow }} />
+              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border transition duration-300 group-hover:scale-105"
+                style={{
+                  background: `linear-gradient(135deg, ${art.from}2E, ${art.to}1A)`,
+                  borderColor: `${art.from}66`,
+                  boxShadow: `0 10px 30px -10px ${art.glow}`,
+                }}>
+                <CategoryIcon index={i} className="h-8 w-8" />
               </span>
-              <span className="mt-3 block text-sm font-semibold leading-snug text-white">{categoryName(i, lang)}</span>
-              <span className="mt-1 block text-xs font-medium text-[#B7A6FF] opacity-0 transition duration-200 group-hover:opacity-100">{t("home.categoryExplore")}</span>
+              <span className="relative mt-3 block text-sm font-semibold leading-snug text-white">{categoryName(i, lang)}</span>
+              <span className="relative mt-1 block text-xs font-medium opacity-0 transition duration-200 group-hover:opacity-100" style={{ color: art.to }}>{t("home.categoryExplore")}</span>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </Reveal>
 
