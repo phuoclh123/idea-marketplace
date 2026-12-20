@@ -176,6 +176,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
   const [avatarError, setAvatarError] = useState("");
   const [draftName, setDraftName] = useState("");
   const [customizing, setCustomizing] = useState(false);
+  const [faucetOpen, setFaucetOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const customizeRef = useRef<HTMLDivElement>(null);
   // Opening Customize grows the menu past short viewports (1366x768 at
@@ -284,7 +285,14 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                   </div>
                   {copied === "fail" && <p className="mt-2 text-xs leading-relaxed text-amber-300" role="alert">{t("auth.copyFailed")}</p>}
                   {balance && balance.value < 5000000000000000n && (
-                    <div className="mt-3 rounded-[10px] border border-cyan-400/25 bg-cyan-400/[.07] p-3">
+                    <div className="mt-3 rounded-[10px] border border-cyan-400/25 bg-cyan-400/[.07]">
+                      <button type="button" onClick={() => setFaucetOpen(!faucetOpen)} aria-expanded={faucetOpen}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/[.06]">
+                        <span>{t("auth.faucetToggle")}</span>
+                        <span aria-hidden className={`shrink-0 text-[10px] transition-transform duration-200 ${faucetOpen ? "rotate-180" : ""}`}>▾</span>
+                      </button>
+                      {faucetOpen && (
+                      <div className="px-3 pb-3">
                       <p className="text-[11px] leading-relaxed text-cyan-100/90">{t("auth.faucetHint")}</p>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer"
@@ -296,6 +304,8 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                           {t("auth.faucetBot")}
                         </a>
                       </div>
+                      </div>
+                      )}
                     </div>
                   )}
                 </>

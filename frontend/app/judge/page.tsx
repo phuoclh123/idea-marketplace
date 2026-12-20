@@ -1,0 +1,94 @@
+"use client";
+import Link from "next/link";
+import { useLang } from "@/lib/i18n";
+import { EVIDENCE } from "@/lib/evidence";
+import { Reveal } from "@/components/Motion";
+
+/** Judge tour (V2.5): 60 seconds, no wallet. Four steps over the real
+ *  evidence run (idea #87, auction #100): problem, three sealed bids,
+ *  escrow settlement, try it. Losing amounts are never shown. */
+export default function Judge() {
+  const { t } = useLang();
+  const tx = EVIDENCE.txs;
+  const bids = [
+    { name: "Alice", hash: tx.bidder1, winner: false },
+    { name: "Charlie", hash: tx.bidder3, winner: false },
+    { name: "Bob", hash: tx.bidder2, winner: true },
+  ];
+  const card = "rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8";
+  const eyebrow = "text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]";
+  return (
+    <div className="mx-auto w-full max-w-[1100px] min-w-0">
+      <Reveal className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 sm:px-8">
+        <div className="grid-pattern absolute inset-0" aria-hidden />
+        <div className="relative">
+          <p className={eyebrow}>{t("judge.eyebrow")}</p>
+          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("judge.title")}</h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.sub")}</p>
+        </div>
+      </Reveal>
+
+      <div className="mt-6 space-y-6">
+        <Reveal className={card}>
+          <p className={eyebrow}>{t("judge.s1Time")}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s1Title")}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.s1Body")}</p>
+          <div className="mt-6 grid items-center gap-3 text-center text-sm font-medium text-white sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
+            <div className="rounded-xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.seller")}</div>
+            <span aria-hidden className="text-[#7E8CA3]">→</span>
+            <div className="rounded-xl border border-[#6D5BF0]/50 bg-[#1A2338] px-4 py-4">{t("judge.market")}</div>
+            <span aria-hidden className="text-[#7E8CA3]">→</span>
+            <div className="rounded-xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.buyer")}</div>
+          </div>
+        </Reveal>
+
+        <Reveal className={card}>
+          <p className={eyebrow}>{t("judge.s2Time")}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s2Title")}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">
+            {t("judge.s2Body", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {bids.map((b) => (
+              <div key={b.name} className={`rounded-xl border px-4 py-5 ${b.winner ? "border-emerald-400/40 bg-emerald-400/[.06]" : "border-[#344158] bg-[#111827]"}`}>
+                <p className="text-sm font-semibold text-white">{b.name}</p>
+                <p className={`mt-2 font-mono text-xl ${b.winner ? "text-emerald-300" : "text-[#7E8CA3]"}`}>
+                  {b.winner ? "$5,000" : "••••••"}
+                </p>
+                <p className="mt-1 text-xs text-[#A5B1C2]">{b.winner ? t("judge.winner") : t("judge.sealed")}</p>
+                <a href={`https://testnet.bscscan.com/tx/${b.hash}`} target="_blank" rel="noreferrer"
+                  className="mt-3 inline-block text-xs text-[#B7A6FF] underline-offset-4 transition hover:underline">
+                  {t("judge.viewTx")}
+                </a>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal className={card}>
+          <p className={eyebrow}>{t("judge.s3Time")}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s3Title")}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.s3Body")}</p>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <a href={`https://testnet.bscscan.com/tx/${tx.settle}`} target="_blank" rel="noreferrer" className="text-[#B7A6FF] underline-offset-4 transition hover:underline">{t("judge.settleTx")}</a>
+            <a href={`https://testnet.bscscan.com/tx/${tx.refund_bidder1}`} target="_blank" rel="noreferrer" className="text-[#B7A6FF] underline-offset-4 transition hover:underline">{t("judge.refundTx")}</a>
+          </div>
+        </Reveal>
+
+        <Reveal className={card}>
+          <p className={eyebrow}>{t("judge.s4Time")}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s4Title")}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.s4Body")}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/evidence" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("judge.ctaEvidence")}</Link>
+            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaTry")}</Link>
+            <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaAuctions")}</Link>
+          </div>
+          <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">
+            {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
+          </p>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
