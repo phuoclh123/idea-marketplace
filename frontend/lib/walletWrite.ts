@@ -22,6 +22,7 @@ export type WriteParams = {
   functionName: string;
   args?: readonly unknown[];
   value?: bigint;
+  gas?: bigint;
 };
 
 async function discoverProviders(): Promise<Discovered[]> {
@@ -91,14 +92,16 @@ export function useWalletWrite() {
   const { writeContractAsync } = useWriteContract();
   const [isPending, setIsPending] = useState(false);
 
-  const write = useCallback(async (params: WriteParams): Promise<Hash> => {
+  const write = useCallback(async (params: WriteParams, expectedAddress?: string): Promise<Hash> => {
     setIsPending(true);
     try {
-      const isEmbedded = connector?.id?.startsWith("io.privy.wallet");
-      if (!address || isEmbedded) {
+      const signer = expectedAddress || address;
+      const isEmbedded = connector?.id?.startsWith("io.privy.wallet")
+        && (!signer || !address || signer.toLowerCase() === address.toLowerCase());
+      if (!signer || isEmbedded) {
         return await writeContractAsync(params as never);
       }
-      const provider = await providerFor(address);
+      const provider = await providerFor(signer);
       if (!provider) {
         // No injected provider controls the displayed account: stale Privy
         // session. Surface a clear, actionable error instead of raw 4100.
@@ -107,7 +110,7 @@ export function useWalletWrite() {
         throw err;
       }
       await ensureChain97(provider);
-      const client = createWalletClient({ account: address as Address, chain: bscTestnet, transport: custom(provider) });
+      const client = createWalletClient({ account: signer as Address, chain: bscTestnet, transport: custom(provider) });
       return await client.writeContract(params as never);
     } finally {
       setIsPending(false);

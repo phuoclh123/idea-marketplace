@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useAccount, useBalance, useConnect, useDisconnect, usePublicClient, useSwitchChain } from "wagmi";
-import { useWalletWrite } from "@/lib/walletWrite";
+import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { formatEther } from "viem";
 import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
@@ -123,33 +123,93 @@ function CusdcPanel({ wallet }: { wallet: string }) {
   const { write } = useWalletWrite();
   const publicClient = usePublicClient({ chainId: bscTestnet.id });
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
+  const [stepLabel, setStepLabel] = useState("");
+  const [open, setOpen] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const amount = 100_000_000n; // 100 tokens, 6 decimals
+  // Robust receipt wait: a single RPC hiccup while polling must not abort
+  // the 3-step flow with a generic error after the tx already landed.
+  async function waitReceipt(hash: `0x${string}`) {
+    const deadline = Date.now() + 120_000;
+    for (;;) {
+      try {
+        const receipt = await publicClient?.getTransactionReceipt({ hash });
+        if (receipt) {
+          if (receipt.status !== "success") throw new Error("reverted");
+          return receipt;
+        }
+      } catch (e) {
+        if (e instanceof Error && e.message === "reverted") throw e;
+        // receipt not found yet / RPC hiccup: keep polling until deadline
+      }
+      if (Date.now() > deadline) throw new Error("receipt timeout");
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
   async function mintAndShield() {
-    setState("working");
+    setState("working"); setErrorMsg("");
+    let currentStep = t("auth.cusdcStepMint");
     try {
+      if (!publicClient) throw new Error("no rpc client");
+      const viewAbi = [
+        { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
+        { type: "function", name: "allowance", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "uint256" }] },
+      ] as const;
+      // Resume-friendly: skip steps already done on-chain, so a failure
+      // mid-flow (rejected popup, RPC timeout) can simply be retried.
+      const balance = await publicClient.readContract({ address: USDC_MOCK, abi: viewAbi, functionName: "balanceOf", args: [wallet as `0x${string}`] });
+      const allowance = await publicClient.readContract({ address: USDC_MOCK, abi: viewAbi, functionName: "allowance", args: [wallet as `0x${string}`, CUSDC_MOCK] });
       const steps = [
-        { address: USDC_MOCK, abi: erc20MintAbi, functionName: "mint", args: [wallet, amount] },
-        { address: USDC_MOCK, abi: erc20MintAbi, functionName: "approve", args: [CUSDC_MOCK, amount] },
-        { address: CUSDC_MOCK, abi: wrapAbi, functionName: "wrap", args: [wallet, amount] },
+        ...(balance < amount ? [{ key: "auth.cusdcStepMint", address: USDC_MOCK, abi: erc20MintAbi, functionName: "mint", args: [wallet, amount] }] : []),
+        ...(allowance < amount ? [{ key: "auth.cusdcStepApprove", address: USDC_MOCK, abi: erc20MintAbi, functionName: "approve", args: [CUSDC_MOCK, amount] }] : []),
+        { key: "auth.cusdcStepWrap", address: CUSDC_MOCK, abi: wrapAbi, functionName: "wrap", args: [wallet, amount] },
       ] as const;
       for (const step of steps) {
-        const hash = await write(step as never);
-        const receipt = await publicClient?.waitForTransactionReceipt({ hash });
-        if (receipt && receipt.status !== "success") throw new Error("reverted");
+        currentStep = t(step.key);
+        setStepLabel(currentStep);
+        // Estimate gas through the marketplace RPC fallback instead of the
+        // wallet's own BSC-testnet RPC, whose estimate can fail even with
+        // plenty of tBNB. Buffer 30% for state changes between steps.
+        let gas: bigint | undefined;
+        for (let i = 0; i < 3 && gas === undefined; i++) {
+          try {
+            const est = await publicClient.estimateContractGas({
+              account: wallet as `0x${string}`, address: step.address,
+              abi: step.abi as never, functionName: step.functionName, args: step.args as never,
+            });
+            gas = (est * 130n) / 100n;
+          } catch { await new Promise((r) => setTimeout(r, 1500)); }
+        }
+        const hash = await write({ address: step.address, abi: step.abi, functionName: step.functionName, args: step.args, gas } as never, wallet);
+        await waitReceipt(hash);
       }
       setState("done");
-    } catch { setState("error"); }
+    } catch (e) {
+      const key = walletErrorKey(e);
+      const reason = key ? t(key) : (e instanceof Error ? e.message.slice(0, 180) : "");
+      setErrorMsg(t("auth.cusdcStepError", { step: currentStep }) + (reason ? ` ${reason}` : ""));
+      setState("error");
+    } finally { setStepLabel(""); }
   }
+  const expanded = open || state !== "idle";
   return (
-    <div className="mt-3 rounded-[10px] border border-violet-400/25 bg-violet-400/[.07] p-3">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-violet-200">{t("auth.cusdcTitle")}</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-violet-100/85">{t("auth.cusdcHint")}</p>
+    <div className="mt-3 rounded-[10px] border border-violet-400/25 bg-violet-400/[.07]">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={expanded}
+        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-violet-400/[.06]">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-violet-200">{t("auth.cusdcToggle")}</span>
+        <span aria-hidden className={`shrink-0 text-[10px] text-violet-200 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}>▾</span>
+      </button>
+      {expanded && (
+      <div className="px-3 pb-3">
+      <p className="text-[11px] leading-relaxed text-violet-100/85">{t("auth.cusdcHint")}</p>
       <button onClick={mintAndShield} disabled={state === "working"}
         className="mt-2 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
-        {state === "working" ? t("auth.cusdcWorking") : t("auth.cusdcMintWrap")}
+        {state === "working" ? `${t("auth.cusdcWorking")}${stepLabel ? ` (${stepLabel})` : ""}` : t("auth.cusdcMintWrap")}
       </button>
       {state === "done" && <p role="status" className="mt-2 text-[11px] font-semibold text-emerald-300">✓ {t("auth.cusdcDone")}</p>}
-      {state === "error" && <p role="alert" className="mt-2 text-[11px] font-semibold text-rose-300">{t("auth.cusdcError")}</p>}
+      {state === "error" && <p role="alert" className="mt-2 text-[11px] font-semibold leading-relaxed text-rose-300">{errorMsg || t("auth.cusdcError")}</p>}
+      </div>
+      )}
     </div>
   );
 }
