@@ -78,66 +78,62 @@ export function CategoryIcon({ index, className = "h-6 w-6" }: { index: number; 
 }
 
 /**
- * Abstract thumbnail for a sealed idea: navy background washed with the
- * category gradient, fine line motif, gradient category icon in a glowing
- * frame. `variant` changes the motif for the gallery.
+ * Editorial diagonal thumbnail for a sealed idea (sample 4, chosen
+ * 2026-12-20): navy field, a diagonal wash of the category gradient on
+ * the right, a large faint idea number top-left, the category name
+ * bottom-left and a large frameless gradient icon offset right.
+ * No orbit rings / grid — they read as visual noise at card size.
+ * `compact` (list rows, gallery thumbs) drops the number and name so
+ * nothing clips at small sizes; `showCategory=false` is for surfaces
+ * that already overlay their own category/sealed pills (detail, submit
+ * preview). `variant` adds a small abstract motif for the gallery.
  */
 export default function CategoryArt({
-  index, seed = 0, variant = 0, className = "", label, compact = false,
-}: { index: number; seed?: number; variant?: number; className?: string; label?: string; compact?: boolean }) {
+  index, seed = 0, variant = 0, className = "", label, compact = false, showCategory = true, large = false,
+}: { index: number; seed?: number; variant?: number; className?: string; label?: string; compact?: boolean; showCategory?: boolean; large?: boolean }) {
   const { lang, t } = useLang();
   const art = categoryArt(index);
-  const rot = ((seed * 37) % 24) - 12;
+  const name = categoryName(index, lang);
   return (
-    <div className={`relative overflow-hidden ${className}`} role="img" aria-label={label ?? categoryName(index, lang) ?? t("art.ariaFallback")}>
-      <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, #141B2B 0%, #1B2435 55%, ${hexGlow(art.from, 0.16)} 130%)` }} />
-      <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-60 blur-2xl transition duration-300 group-hover:opacity-100" style={{ background: hexGlow(art.from, 0.22) }} />
-      <div className="grid-pattern absolute inset-0 opacity-70" />
-      <svg viewBox="0 0 320 180" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <g transform={`rotate(${rot} 160 90)`}>
-          <ellipse cx="160" cy="90" rx="128" ry="46" fill="none" stroke="rgba(139,124,246,.32)" strokeWidth="1" strokeDasharray="4 7" />
-          <ellipse cx="160" cy="90" rx="92" ry="66" fill="none" stroke="#344158" strokeWidth="1" />
-          <circle cx="288" cy="90" r="3" fill="#8B7CF6" opacity="0.7" />
-          <circle cx="68" cy="90" r="2.5" fill="#718096" />
-        </g>
-        {/* fine corner ticks */}
-        <g stroke="#344158" strokeWidth="1.2" strokeLinecap="round">
-          <path d="M14 22v-8h8M298 14h8v8M306 158v8h-8M22 166h-8v-8" fill="none" />
-        </g>
-        {variant === 1 && (
-          <g>
-            {[0, 1, 2].map((i) => (
-              <rect key={i} x={198 + i * 10} y={36 + i * 26} width="84" height="18" rx="6"
-                fill="rgba(165,177,194,.04)" stroke="#344158" strokeWidth="1" />
-            ))}
-          </g>
-        )}
-        {variant === 2 && (
-          /* Abstract hash blocks only — no text inside artwork (it clips
-             under slice scaling and in thumbnails). */
-          <g>
-            {[0, 1, 2].map((row) => (
-              <g key={row}>
-                {Array.from({ length: 6 }).map((_, col) => (
-                  <rect key={col} x={216 + col * 13} y={44 + row * 24} width="9" height="9" rx="2"
-                    fill={(seed + row * 6 + col) % 3 === 0 ? "rgba(139,124,246,.55)" : "rgba(113,128,150,.28)"} />
-                ))}
-              </g>
-            ))}
-          </g>
-        )}
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div
-          className={`flex ${compact ? "h-12 w-12 rounded-xl" : "h-[4.5rem] w-[4.5rem] rounded-2xl"} items-center justify-center border backdrop-blur-sm transition duration-300 group-hover:scale-105`}
-          style={{
-            background: `linear-gradient(135deg, ${hexGlow(art.from, 0.18)}, ${hexGlow(art.to, 0.1)})`,
-            borderColor: hexGlow(art.from, 0.45),
-            boxShadow: `0 8px 28px -8px ${hexGlow(art.from, 0.55)}`,
-          }}
-        >
-          <CategoryIcon index={index} className={compact ? "h-7 w-7" : "h-10 w-10"} />
-        </div>
+    <div className={`relative overflow-hidden bg-[#0E1626] ${className}`} role="img" aria-label={label ?? name ?? t("art.ariaFallback")}>
+      {/* diagonal category wash, editorial split at 56% */}
+      <div
+        className="absolute inset-0 transition duration-300 group-hover:brightness-125"
+        style={{ background: `linear-gradient(115deg, transparent 56%, ${hexGlow(art.from, 0.3)} 56.2%, ${hexGlow(art.to, 0.2)})` }}
+      />
+      {!compact && seed > 0 && (
+        <span aria-hidden className={`absolute left-3.5 top-0 select-none font-extrabold leading-none tracking-tighter text-white/[.055] ${large ? "text-[7.5rem]" : "text-[4.75rem]"}`}>
+          {String(seed).padStart(2, "0")}
+        </span>
+      )}
+      {variant === 1 && (
+        <span aria-hidden className={`absolute flex flex-col gap-1.5 ${compact ? "bottom-3 left-3" : "bottom-16 left-6"}`}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="block h-[7px] rounded-full border border-[#344158] bg-white/[.04]" style={{ width: 44 - i * 9 }} />
+          ))}
+        </span>
+      )}
+      {variant === 2 && (
+        <span aria-hidden className={`absolute grid grid-cols-6 gap-[3px] ${compact ? "bottom-3 left-3" : "bottom-16 left-6"}`}>
+          {Array.from({ length: 18 }).map((_, i) => (
+            <span
+              key={i}
+              className="block h-[7px] w-[7px] rounded-[2px]"
+              style={{ background: (seed + i) % 3 === 0 ? hexGlow(art.from, 0.55) : "rgba(113,128,150,.28)" }}
+            />
+          ))}
+        </span>
+      )}
+      {!compact && showCategory && name && (
+        <span className="absolute bottom-5 left-5 max-w-[44%] text-[17px] font-extrabold leading-[1.3] text-slate-100">
+          {name}
+        </span>
+      )}
+      <div
+        className={`absolute top-1/2 -translate-y-1/2 transition duration-300 group-hover:scale-105 ${compact ? "right-3" : large ? "right-14" : "right-7"}`}
+        style={{ filter: `drop-shadow(0 10px 22px ${hexGlow(art.from, 0.65)})` }}
+      >
+        <CategoryIcon index={index} className={compact ? "h-9 w-9" : large ? "h-32 w-32" : "h-20 w-20"} />
       </div>
     </div>
   );

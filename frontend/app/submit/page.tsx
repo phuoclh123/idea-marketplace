@@ -476,7 +476,7 @@ export default function Submit() {
           </p>
           <article className="group glass overflow-hidden rounded-3xl shadow-card">
             <div className="relative">
-              <CategoryArt index={category ?? 0} seed={7} className="h-40 w-full" />
+              <CategoryArt index={category ?? 0} seed={7} showCategory={false} className="h-40 w-full" />
               <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {category === null ? t("submit.previewNotChosen") : categoryName(category, lang)}
               </span>

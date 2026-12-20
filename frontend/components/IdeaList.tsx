@@ -107,7 +107,7 @@ export default function IdeaList({
                   <td className="max-w-[235px] px-4 py-2.5">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border border-[#273247]">
-                        <CategoryArt index={l.categoryIndex} seed={l.id} className="h-full w-full" />
+                        <CategoryArt index={l.categoryIndex} seed={l.id} compact className="h-full w-full" />
                       </span>
                       <span className="min-w-0">
                         <span className="flex items-center gap-2">

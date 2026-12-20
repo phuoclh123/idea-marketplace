@@ -193,7 +193,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
         {/* ------- gallery + document ------- */}
         <div className="min-w-0">
           <div className="group glass relative overflow-hidden rounded-2xl shadow-card">
-            <CategoryArt index={idea.category} seed={Number(id)} variant={gallery} className="h-72 w-full sm:h-96" label={t("detail.artworkLabel", { id })} />
+            <CategoryArt index={idea.category} seed={Number(id)} variant={gallery} showCategory={false} large className="h-72 w-full sm:h-96" label={t("detail.artworkLabel", { id })} />
             <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-1.5">
               <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {categoryName(idea.category, lang)}
