@@ -11,13 +11,17 @@ const ROWS = [
   ["ECDH", "privacy.rowKeyData", "privacy.rowKeyWho", "privacy.rowKeyWhen", "#34D399"],
 ] as const;
 
-export default function PrivacyDiagram({ compact = false }: { compact?: boolean }) {
+export default function PrivacyDiagram({ compact = false, hideHeading = false }: { compact?: boolean; hideHeading?: boolean }) {
   const { t } = useLang();
   return (
     <div className={compact ? "" : "mt-6"}>
-      <h3 className="text-lg font-semibold text-white">{t("privacy.archTitle")}</h3>
-      <p className="mt-1 max-w-3xl text-sm text-[#A5B1C2]">{t("privacy.archSub")}</p>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-[#273247]">
+      {!hideHeading && (
+        <>
+          <h3 className="text-lg font-semibold text-white">{t("privacy.archTitle")}</h3>
+          <p className="mt-1 max-w-3xl text-sm text-[#A5B1C2]">{t("privacy.archSub")}</p>
+        </>
+      )}
+      <div className={`${hideHeading ? "mt-0" : "mt-4"} overflow-x-auto rounded-2xl border border-[#273247]`}>
         <table className="w-full min-w-[640px] border-collapse bg-[#141B2B] text-left text-sm">
           <thead>
             <tr className="border-b border-[#273247] text-[11px] font-semibold uppercase tracking-wider text-[#7E8CA3]">

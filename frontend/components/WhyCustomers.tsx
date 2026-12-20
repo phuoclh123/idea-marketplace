@@ -5,7 +5,17 @@ import { useLang } from "@/lib/i18n";
 /** Slim "Why there are customers" block under the hero (approved mock
  *  20/12/2026): idea owners who cannot execute, idea hunters who buy,
  *  pseudonymous reputation loop, one-line live proof strip. */
-export default function WhyCustomers() {
+export default function WhyCustomers({
+  ideas,
+  auctions,
+  statsError = false,
+  onRetryStats,
+}: {
+  ideas?: number | null;
+  auctions?: number | null;
+  statsError?: boolean;
+  onRetryStats?: () => void;
+} = {}) {
   const { t } = useLang();
   const cols = [
     {
@@ -81,6 +91,24 @@ export default function WhyCustomers() {
         <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[#D6DEE9]">
           {t("home.whyCustProofPre")}<b className="font-semibold text-white">{t("home.whyCustProofBold1")}</b>{t("home.whyCustProofMid")}<b className="font-semibold text-white">{t("home.whyCustProofBold2")}</b>{t("home.whyCustProofPost")}
         </p>
+        {(ideas !== undefined || auctions !== undefined) && (
+          <div className="flex shrink-0 items-center gap-5">
+            {([
+              [ideas, "home.mergedStatIdeas"],
+              [auctions, "home.mergedStatAuctions"],
+            ] as const).map(([value, labelKey]) => (
+              <div key={labelKey} className="text-center">
+                <p className="text-xl font-bold leading-none text-white">{value === null || value === undefined ? "…" : value}</p>
+                <p className="mt-1 whitespace-nowrap text-[11px] text-[#A5B1C2]">{t(labelKey)}</p>
+              </div>
+            ))}
+            {statsError && onRetryStats && (
+              <button type="button" onClick={onRetryStats} className="whitespace-nowrap text-[12px] font-semibold text-[#B7A6FF] underline-offset-4 hover:underline">
+                {t("home.statsRetry")}
+              </button>
+            )}
+          </div>
+        )}
         <Link href="/evidence" className="shrink-0 self-start whitespace-nowrap rounded-[9px] border border-[#344158] bg-[rgba(13,19,34,.6)] px-3.5 py-2 text-[12.5px] font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] sm:self-auto">
           {t("home.whyCustProofCta")}
         </Link>

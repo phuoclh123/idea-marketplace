@@ -3,7 +3,6 @@ import Link from "next/link";
 import CategoryArt from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
 import type { Listing } from "@/lib/listing";
-import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import BookmarkButton from "./BookmarkButton";
@@ -15,7 +14,7 @@ import BookmarkButton from "./BookmarkButton";
  * Pricing + actions are pinned with mt-auto so cards share one height per row.
  */
 export default function IdeaCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const { fmt } = useCurrency();
 
   const meta = [
@@ -49,14 +48,8 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
       </Link>
 
       <div className={`flex min-w-0 flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
-        {/* badge row: category (neutral) + status + deal type — max 3 */}
+        {/* badge row: status + deal type (category already on the thumbnail) */}
         <div className="flex min-w-0 items-center gap-1.5">
-          <span
-            className="min-w-0 truncate rounded-full border border-[#273247] bg-[#1A2338] px-2.5 py-1 text-[11px] font-medium text-[#A5B1C2]"
-            title={categoryName(listing.categoryIndex, lang)}
-          >
-            {categoryName(listing.categoryIndex, lang)}
-          </span>
           <span className="shrink-0">
             <StatusBadge status={listing.status} />
           </span>

@@ -115,15 +115,12 @@ export default function Nav() {
     <header className="sticky top-0 z-40">
       {/* Announcement bar */}
       <div className="border-b border-[#273247] bg-[#111827]">
-        <div className="mx-auto grid h-7 max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center px-3 text-[11px] text-[#A5B1C2] sm:px-4 sm:text-xs md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-6">
+        <div className="mx-auto grid h-7 max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center px-3 text-[11px] text-[#A5B1C2] sm:px-4 sm:text-xs md:grid-cols-[minmax(0,1fr)_auto] lg:px-6">
           <span className="flex min-w-0 items-center gap-1.5 truncate">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" aria-hidden />
             <span className="truncate">
               {t("nav.liveOn")} <b className="font-semibold text-[#F1F5F9]">BNB Smart Chain Testnet</b> · {t("nav.chain", { id: 97 })}
             </span>
-          </span>
-          <span className="hidden truncate px-4 text-center md:block">
-            {t("nav.bannerFhePre")} <b className="font-semibold text-[#F1F5F9]">Zama FHE</b> {t("nav.bannerFhePost")}
           </span>
           <span className="hidden truncate text-right md:block">{t("nav.testnetOnly")}</span>
         </div>

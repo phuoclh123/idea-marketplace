@@ -13,7 +13,6 @@ import { DEMO_IDEAS } from "@/lib/demoIdeas";
 import { demoToListing } from "@/lib/listing";
 import { SkeletonCard } from "@/components/ui";
 import PrivacyDiagram from "@/components/PrivacyDiagram";
-import MarketStory from "@/components/MarketStory";
 import WhyCustomers from "@/components/WhyCustomers";
 import { HeroTreeVisual, Reveal } from "@/components/Motion";
 import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, auctionAbi, registryAbi } from "@/lib/contracts";
@@ -84,19 +83,9 @@ export default function Home() {
       return next;
     });
   }, [liveIdeas, liveAuctions]);
-  const statsUpdatedAt = Math.max(ideaUpdatedAt || 0, auctionUpdatedAt || 0);
   const statsError = ideaErr || auctionErr;
   const shownIdeas = liveIdeas ?? cachedStats.ideas ?? null;
   const shownAuctions = liveAuctions ?? cachedStats.auctions ?? null;
-  const statSub = (live: number | null, shown: number | null, okKey: string) =>
-    live !== null ? t(okKey) : shown !== null ? t("rpc.cached") : t("rpc.retrying");
-
-  const stats: [string, string, string][] = [
-    [shownIdeas === null ? "…" : String(shownIdeas), t("home.statIdeas"), statSub(liveIdeas, shownIdeas, "home.statIdeasSub")],
-    [shownAuctions === null ? "…" : String(shownAuctions), t("home.statAuctions"), statSub(liveAuctions, shownAuctions, "home.statAuctionsSub")],
-    ["15", t("home.statCategories"), t("home.statCategoriesSub")],
-    ["95 / 5", t("home.statEscrow"), t("home.statEscrowSub")],
-  ];
 
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
@@ -136,7 +125,6 @@ export default function Home() {
             {([["Gaming", "home.popGaming"], ["Finance", "home.popFinance"], ["Crazy Ideas", "home.popCrazy"]] as const).map(([qTerm, labelKey]) => (
               <Link key={qTerm} href={`/explore?q=${encodeURIComponent(qTerm)}`} className="rounded-full border border-[#273247] bg-[#141B2B] px-3 py-1.5 font-medium text-[#A5B1C2] transition duration-200 hover:border-[#344158] hover:text-white">{t(labelKey)}</Link>
             ))}
-            <Link href="/submit" className="ml-1 font-semibold text-[#B7A6FF] underline-offset-4 transition hover:text-white hover:underline">{t("home.sealOwn")}</Link>
           </div>
         </div>
 
@@ -154,7 +142,14 @@ export default function Home() {
       </section>
 
       {/* ---------- WHY CUSTOMERS (slim, under hero) ---------- */}
-      <Reveal className="mt-7"><WhyCustomers /></Reveal>
+      <Reveal className="mt-7">
+        <WhyCustomers
+          ideas={shownIdeas}
+          auctions={shownAuctions}
+          statsError={Boolean(statsError)}
+          onRetryStats={() => { refetchIdeas(); refetchAuctions(); }}
+        />
+      </Reveal>
 
       {/* ---------- FEATURED ---------- */}
       <Reveal className="mt-7">
@@ -188,205 +183,95 @@ export default function Home() {
         )}
       </Reveal>
 
-      {/* ---------- CATEGORIES ---------- */}
-      <Reveal className="mt-16">
-        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.categoriesEyebrow")}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.categoriesTitle")}</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {/* ---------- CATEGORIES (chips) ---------- */}
+      <Reveal className="mt-12">
+        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.mergedCatEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.mergedCatTitle")}</h2>
+        <div className="mt-5 flex flex-wrap gap-2.5">
           {CATEGORIES.map((c, i) => {
             const art = categoryArt(i);
             return (
-            <Link key={c} href={`/explore?cat=${i}`}
-              style={{ ["--cat" as string]: art.from }}
-              className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--cat)]">
-              <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-0 blur-2xl transition duration-300 group-hover:opacity-100"
-                style={{ background: art.glow }} />
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border transition duration-300 group-hover:scale-105"
-                style={{
-                  background: `linear-gradient(135deg, ${art.from}2E, ${art.to}1A)`,
-                  borderColor: `${art.from}66`,
-                  boxShadow: `0 10px 30px -10px ${art.glow}`,
-                }}>
-                <CategoryIcon index={i} className="h-8 w-8" />
-              </span>
-              <span className="relative mt-3 block text-sm font-semibold leading-snug text-white">{categoryName(i, lang)}</span>
-              <span className="relative mt-1 block text-xs font-medium opacity-0 transition duration-200 group-hover:opacity-100" style={{ color: art.to }}>{t("home.categoryExplore")}</span>
-            </Link>
+              <Link key={c} href={`/explore?cat=${i}`}
+                className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#273247] bg-[#141B2B] py-2 pl-2.5 pr-4 text-sm font-medium text-[#D6DEE9] transition duration-200 hover:-translate-y-0.5 hover:text-white"
+                style={{ ["--cat" as string]: art.from }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = art.from; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = ""; }}>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border"
+                  style={{ background: `linear-gradient(135deg, ${art.from}2E, ${art.to}1A)`, borderColor: `${art.from}66` }}>
+                  <CategoryIcon index={i} className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">{categoryName(i, lang)}</span>
+              </Link>
             );
           })}
         </div>
       </Reveal>
 
-      {/* ---------- HOW IT WORKS + LAYERS ---------- */}
-      <Reveal className="mt-16 grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-        <div className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.howEyebrow")}</p>
-            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">{t("home.howTitle")}</h2>
-            <ol className="relative mt-8 space-y-7 before:absolute before:bottom-2 before:left-[21px] before:top-2 before:w-px before:bg-[#273247]">
-              {([
-                ["home.step1Title", "home.step1Body"],
-                ["home.step2Title", "home.step2Body"],
-                ["home.step3Title", "home.step3Body"],
-              ] as const).map(([titleKey, bodyKey], i) => (
-                <li key={titleKey} className="relative flex gap-4 pl-1">
-                  <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF] text-base font-semibold text-white">{i + 1}</span>
-                  <div className="min-w-0 pt-1"><h3 className="font-semibold text-white">{t(titleKey)}</h3><p className="mt-1 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p></div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.sealYourIdea")}</Link>
-              <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.seeAuctions")}</Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.layersEyebrow")}</p>
-          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">{t("home.layersTitle")}</h2>
-          <div className="mt-6 space-y-3">
-            {([
-              ["home.level0", "home.level0What", t("home.free"), "border-[#273247] bg-[#1A2338]"],
-              ["home.level1", "home.level1What", "≈ $0.10", "border-[#273247] bg-[#1A2338]"],
-              ["home.level2", "home.level2What", "$1 – $5", "border-[#273247] bg-[#1A2338]"],
-              ["home.level3", "home.level3What", t("home.sealedBidPrice"), "border-[#273247] bg-[#1A2338]"],
-            ] as const).map(([lvlKey, whatKey, price, cls]) => (
-              <div key={lvlKey} className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 ${cls}`}>
-                <span className="shrink-0 rounded-lg border border-[#273247] bg-[#0D1322] px-2.5 py-1 font-mono text-xs font-semibold text-white">{t(lvlKey)}</span>
-                <span className="min-w-0 flex-1 text-sm leading-snug text-[#D6DEE9]">{t(whatKey)}</span>
-                <span className="shrink-0 font-semibold text-white">{price}</span>
+      {/* ---------- ONE FLOW + LAYERED PRICING ---------- */}
+      <Reveal className="mt-12">
+        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.mergedFlowEyebrow")}</p>
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.mergedFlowTitle")}</h2>
+        <p className="mt-1.5 max-w-2xl text-sm text-[#A5B1C2]">{t("home.mergedFlowSub")}</p>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {([
+            ["home.mergedL0", "home.mergedL0Title", "home.mergedL0Body", "home.mergedL0Price", "home.mergedL0PriceSub"],
+            ["home.mergedL1", "home.mergedL1Title", "home.mergedL1Body", "home.mergedL1Price", "home.mergedL1PriceSub"],
+            ["home.mergedL2", "home.mergedL2Title", "home.mergedL2Body", "home.mergedL2Price", "home.mergedL2PriceSub"],
+            ["home.mergedL3", "home.mergedL3Title", "home.mergedL3Body", "home.mergedL3Price", "home.mergedL3PriceSub"],
+          ] as const).map(([lvlKey, titleKey, bodyKey, priceKey, priceSubKey], i) => (
+            <li key={lvlKey} className="relative flex min-w-0 flex-col rounded-2xl border border-[#273247] bg-[#141B2B] p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#B7A6FF]">{t(lvlKey)}</p>
+              <h3 className="mt-2.5 font-semibold text-white">{t(titleKey)}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
+              <div className="mt-4 border-t border-[#273247] pt-3.5">
+                <p className="font-semibold text-white">{t(priceKey)}</p>
+                <p className="mt-0.5 text-xs text-[#7E8CA3]">{t(priceSubKey)}</p>
               </div>
-            ))}
-          </div>
-          <p className="mt-5 text-[13px] leading-relaxed text-[#A5B1C2]">{t("home.layersNote")}</p>
-        </div>
-      </Reveal>
-
-
-      {/* ---------- WHY CREATORS / BUYERS ---------- */}
-      <Reveal className="mt-16">
-        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.whyEyebrow")}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.whyTitle")}</h2>
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          {([
-            ["home.whyCreatorsTitle", ["home.whyCreators1", "home.whyCreators2", "home.whyCreators3"], "/submit", "home.sellIdea"],
-            ["home.whyBuyersTitle", ["home.whyBuyers1", "home.whyBuyers2", "home.whyBuyers3"], "/hunter", "home.hunterCta"],
-          ] as const).map(([titleKey, bullets, href, ctaKey]) => (
-            <div key={titleKey} className="min-w-0 rounded-2xl border border-[#273247] bg-[#141B2B] p-6 transition duration-200 hover:border-[#344158] sm:p-7">
-              <h3 className="text-lg font-semibold text-white">{t(titleKey)}</h3>
-              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#A5B1C2]">
-                {bullets.map((b) => (
-                  <li key={b} className="flex gap-2.5">
-                    <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C5CFF]" />
-                    <span className="min-w-0">{t(b)}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href={href} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] mt-5">{t(ctaKey)}</Link>
-            </div>
+              {i < 3 && <span aria-hidden className="absolute -right-2.5 top-1/2 z-10 hidden -translate-y-1/2 text-[#46587A] lg:block">→</span>}
+            </li>
           ))}
-        </div>
+        </ol>
       </Reveal>
 
-      {/* ---------- PRIVACY DIAGRAM ---------- */}
-      <Reveal className="mt-16">
+
+      {/* ---------- PRIVACY TABLE ---------- */}
+      <Reveal className="mt-12">
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.privacyEyebrow")}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.privacyTitle")}</h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-[#A5B1C2]">{t("home.privacySub")}</p>
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {([
-            ["home.privPublicTitle", "home.privPublicBody", "border-[#273247] bg-[#141B2B]", "text-white"],
-            ["home.privRestrictedTitle", "home.privRestrictedBody", "border-[#273247] bg-[#141B2B]", "text-white"],
-            ["home.privConfidentialTitle", "home.privConfidentialBody", "border-[#273247] bg-[#141B2B]", "text-white"],
-          ] as const).map(([titleKey, bodyKey, cls, tone]) => (
-            <div key={titleKey} className={`min-w-0 rounded-2xl border p-5 sm:p-6 ${cls}`}>
-              <h3 className={`font-semibold ${tone}`}>{t(titleKey)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
-            </div>
-          ))}
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.mergedPrivacyTitle")}</h2>
+        <div className="mt-5">
+          <PrivacyDiagram compact hideHeading />
         </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {([
-            ["home.privOnchainTitle", "home.privOnchainBody"],
-            ["home.privOffchainTitle", "home.privOffchainBody"],
-          ] as const).map(([titleKey, bodyKey]) => (
-            <div key={titleKey} className="min-w-0 rounded-2xl border border-[#273247] bg-[#141B2B] p-5 sm:p-6">
-              <h3 className="font-mono text-sm font-semibold uppercase tracking-widest text-white">{t(titleKey)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
-            </div>
-          ))}
-        </div>
-        <PrivacyDiagram />
+        <p className="mt-3.5 text-[13px] leading-relaxed text-[#EABF62]">⚠ {t("home.mergedPrivacyWarn")}</p>
       </Reveal>
 
-      <Reveal as="div"><MarketStory /></Reveal>
 
-      {/* ---------- LIVE STATS ---------- */}
-      <Reveal className="mt-16">
-        <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.statsEyebrow")}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.statsTitle")}</h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-[#A5B1C2]">{t("home.statsSub")}</p>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#718096]">
-          {statsUpdatedAt > 0 && <span>{t("home.statsUpdated", { time: new Date(statsUpdatedAt).toLocaleTimeString() })}</span>}
-          {statsError && <span>{t("rpc.retrying")}</span>}
-          {statsError && <button onClick={() => { refetchIdeas(); refetchAuctions(); }} className="font-semibold text-[#B7A6FF] underline-offset-4 hover:underline">{t("home.statsRetry")}</button>}
-        </p>
-        <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {stats.map(([v, k, sub]) => (
-            <div key={k} className="rounded-2xl border border-[#273247] bg-[#141B2B] px-4 py-4 transition duration-200 hover:border-[#344158]">
-              <dd className="text-3xl font-semibold text-white">{v}</dd>
-              <dt className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#A5B1C2]">{k}</dt>
-              <p className="text-[11px] text-[#7E8CA3]">{sub}</p>
-            </div>
-          ))}
-        </dl>
-      </Reveal>
 
-      {/* ---------- ROADMAP (PLANNED) ---------- */}
-      <Reveal className="mt-16">
+      {/* ---------- ROADMAP ---------- */}
+      <Reveal className="mt-12">
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#B7A6FF]">{t("home.roadmapEyebrow")}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.roadmapTitle")}</h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-[#A5B1C2]">{t("home.roadmapSub")}</p>
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t("home.mergedRoadTitle")}</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {([
-            ["home.roadmapDealRoomTitle", "home.roadmapDealRoomBody"],
-            ["home.roadmapBountyTitle", "home.roadmapBountyBody"],
-            ["home.roadmapJournalTitle", "home.roadmapJournalBody"],
-          ] as const).map(([titleKey, bodyKey]) => (
-            <div key={titleKey} className="min-w-0 rounded-2xl border border-dashed border-[#344158] bg-[#141B2B] p-5 sm:p-6">
-              <span className="inline-flex rounded-full border border-[#344158] bg-[#1A2338] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#A5B1C2]">
-                {t("home.planned")}
-              </span>
-              <h3 className="mt-3 font-semibold text-white">{t(titleKey)}</h3>
+            ["home.mergedRoad1Title", "home.mergedRoad1Body", "#22D3EE"],
+            ["home.mergedRoad2Title", "home.mergedRoad2Body", "#B7A6FF"],
+            ["home.mergedRoad3Title", "home.mergedRoad3Body", "#EABF62"],
+          ] as const).map(([titleKey, bodyKey, tone], i) => (
+            <div key={titleKey} className="min-w-0 rounded-2xl border border-[#273247] bg-[#141B2B] p-5 sm:p-6">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] border text-sm font-bold"
+                style={{ color: tone, borderColor: `${tone}66`, background: `${tone}14` }}>{i + 1}</span>
+              <h3 className="mt-3.5 font-semibold text-white">{t(titleKey)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
             </div>
           ))}
         </div>
       </Reveal>
 
-      {/* ---------- TRUST STRIP ---------- */}
-      <Reveal className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" ariaLabel={t("home.trustAria")}>
-        {([
-          ["home.trust1Title", "home.trust1Body"],
-          ["home.trust2Title", "home.trust2Body"],
-          ["home.trust3Title", "home.trust3Body"],
-          ["home.trust4Title", "home.trust4Body"],
-        ] as const).map(([titleKey, bodyKey]) => (
-          <div key={titleKey} className="flex gap-3.5 rounded-2xl border border-[#273247] bg-[#141B2B] p-4 transition duration-200 hover:border-[#344158]">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#273247] bg-[#1A2338] text-[#B7A6FF]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
-            </span>
-            <div className="min-w-0"><h3 className="font-semibold text-white">{t(titleKey)}</h3><p className="mt-1 text-[13px] leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p></div>
-          </div>
-        ))}
-      </Reveal>
 
       {/* ---------- CTA ---------- */}
-      <Reveal className="mt-16 rounded-2xl border border-[#273247] bg-[#141B2B] px-6 py-12 text-center sm:px-10">
+      <Reveal className="mt-12 rounded-2xl border border-[#2C3A55] bg-[linear-gradient(135deg,rgba(124,92,255,.22),rgba(34,211,238,.07))] px-6 py-12 text-center sm:px-10">
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("home.ctaTitlePre")}<br className="hidden sm:block" /> {t("home.ctaTitlePost")}</h2>
-          <p className="mt-4 text-[#D6DEE9]/90">{t("home.ctaBody")}</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("home.mergedCtaTitle")}</h2>
+          <p className="mt-4 text-[#D6DEE9]/90">{t("home.mergedCtaBody")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaSubmit")}</Link>
             <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.ctaExplore")}</Link>
