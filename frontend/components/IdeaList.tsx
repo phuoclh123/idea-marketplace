@@ -9,7 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 
 export type ViewMode = "grid-large" | "grid-small" | "list";
-export type ListSortColumn = "newest" | "quality" | "l1" | "l2" | "full";
+export type ListSortColumn = "newest" | "score" | "l1" | "l2" | "full";
 
 function listedLabel(ts: number | undefined, lang: string, na: string) {
   if (!ts) return na;
@@ -69,7 +69,7 @@ export default function IdeaList({
 
   const arrow = (col: ListSortColumn) => {
     if (col === "newest") return sort === "newest" ? " ↓" : "";
-    if (col === "quality") return sort === "quality" ? " ↓" : "";
+    if (col === "score") return sort === "score" ? " ↓" : "";
     if (level !== col) return "";
     return sort === "price-asc" ? " ↑" : sort === "price-desc" ? " ↓" : "";
   };
@@ -89,7 +89,7 @@ export default function IdeaList({
             <tr className="border-b border-[#273247] text-[11px] text-[#7E8CA3]">
               <th scope="col" className="px-4 py-3 text-left">{thBtn("newest", t("explore.colIdea"), "text-left")}</th>
               <th scope="col" className="hidden px-2 py-3 text-left font-bold uppercase tracking-wider 2xl:table-cell">{t("explore.colCategory")}</th>
-              <th scope="col" className="px-2 py-3 text-right">{thBtn("quality", t("explore.colQuality"))}</th>
+              <th scope="col" className="px-2 py-3 text-right">{thBtn("score", t("explore.colScore"))}</th>
               <th scope="col" className="px-2 py-3 text-right">{thBtn("l1", t("explore.colL1"))}</th>
               <th scope="col" className="px-2 py-3 text-right">{thBtn("l2", t("explore.colL2"))}</th>
               <th scope="col" className="px-2 py-3 text-right">{thBtn("full", t("explore.colReserve"))}</th>
@@ -133,12 +133,12 @@ export default function IdeaList({
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
-                    {l.quality !== null ? (
+                    {l.publicScore !== null ? (
                       <span className="font-mono font-semibold text-white">
-                        {l.quality}<span className="text-[11px] font-normal text-[#7E8CA3]">/100</span>
+                        {l.publicScore}<span className="text-[11px] font-normal text-[#7E8CA3]">/100</span>
                       </span>
                     ) : (
-                      <span className="text-xs text-[#7E8CA3]">{t("explore.qualityNA")}</span>
+                      <span className="text-xs text-[#7E8CA3]">{t("explore.publicScoreNA")}</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{fmt(l.price.l1)}</td>

@@ -15,7 +15,7 @@ import MediaUploader from "@/components/MediaUploader";
 import { MAX_TOTAL_STORED, formatBytes, totalStored, type Attachment } from "@/lib/attachments";
 
 /**
- * 19 quality fields: category (picker) + 18 profile fields below.
+ * 19 profile fields: category (picker) + 18 profile fields below.
  * Every field is encrypted together into the sealed document; only the
  * hash commitment and the hook hash go on-chain via listIdea.
  */

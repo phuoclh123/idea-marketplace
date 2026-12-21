@@ -12,7 +12,7 @@ import AttachmentGallery from "@/components/AttachmentGallery";
 import KeyDeliveryPanel from "@/components/KeyDeliveryPanel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
-import { DemoBadge, EmptyState, ErrorState, QualityBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
+import { DemoBadge, EmptyState, ErrorState, PublicScoreBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
 import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, escrowAbi, registryAbi } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
@@ -126,7 +126,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
         categoryIndex: idea.category,
         hook: "",
         isDemo: false,
-        quality: null,
+        publicScore: null,
         sellerLabel: shortAddr(idea.creator),
         sellerAddress: idea.creator,
         deals: null,
@@ -204,7 +204,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
               <span className="anim-pulse-ring h-2 w-2 rounded-full bg-mint" /> {t("detail.sealedOnBsc", { id })}
             </div>
           </div>
-          {demo && <QualityBar score={demo.quality} className="mt-4 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3" />}
+          {listing.publicScore !== null && <PublicScoreBar score={listing.publicScore} className="mt-4 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3" />}
           <div className="mt-3 grid grid-cols-3 gap-3" role="tablist" aria-label={t("detail.galleryAria")}>
             {([[t("detail.galleryVault"), t("detail.galleryVaultSub")], [t("detail.galleryLayers"), t("detail.galleryLayersSub")], [t("detail.galleryProof"), t("detail.galleryProofSub")]] as const).map(([name, sub], i) => (
               <button key={name} role="tab" aria-selected={gallery === i} onClick={() => setGallery(i)}
@@ -292,9 +292,6 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                   {demo.keywords.map((k) => (
                     <span key={k} className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[11px] font-semibold text-slate-300">{k}</span>
                   ))}
-                  <span className="ml-1 text-[12px] font-semibold text-slate-400">
-                    {t("detail.commercialPotential")}: <b className="text-white">{demo.commercialPotential}/100</b>
-                  </span>
                 </div>
               )}
             </div>
@@ -469,11 +466,11 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 <a href={`https://testnet.bscscan.com/address/${idea.creator}`} target="_blank" rel="noreferrer"
                   className="break-all font-mono text-xs text-accent transition hover:text-white hover:underline">{shortAddr(idea.creator)} ↗</a>
               </div>
-              {demo && <QualityBar score={demo.quality} className="ml-auto w-28 shrink-0" />}
+              {listing.publicScore !== null && <PublicScoreBar score={listing.publicScore} className="ml-auto w-28 shrink-0" />}
             </div>
             <dl className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-3 text-center">
               <div><dd className="font-extrabold text-white">{demo ? demo.deals : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.dealsClosed")}</dt></div>
-              <div><dd className="font-extrabold text-white">{demo ? `${demo.quality}/100` : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.ideaQuality")}</dt></div>
+              <div><dd className="font-extrabold text-white">{listing.publicScore !== null ? `${listing.publicScore}/100` : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.publicScore")}</dt></div>
               <div><dd className="font-extrabold text-white">{t(statusKey === "sold" ? "detail.statusSold" : statusKey === "active" ? "detail.statusActive" : "detail.statusInactive")}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt></div>
             </dl>
             <p className="mt-3 text-[12px] leading-relaxed text-slate-500">

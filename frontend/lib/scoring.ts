@@ -1,21 +1,29 @@
 import type { Listing } from "./listing";
 
 /**
- * Transparent, public-data-only idea scoring.
+ * Public-data score — deterministic, rule-based, zero-cost. NOT AI.
  *
- * Every score is derived ONLY from fields visible on the Listing (hook,
- * problem, target market, business model, keywords, deal type, readiness,
- * complexity, MVP time, and the seller/demo commercial-potential estimate).
- * No market sizes, revenues or external data are invented: when a field is
- * absent (e.g. a plain on-chain listing that exposes only its hook) the
- * affected criteria are `null` and the gap is listed in `missing`.
+ * There is no LLM, no external API, no market database and no reading of
+ * sealed (Level 2/3) content. The same public inputs always produce the
+ * same score, in the browser, for 0 USD. It measures how completely and
+ * specifically the *public* Level-1 fields describe a problem, buyers, a
+ * business model and execution — it is NOT an appraisal of idea quality,
+ * demand, price or returns, and it must never be presented as one.
  *
- * Score direction: 0-100, higher is better for the buyer — EXCEPT
- * `executionComplexity`, where higher means harder to execute (it is
- * inverted before entering `overall`). `requiredCapital` is capital
- * efficiency (100 = minimal capital needed) and `timeToMarket` is speed
- * (100 = fastest to an MVP), so both read "higher is better" like the rest.
+ * Inputs (public only): hook, problem, targetMarket, businessModel,
+ * keywords, dealType, readiness, complexity, mvpTime. Plain on-chain
+ * listings expose none of these text fields (only category/prices/seller/
+ * hashes), so they honestly score `overall: null` — "not enough public
+ * data" — instead of receiving an invented number.
+ *
+ * Anti-gaming: length contributions are capped, duplicate keywords and
+ * repeated words earn nothing extra, and seller-stated complexity/MVP time
+ * are labelled unverified and given moderate (not maximal) scores, so
+ * declaring "Low complexity" cannot buy a top score. Full methodology:
+ * docs/SCORING.md.
  */
+
+export const SCORING_VERSION = "public-data-v1";
 
 export type CriterionKey =
   | "problemSeverity"
@@ -38,9 +46,10 @@ export type ScoreCriterion = {
 };
 
 export type IdeaScore = {
-  /** Mean of scored criteria (executionComplexity inverted).
-   *  Null when fewer than 4 criteria could be scored — too little public
-   *  data for an honest overall number. */
+  version: typeof SCORING_VERSION;
+  /** Mean of scored criteria (executionComplexity inverted). Null unless
+   *  at least 6 criteria scored AND problem + target market + business
+   *  model are all public — too little public data for an honest number. */
   overall: number | null;
   criteria: ScoreCriterion[];
   strengths: string[];
@@ -53,11 +62,18 @@ export type IdeaScore = {
 };
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-const words = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : 0);
+const tokenize = (s?: string) =>
+  (s ?? "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const words = (s?: string) => tokenize(s).length;
+/** Unique-word count: repeating the same words earns nothing. */
+const uniqueWords = (s?: string) => new Set(tokenize(s)).size;
 const has = (s: string | undefined, needles: string[]) => {
   const t = (s ?? "").toLowerCase();
   return needles.filter((n) => t.includes(n)).length;
 };
+/** Capped, diminishing length credit: 0 at 0 words, ~full by `cap` unique words. */
+const lengthCredit = (s: string | undefined, cap: number, max: number) =>
+  Math.min(max, (uniqueWords(s) / cap) * max);
 
 /** Parse an MVP duration like "8-12 weeks" / "3-5 months" to weeks (upper end). */
 function mvpWeeks(mvpTime?: string): number | null {
@@ -77,151 +93,141 @@ export function scoreListing(l: Listing): IdeaScore {
   const add = (key: CriterionKey, score: number | null, reason: string) =>
     criteria.push({ key, score: score === null ? null : clamp(score), reason });
 
-  const kw = l.keywords?.filter(Boolean) ?? [];
+  // Duplicate / padded keywords earn nothing: normalise and dedupe first.
+  const kw = [...new Set((l.keywords ?? []).map((k) => k.trim().toLowerCase()).filter(Boolean))];
   const weeks = mvpWeeks(l.mvpTime);
   const earlyStage = has(l.readiness, ["concept", "speculative", "idea stage"]) > 0;
   const advancedStage = has(l.readiness, ["pilot", "prototype", "mvp", "live", "launched"]) > 0;
+  const segments = l.targetMarket
+    ? l.targetMarket.split(/,| and /).map((s) => s.trim()).filter(Boolean).length
+    : 0;
 
-  // --- problemSeverity -----------------------------------------------------
-  if (l.problem) {
+  // --- problemSeverity: specificity of the stated problem, capped ---------
+  if (l.problem && words(l.problem) >= 6) {
     const urgency = has(l.problem, [
       "lose", "loss", "leak", "cost", "destroy", "public", "reject",
       "friction", "cannot", "expensive", "collapse", "expose",
     ]);
     add(
       "problemSeverity",
-      45 + Math.min(25, words(l.problem) / 1.6) + Math.min(20, urgency * 5),
-      "Problem statement provided; severity inferred from its specificity and stated consequences, not external data.",
+      35 + lengthCredit(l.problem, 30, 30) + Math.min(20, urgency * 5),
+      `Public problem statement: ${words(l.problem)} words (${uniqueWords(l.problem)} unique), ${urgency} consequence term(s). Length credit is capped; no external severity data.`,
     );
   } else {
-    add("problemSeverity", null, "No problem statement in public data — severity cannot be assessed.");
+    add("problemSeverity", null, "No usable public problem statement — severity cannot be assessed.");
   }
 
-  // --- marketDemand --------------------------------------------------------
-  if (l.targetMarket) {
-    const segments = l.targetMarket.split(/,| and /).filter((s) => s.trim()).length;
+  // --- marketDemand: how specifically buyers are named, not verified demand -
+  if (l.targetMarket && words(l.targetMarket) >= 3) {
     add(
       "marketDemand",
-      38 + Math.min(21, segments * 7) + Math.min(10, words(l.targetMarket) / 2) + (l.businessModel ? 8 : 0) + (l.deals ? Math.min(10, l.deals * 2) : 0),
-      "Named target market provided; score reflects how specifically buyers are identified — no verified demand data.",
+      32 + Math.min(24, segments * 8) + lengthCredit(l.targetMarket, 16, 14) + (l.businessModel ? 8 : 0),
+      `${segments} named buyer segment(s) in public data. This scores specificity of naming, not verified demand or market size.`,
     );
   } else {
-    add("marketDemand", null, "No target market in public data — demand cannot be assessed.");
+    add("marketDemand", null, "No public target market — demand cannot be assessed.");
   }
 
-  // --- originality ---------------------------------------------------------
+  // --- originality: distinct keyword set + specific hook --------------------
   if (kw.length >= 2 || words(l.hook) >= 8) {
-    const base = kw.length >= 2 ? 46 + Math.min(20, kw.length * 4) + Math.min(10, words(l.hook) / 2) : 40 + Math.min(15, words(l.hook));
     add(
       "originality",
-      base,
-      kw.length >= 2
-        ? "Distinct keyword set and hook suggest a specific, non-generic angle."
-        : "Scored from the hook alone (no keywords provided), so confidence is low.",
+      34 + Math.min(24, kw.length * 5) + lengthCredit(l.hook, 18, 18),
+      `${kw.length} distinct public keyword(s); hook specificity counted with duplicates removed. No competitor database is consulted.`,
     );
   } else {
-    add("originality", null, "Hook too short and no keywords — originality cannot be assessed.");
+    add("originality", null, "Hook too short and fewer than two distinct keywords — originality cannot be assessed.");
   }
 
-  // --- technicalFeasibility --------------------------------------------------
+  // --- technicalFeasibility: seller-stated, unverified, moderate ceiling ----
   if (l.complexity) {
-    const base = { Low: 85, Medium: 65, High: 40 }[l.complexity];
-    const timeAdj = weeks === null ? 0 : weeks <= 13 ? 5 : weeks > 26 ? -5 : 0;
+    const base = { Low: 68, Medium: 54, High: 36 }[l.complexity];
+    const timeAdj = weeks === null ? 0 : weeks <= 13 ? 4 : weeks > 26 ? -4 : 0;
     add(
       "technicalFeasibility",
       base + timeAdj,
-      `Seller-stated complexity is ${l.complexity}${l.mvpTime ? ` with an MVP estimate of ${l.mvpTime}` : ""}.`,
+      `Seller-stated complexity: ${l.complexity}${l.mvpTime ? `, MVP estimate ${l.mvpTime}` : ""} (unverified — capped so self-declaring "Low" cannot buy a top score).`,
     );
   } else {
-    add("technicalFeasibility", null, "No complexity estimate in public data.");
+    add("technicalFeasibility", null, "No public complexity estimate.");
   }
 
-  // --- commercialPotential ---------------------------------------------------
-  if (typeof l.commercialPotential === "number") {
-    add(
-      "commercialPotential",
-      l.commercialPotential,
-      l.isDemo
-        ? "Demo-content estimate, not verified market data."
-        : "Seller-provided estimate, not independently verified.",
-    );
-  } else if (l.businessModel) {
+  // --- commercialPotential: revenue mechanics only, no seller number --------
+  if (l.businessModel && words(l.businessModel) >= 3) {
     const recurring = has(l.businessModel, [
       "subscription", "per ", "commission", "license", "fee", "saas", "revenue share",
     ]);
     add(
       "commercialPotential",
-      50 + Math.min(25, recurring * 8),
-      "No numeric estimate provided; inferred only from the stated business model.",
+      36 + Math.min(32, recurring * 9) + Math.min(14, segments * 5) + lengthCredit(l.businessModel, 14, 10),
+      `${recurring} repeatable revenue mechanic(s) named in the public business model. No seller estimate, revenue or market data is used.`,
     );
   } else {
-    add("commercialPotential", null, "No commercial estimate or business model in public data.");
+    add("commercialPotential", null, "No public business model — commercial mechanics cannot be assessed.");
   }
 
-  // --- differentiation -------------------------------------------------------
+  // --- differentiation --------------------------------------------------------
   if (kw.length >= 2) {
     add(
       "differentiation",
-      40 + Math.min(24, kw.length * 4) + Math.min(12, words(l.hook) / 2) + (l.problem ? 5 : 0) + (l.businessModel ? 5 : 0),
-      "Keyword set plus stated problem/business model indicate how it differs; competitors are not verified here.",
+      34 + Math.min(24, kw.length * 5) + lengthCredit(l.hook, 18, 14) + (l.problem ? 6 : 0) + (l.businessModel ? 6 : 0),
+      "Distinct keywords plus stated problem/business model indicate positioning; competitors are not verified here.",
     );
   } else {
-    add("differentiation", null, "Fewer than two keywords — differentiation cannot be assessed.");
+    add("differentiation", null, "Fewer than two distinct keywords — differentiation cannot be assessed.");
   }
 
-  // --- scalability -----------------------------------------------------------
-  if (l.businessModel) {
+  // --- scalability --------------------------------------------------------------
+  if (l.businessModel && words(l.businessModel) >= 3) {
     const scalable = has(l.businessModel, [
       "saas", "license", "per ", "commission", "platform", "marketplace", "sdk", "subscription",
     ]);
-    const segments = l.targetMarket
-      ? l.targetMarket.split(/,| and /).filter((s) => s.trim()).length
-      : 0;
     add(
       "scalability",
-      40 + Math.min(32, scalable * 10) + Math.min(16, segments * 5),
-      "Inferred from repeatable revenue mechanics in the business model and breadth of the named market.",
+      34 + Math.min(34, scalable * 10) + Math.min(16, segments * 5),
+      "Repeatable revenue mechanics in the public business model and breadth of the named market; no growth data is used.",
     );
   } else {
-    add("scalability", null, "No business model in public data — scalability cannot be assessed.");
+    add("scalability", null, "No public business model — scalability cannot be assessed.");
   }
 
-  // --- executionComplexity (higher = harder) ---------------------------------
+  // --- executionComplexity (higher = harder) ------------------------------------
   if (l.complexity) {
     add(
       "executionComplexity",
       COMPLEXITY_BASE[l.complexity] + (earlyStage ? 10 : 0) - (advancedStage && !earlyStage ? 10 : 0),
-      `${l.complexity} stated complexity${l.readiness ? `; readiness: ${l.readiness}` : ""}. Higher means harder.`,
+      `${l.complexity} stated complexity${l.readiness ? `; readiness: ${l.readiness}` : ""} (seller-stated, unverified). Higher means harder.`,
     );
   } else {
-    add("executionComplexity", null, "No complexity/readiness data — execution difficulty unknown.");
+    add("executionComplexity", null, "No public complexity/readiness data — execution difficulty unknown.");
   }
 
-  // --- requiredCapital (100 = minimal capital) -------------------------------
+  // --- requiredCapital (100 = minimal capital) -----------------------------------
   if (l.complexity) {
-    const base = { Low: 80, Medium: 55, High: 30 }[l.complexity];
-    const timeAdj = weeks === null ? 0 : weeks > 26 ? -10 : weeks <= 10 ? 5 : 0;
+    const base = { Low: 68, Medium: 50, High: 30 }[l.complexity];
+    const timeAdj = weeks === null ? 0 : weeks > 26 ? -8 : weeks <= 10 ? 4 : 0;
     add(
       "requiredCapital",
       base + timeAdj,
-      `Capital efficiency inferred from ${l.complexity} complexity${l.mvpTime ? ` and ${l.mvpTime} MVP time` : ""}; no budget figure is public.`,
+      `Capital efficiency inferred from seller-stated ${l.complexity} complexity${l.mvpTime ? ` and ${l.mvpTime} MVP time` : ""}; no budget figure is public.`,
     );
   } else {
-    add("requiredCapital", null, "No complexity data — capital needs cannot be estimated.");
+    add("requiredCapital", null, "No public complexity data — capital needs cannot be estimated.");
   }
 
-  // --- timeToMarket (100 = fastest) ------------------------------------------
+  // --- timeToMarket (100 = fastest) ------------------------------------------------
   if (weeks !== null) {
-    const score = weeks <= 8 ? 88 : weeks <= 13 ? 72 : weeks <= 20 ? 58 : weeks <= 26 ? 46 : 34;
-    add("timeToMarket", score, `Seller-stated MVP time is ${l.mvpTime}.`);
+    const score = weeks <= 8 ? 80 : weeks <= 13 ? 68 : weeks <= 20 ? 54 : weeks <= 26 ? 44 : 32;
+    add("timeToMarket", score, `Seller-stated MVP time is ${l.mvpTime} (unverified).`);
   } else {
-    add("timeToMarket", null, "No MVP time estimate in public data.");
+    add("timeToMarket", null, "No public MVP time estimate.");
   }
 
-  // --- overall -----------------------------------------------------------------
+  // --- overall: only with enough public coverage -----------------------------------
   const scored = criteria.filter((c) => c.score !== null);
+  const corePublic = Boolean(l.problem && l.targetMarket && l.businessModel);
   const overall =
-    scored.length >= 4
+    scored.length >= 6 && corePublic
       ? clamp(
           scored.reduce(
             (sum, c) => sum + (c.key === "executionComplexity" ? 100 - (c.score as number) : (c.score as number)),
@@ -230,58 +236,54 @@ export function scoreListing(l: Listing): IdeaScore {
         )
       : null;
 
-  // --- missing -------------------------------------------------------------------
+  // --- missing ----------------------------------------------------------------------
   const missing: string[] = [];
   if (!l.problem) missing.push("Problem statement");
   if (!l.targetMarket) missing.push("Target market");
   if (!l.businessModel) missing.push("Business model");
-  if (kw.length < 2) missing.push("Keywords (at least two)");
+  if (kw.length < 2) missing.push("Keywords (at least two distinct)");
   if (!l.dealType) missing.push("Deal type (exclusive / license / auction)");
   if (!l.readiness) missing.push("Readiness stage");
   if (!l.complexity) missing.push("Complexity estimate");
   if (!l.mvpTime) missing.push("MVP time estimate");
-  if (typeof l.commercialPotential !== "number") missing.push("Commercial potential estimate");
 
-  // --- strengths / weaknesses ------------------------------------------------------
+  // --- strengths / weaknesses ---------------------------------------------------------
   const LABEL: Record<CriterionKey, string> = {
-    problemSeverity: "Clearly stated, consequential problem",
-    marketDemand: "Specifically identified target buyers",
-    originality: "Distinct, non-generic angle",
-    technicalFeasibility: "Technically feasible to build",
-    commercialPotential: "Strong stated commercial potential",
-    differentiation: "Well-differentiated positioning",
-    scalability: "Repeatable, scalable revenue mechanics",
-    executionComplexity: "Low execution complexity",
-    requiredCapital: "Low capital requirement",
-    timeToMarket: "Fast path to an MVP",
+    problemSeverity: "Clearly stated, consequential problem (public text)",
+    marketDemand: "Specifically identified target buyers (public text)",
+    originality: "Distinct, non-generic angle (public text)",
+    technicalFeasibility: "Seller-stated build looks feasible (unverified)",
+    commercialPotential: "Repeatable revenue mechanics named (public text)",
+    differentiation: "Differentiated positioning (public text)",
+    scalability: "Repeatable, scalable revenue mechanics (public text)",
+    executionComplexity: "Low stated execution complexity (unverified)",
+    requiredCapital: "Low stated capital requirement (unverified)",
+    timeToMarket: "Fast stated path to an MVP (unverified)",
   };
   const strengths = criteria
-    .filter((c) => c.score !== null && (c.key === "executionComplexity" ? c.score <= 35 : c.score >= 75))
+    .filter((c) => c.score !== null && (c.key === "executionComplexity" ? c.score <= 35 : c.score >= 72))
     .map((c) => LABEL[c.key]);
-  if (l.deals && l.deals > 0) strengths.push(`${l.deals} completed deal(s) by this seller`);
 
   const weaknesses = criteria
     .filter((c) => c.score !== null && (c.key === "executionComplexity" ? c.score >= 75 : c.score <= 45))
     .map((c) =>
       c.key === "executionComplexity"
-        ? "High execution complexity"
+        ? "High stated execution complexity"
         : `Weak ${c.key.replace(/([A-Z])/g, " $1").toLowerCase()} based on public data`,
     );
   if (overall === null) weaknesses.push("Too little public data for an overall score");
 
-  // --- risks -----------------------------------------------------------------------
+  // --- risks ----------------------------------------------------------------------------
   const risks: string[] = [];
-  if (l.isDemo) risks.push("Demo listing: fields are illustrative demo content, not a verified seller claim");
+  if (l.isDemo) risks.push("Demo listing: public fields are illustrative demo content, not a verified seller claim");
   if (l.complexity === "High") risks.push("High stated complexity: build cost and timeline may overrun");
   if (earlyStage) risks.push("Early readiness stage: concept is not yet validated with users");
   if (l.dealType === "auction") risks.push("Auction deal: price discovery depends on bidder liquidity");
   if (l.dealType === "exclusive") risks.push("Exclusive deal: value rests on a single buyer; verify rights transfer terms");
-  if (typeof l.commercialPotential !== "number")
-    risks.push("No commercial estimate provided: pricing has no stated basis");
   if (l.status !== "active") risks.push(`Listing status is ${l.status}, not active`);
-  risks.push("Sealed details are unverified until revealed: public fields may not match the full document");
+  risks.push("Rule-based public-data score only: sealed details are unverified until revealed and may not match public fields");
 
-  // --- next steps --------------------------------------------------------------------
+  // --- next steps -------------------------------------------------------------------------
   const nextSteps: string[] = [];
   if (missing.length) nextSteps.push(`Ask the seller to publish: ${missing.slice(0, 3).join(", ")}`);
   if (earlyStage) nextSteps.push("Validate with a small prototype or pilot before paying for full rights");
@@ -291,6 +293,7 @@ export function scoreListing(l: Listing): IdeaScore {
   nextSteps.push("Unlock the Level-2 preview and verify it matches the public claims before any full purchase");
 
   return {
+    version: SCORING_VERSION,
     overall,
     criteria,
     strengths: strengths.slice(0, 5),

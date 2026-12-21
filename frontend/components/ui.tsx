@@ -27,18 +27,18 @@ export function StatusBadge({ status }: { status: "active" | "sold" | "inactive"
   );
 }
 
-/** Quality as a slim progress bar — never a ring overlaying artwork. */
-export function QualityBar({ score, className = "" }: { score: number; className?: string }) {
+/** Public-data score as a slim progress bar — never a ring overlaying artwork. */
+export function PublicScoreBar({ score, className = "" }: { score: number; className?: string }) {
   const { t } = useLang();
   const pct = Math.max(0, Math.min(100, score));
   return (
-    <div className={className} title={t("ui.qualityTitle", { score })}>
+    <div className={className} title={t("ui.publicScoreTitle", { score })}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-fg3">{t("ui.quality")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-fg3">{t("ui.publicScore")}</span>
         <span className="text-sm font-bold text-fg">{score}<span className="text-fg3">/100</span></span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-elevated" role="progressbar"
-        aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t("ui.quality")}>
+        aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={t("ui.publicScore")}>
         <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
     </div>

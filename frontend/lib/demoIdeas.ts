@@ -1,3 +1,5 @@
+// DEMO seed listings. No score is stored here: the public-data score is
+// computed at render time by lib/scoring.ts from the public fields below.
 // DEMO seed listings for the hackathon demo only — clearly labelled in the UI.
 // On-chain entries (ids 1–6 on BSC testnet) store only hash commitments;
 // the readable text below is public demo content, not a real seller's secret.
@@ -6,7 +8,6 @@ export type DemoIdea = {
   category: string;
   categoryIndex: number;
   hook: string;
-  quality: number;
   seller: string;
   deals: number;
   level2Usd: number;
@@ -37,8 +38,6 @@ export type DemoIdea = {
   };
   competitive: string;
   commercial: string;
-  /** Demo-only 0-100 estimate so scoring/UI have a value to display. */
-  commercialPotential: number;
 };
 
 export const DEMO_IDEAS: DemoIdea[] = [
@@ -47,7 +46,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Gaming & Entertainment",
     categoryIndex: 2,
     hook: "An AI game where the boss learns each player's habits between sessions — sealed mechanics inside.",
-    quality: 92,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 5,
@@ -70,7 +68,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Static boss phases and rubber-band dynamic difficulty; neither models the individual player's habits between sessions.",
     commercial:
       "Season passes for new boss 'minds', cosmetic taunts, and SDK licensing to other studios. Demo estimate only.",
-    commercialPotential: 78,
     title: "Adaptive Boss: the enemy that studies you while you sleep",
     preview:
       "A session-based action game whose boss AI builds a private habit profile per player (dodge timing, favourite combos, panic buttons) and returns each session with counters. Monetisation: season pass for new boss 'minds', cosmetic taunts generated from your own playstyle. Retention hook: players come back to outsmart a boss that visibly remembers them.",
@@ -92,7 +89,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Agriculture & Ocean Economy",
     categoryIndex: 6,
     hook: "Seafood traceability that proves cold-chain integrity without exposing supplier margins.",
-    quality: 87,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 3,
@@ -115,7 +111,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Paper certificates (forgeable) and full-disclosure traceability platforms that leak commercial data to the whole chain.",
     commercial:
       "Premium pricing for provably unbroken cold chains and fewer discounted or rejected shipments. Demo estimate only.",
-    commercialPotential: 72,
     title: "Cold-chain proofs buyers can verify, margins suppliers never reveal",
     preview:
       "Temperature loggers sign readings; buyers verify an unbroken cold chain via zero-knowledge range proofs while supplier pricing stays private. Pilot wedge: export shrimp processors selling to EU/US buyers.",
@@ -132,7 +127,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Finance & Banking",
     categoryIndex: 7,
     hook: "Confidential payroll for DAOs: salaries stay sealed, totals stay auditable.",
-    quality: 89,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 5,
@@ -155,7 +149,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Multisig spreadsheets (fully public) and shielded payment tools that hide amounts but break aggregate auditability.",
     commercial:
       "Recurring per-contributor SaaS; expands to grants, bonuses and confidential vendor payments. Demo estimate only.",
-    commercialPotential: 80,
     title: "Sealed salaries, public totals: DAO payroll without the gossip",
     preview:
       "FHE-encrypted salary amounts with homomorphic totals: the DAO treasury proves total monthly burn while individual pay stays private. Auditors get selective decryption rights.",
@@ -172,7 +165,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Education & Knowledge",
     categoryIndex: 9,
     hook: "Exam questions sealed until the bell: leak-proof tests with public fairness proofs.",
-    quality: 84,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 2,
@@ -195,7 +187,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Proctoring and locked browsers watch students but do nothing about questions leaking before the exam starts.",
     commercial:
       "Recurring revenue every exam cycle; trust/fairness proof is a differentiator for certification bodies. Demo estimate only.",
-    commercialPotential: 68,
     title: "Sealed exams: questions nobody can leak before the bell",
     preview:
       "Question banks are hash-committed and encrypted; decryption keys release at exam start. Students can verify afterwards that questions were fixed in advance and not swapped.",
@@ -212,7 +203,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Creator Economy & Media",
     categoryIndex: 8,
     hook: "Sell the ending before you film it: fans bid sealed for unreleased creator content.",
-    quality: 81,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 3,
@@ -235,7 +225,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Patreon-style fixed tiers (no price discovery) and public NFT auctions (bids and demand fully visible).",
     commercial:
       "Take-rate scales with every premiere drop; early-access windows repeat per release. Demo estimate only.",
-    commercialPotential: 70,
     title: "Sealed premieres: auction the first look, keep the secret",
     preview:
       "Creators list encrypted unreleased work; superfans bid in sealed auctions for early access windows. Losing bids stay private, creators learn demand without public price theatre.",
@@ -252,7 +241,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
     category: "Crazy Ideas & Unexplored Concepts",
     categoryIndex: 14,
     hook: "Rent unused rooftop silence: a marketplace for quiet hours in dense cities.",
-    quality: 74,
     seller: "demo-creator",
     deals: 0,
     level2Usd: 1,
@@ -275,7 +263,6 @@ export const DEMO_IDEAS: DemoIdea[] = [
       "Noise ordinances, soundproofing and complaint systems — none creates a price signal or a tradable right to quiet.",
     commercial:
       "Niche premium pricing in dense districts; rollout is city-by-city, so scale is slow. Demo estimate only.",
-    commercialPotential: 45,
     title: "Quiet hours: trade silence like a commodity",
     preview:
       "Buildings auction guaranteed quiet windows (no construction, no events) to neighbours who value silence for sleep, recording or meditation studios. Sealed bids hide how much quiet is worth to you.",

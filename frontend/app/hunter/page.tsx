@@ -185,7 +185,7 @@ export default function Hunter() {
 
     return listings
       .map(scoreOne)
-      .sort((a, b) => b.score - a.score || (b.listing.quality ?? -1) - (a.listing.quality ?? -1));
+      .sort((a, b) => b.score - a.score || (b.listing.publicScore ?? -1) - (a.listing.publicScore ?? -1));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listings, p, hasInput, lang]);
 

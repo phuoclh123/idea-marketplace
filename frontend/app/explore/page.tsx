@@ -14,7 +14,7 @@ import { EmptyState, ErrorState, SkeletonCard } from "@/components/ui";
 import { CONTRACTS_DEPLOYED } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 
-type SortKey = "newest" | "price-asc" | "price-desc" | "quality";
+type SortKey = "newest" | "price-asc" | "price-desc" | "score";
 type LevelKey = "l1" | "l2" | "full";
 type StatusKey = Listing["status"];
 
@@ -54,7 +54,7 @@ function ExploreInner() {
   };
   const onSortColumn = (col: ListSortColumn) => {
     if (col === "newest") { setSort("newest"); return; }
-    if (col === "quality") { setSort("quality"); return; }
+    if (col === "score") { setSort("score"); return; }
     if (level === col && sort === "price-asc") setSort("price-desc");
     else { setLevel(col); setSort("price-asc"); }
   };
@@ -99,7 +99,7 @@ function ExploreInner() {
       "newest": (a, b) => (b.createdAt ?? b.id) - (a.createdAt ?? a.id) || b.id - a.id,
       "price-asc": (a, b) => a.price[level] - b.price[level],
       "price-desc": (a, b) => b.price[level] - a.price[level],
-      "quality": (a, b) => (b.quality ?? -1) - (a.quality ?? -1),
+      "score": (a, b) => (b.publicScore ?? -1) - (a.publicScore ?? -1),
     };
     return [...rows].sort(by[sort]);
   }, [all, query, cats, statuses, onlyDemo, onlyBookmarked, bookmarks, dealTypes, complexities, minPrice, maxPrice, level, sort, lang]);
@@ -116,8 +116,8 @@ function ExploreInner() {
 
   // Horizontal rails — only from real fields, only while not filtering.
   const rails = useMemo(() => {
-    const trending = all.filter((l) => l.quality !== null)
-      .sort((a, b) => (b.quality ?? 0) - (a.quality ?? 0)).slice(0, 8);
+    const trending = all.filter((l) => l.publicScore !== null)
+      .sort((a, b) => (b.publicScore ?? 0) - (a.publicScore ?? 0)).slice(0, 8);
     const recent = all.filter((l) => l.createdAt)
       .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)).slice(0, 8);
     const purchased = all.filter((l) => l.status === "sold")
@@ -328,7 +328,7 @@ function ExploreInner() {
                 <option value="newest">{t("explore.sortNewest")}</option>
                 <option value="price-asc">{t("explore.sortPriceAsc", { level: levelLabel[level] })}</option>
                 <option value="price-desc">{t("explore.sortPriceDesc", { level: levelLabel[level] })}</option>
-                <option value="quality">{t("explore.sortQuality")}</option>
+                <option value="score">{t("explore.sortScore")}</option>
               </select>
             </label>
             </div>

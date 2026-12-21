@@ -84,18 +84,18 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
           {listing.problem ?? <span className="italic text-[#7E8CA3]">{t("card.notProvided")}</span>}
         </p>
 
-        {/* quality: small violet progress bar + x/100, explicit when unscored */}
+        {/* publicScore: small violet progress bar + x/100, explicit when unscored */}
         <div className={compact ? "mt-3" : "mt-4"}>
           <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-[#7E8CA3]">{t("card.qualityScore")}</span>
-            {listing.quality !== null ? (
+            <span className="font-medium text-[#7E8CA3]">{t("card.publicScore")}</span>
+            {listing.publicScore !== null ? (
               <span className="shrink-0 font-semibold text-white">
-                {listing.quality}
+                {listing.publicScore}
                 <span className="font-normal text-[#7E8CA3]">/100</span>
               </span>
             ) : (
-              <span className="min-w-0 truncate text-right font-medium text-[#7E8CA3]" title={t("card.qualityNotScored")}>
-                {t("card.qualityNotScored")}
+              <span className="min-w-0 truncate text-right font-medium text-[#7E8CA3]" title={t("card.publicScoreNA")}>
+                {t("card.publicScoreNA")}
               </span>
             )}
           </div>
@@ -104,13 +104,13 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={listing.quality ?? undefined}
-            aria-label={t("card.qualityScore")}
+            aria-valuenow={listing.publicScore ?? undefined}
+            aria-label={t("card.publicScore")}
           >
-            {listing.quality !== null && (
+            {listing.publicScore !== null && (
               <div
                 className="h-full rounded-full bg-[#7C5CFF]"
-                style={{ width: `${Math.max(0, Math.min(100, listing.quality))}%` }}
+                style={{ width: `${Math.max(0, Math.min(100, listing.publicScore))}%` }}
               />
             )}
           </div>

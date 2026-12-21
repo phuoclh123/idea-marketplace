@@ -7,6 +7,7 @@ import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
 import { demoToListing, type Listing } from "@/lib/listing";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
 import { shortAddr } from "./ui";
+import { scoreListing } from "@/lib/scoring";
 import { useLang } from "@/lib/i18n";
 
 export const trimNum = (v: string) =>
@@ -71,12 +72,12 @@ export function useListings(limit = 50) {
       const l1 = formatEther(idea.level1Price);
       const l2 = formatEther(idea.level2Price);
       const full = formatEther(idea.fullPrice);
-      out.push({
+      const base: Listing = {
         id: i + 1,
         categoryIndex: idea.category,
         hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
         isDemo: Boolean(demo),
-        quality: demo ? demo.quality : null,
+        publicScore: null,
         sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
         sellerAddress: idea.creator,
         deals: demo ? demo.deals : null,
@@ -91,14 +92,14 @@ export function useListings(limit = 50) {
         readiness: demo?.readiness,
         complexity: demo?.feasibility.complexity,
         mvpTime: demo?.feasibility.mvpTime,
-        commercialPotential: demo?.commercialPotential,
         price: { l1: Number(l1), l2: Number(l2), full: Number(full) },
         priceLabel: {
           l1: `${trimNum(l1)} tBNB`,
           l2: `${trimNum(l2)} tBNB`,
           full: `${trimNum(full)} tBNB`,
         },
-      });
+      };
+      out.push({ ...base, publicScore: scoreListing(base).overall });
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

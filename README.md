@@ -28,6 +28,10 @@ IDEA MARKETPLACE is currently in its testnet release phase. The segments below r
 
 Explore (safe teasers) → idea dossier (paid Level 1/2 unlocks) → sealed-bid FHE auction (valuations never revealed) → escrow settlement + Level 3 unlock via wrapped-key delivery. The marketplace creates the supply of IP assets and the buyers; the auction allocates commercialisation rights under private valuations. Verifiable run: https://idea-marketplace-zama.vercel.app/evidence
 
+## Public-data score (rule-based, not AI)
+
+Cards, sorting and the detail panel show a **public-data score**: a deterministic formula (`frontend/lib/scoring.ts`, version `public-data-v1`) computed in the browser from public Level-1 fields only — 0 USD, no LLM/API, no sealed content, no market data. It measures completeness/specificity of public disclosure, not idea quality or value. Listings without public text fields show "Not enough public data" instead of an invented number; no score is stored or self-declared. Methodology and limitations: [`docs/SCORING.md`](./docs/SCORING.md).
+
 ## The problem
 
 An idea is the one asset you cannot show to a buyer before selling it: the moment you reveal the core mechanism, the buyer no longer needs to pay. Public auctions make it worse — every bid leaks how much each buyer values the asset, and losing bidders' valuations stay on-chain forever.

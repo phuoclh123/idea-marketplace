@@ -38,19 +38,19 @@ export default function Home() {
   };
   const onFeatSortColumn = (col: ListSortColumn) => {
     if (col === "newest") { setFeatSort("newest"); return; }
-    if (col === "quality") { setFeatSort("quality"); return; }
+    if (col === "score") { setFeatSort("score"); return; }
     if (featLevel === col && featSort === "price-asc") setFeatSort("price-desc");
     else { setFeatLevel(col); setFeatSort("price-asc"); }
   };
   const { listings, loading: listingsLoading, rpcError: listingsError } = useListings(50);
   const featured = useMemo(() => {
     // Real listings (on-chain prices/status; DEMO seed metadata labelled).
-    // Default order is trending: quality score first, then newest.
+    // Default order: public-data score first (nulls last), then newest.
     const source = listings.length ? listings : listingsError ? DEMO_IDEAS.map(demoToListing) : [];
     const rows = [...source].sort(
-      (a, b) => (b.quality ?? -1) - (a.quality ?? -1) || (b.createdAt ?? b.id) - (a.createdAt ?? a.id),
+      (a, b) => (b.publicScore ?? -1) - (a.publicScore ?? -1) || (b.createdAt ?? b.id) - (a.createdAt ?? a.id),
     ).slice(0, 6);
-    if (featSort === "quality") return [...rows].sort((a, b) => (b.quality ?? -1) - (a.quality ?? -1));
+    if (featSort === "score") return [...rows].sort((a, b) => (b.publicScore ?? -1) - (a.publicScore ?? -1));
     if (featSort === "price-asc") return [...rows].sort((a, b) => a.price[featLevel] - b.price[featLevel]);
     if (featSort === "price-desc") return [...rows].sort((a, b) => b.price[featLevel] - a.price[featLevel]);
     return rows;
