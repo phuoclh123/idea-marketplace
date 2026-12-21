@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
 
 const AI_RUBRIC_VERSION = "groq-public-l1-v1";
 const DEFAULT_MODEL = "openai/gpt-oss-20b";
+const PROVIDER_TIMEOUT_MS = 20_000;
 
 const groqKey = () => process.env.GROQ_API_KEY?.trim() || undefined;
 const groqModel = () => process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
@@ -103,10 +104,12 @@ export async function POST(req: Request) {
   try {
     res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       headers: { Authorization: `Bearer ${groqKey()}`, "content-type": "application/json" },
       body: JSON.stringify({
         model: groqModel(),
         temperature: 0,
+        reasoning_effort: "low",
         max_tokens: 600,
         response_format: { type: "json_object" },
         messages: [
@@ -124,8 +127,12 @@ export async function POST(req: Request) {
         ],
       }),
     });
-  } catch {
-    return Response.json({ configured: true, status: "waiting", reason: "provider-unreachable" }, { status: 502 });
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return Response.json(
+      { configured: true, status: "waiting", reason: timedOut ? "provider-timeout" : "provider-unreachable" },
+      { status: timedOut ? 504 : 502 },
+    );
   }
   if (res.status === 429)
     return Response.json({ configured: true, status: "waiting", reason: "free-quota-exhausted" }, { status: 429 });
