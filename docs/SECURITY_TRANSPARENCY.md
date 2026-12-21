@@ -148,8 +148,12 @@ against the code in this repository. It deliberately does not claim more.
   so Level 2 access never exposes Level 3 media keys.
 - Only the attachment **counts** (manifest) are stored in plaintext in the
   local vault; names, sizes and contents exist only inside the ciphertext.
-- Storage limit, stated plainly: ciphertext bundles live in the seller's
-  browser local vault (`local-vault://…`), same MVP custody as the document
-  (§2). A buyer on another browser cannot fetch the bundles yet; production
-  requires durable ciphertext storage (IPFS/object storage) plus wrapped-key
-  delivery checked against the on-chain access record before real funds.
+- Storage, stated plainly: the v3 ciphertext package (document + sealed
+  media bundles, no keys inside) is pinned to IPFS via Pinata (configured
+  on production since 21/12/2026), so a buyer on another machine fetches
+  the bundles by CID; the seller's browser local vault is only a labelled
+  fallback if the provider is unreachable. Remaining limits: the ~3.2 MB
+  sealed-media cap, a single pinning account as a durability single point
+  of failure until dual-pinning ships, and the seller must still come
+  online once to deliver wrapped keys checked against the on-chain access
+  record.
