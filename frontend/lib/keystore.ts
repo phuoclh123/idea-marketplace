@@ -19,6 +19,7 @@
 //   threshold/KMS automated release remains roadmap, not claimed here.
 import { decryptDocument, exportVaultBackup, generateBuyerKeyPair, importVaultBackup } from "./crypto";
 import type { Attachment } from "./attachments";
+import { stripUriFragment } from "./publicMetadata";
 
 export type EncBundle = { ciphertextB64: string; ivB64: string };
 export type KeyBundle = { doc?: string; l2?: string; l3?: string; saltB64?: string };
@@ -26,7 +27,11 @@ export type KeyBundle = { doc?: string; l2?: string; l3?: string; saltB64?: stri
 export type SealedPackageV3 = {
   v: 3;
   contentHash: string;
-  manifest: { images: number; files: number };
+  manifest: {
+    images: number; files: number;
+    /** Opt-in public Level-1 metadata pointer + hash (plaintext, seller-chosen). */
+    publicMetadataUri?: string; publicMetadataSha256?: string;
+  };
   doc: EncBundle & { saltB64: string };
   media: { l2: EncBundle | null; l3: EncBundle | null };
 };
@@ -142,8 +147,10 @@ const IPFS_GATEWAYS = [
  *  are normalised to v3 shape; their embedded keys are returned separately
  *  so old listings keep opening in the seller's browser. */
 export async function fetchCiphertextPackage(
-  uri: string,
+  uriWithPointer: string,
 ): Promise<{ pkg: SealedPackageV3; legacyKeys: KeyBundle | null } | null> {
+  // On-chain URI may carry a `#public=…&pmh=…` metadata pointer fragment.
+  const uri = stripUriFragment(uriWithPointer);
   let raw: string | null = null;
   if (uri.startsWith("local-vault://")) {
     try { raw = window.localStorage.getItem(uri); } catch { raw = null; }

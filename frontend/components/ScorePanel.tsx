@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { scoreListing, SCORING_VERSION } from "@/lib/scoring";
 import type { Listing } from "@/lib/listing";
 import { useLang } from "@/lib/i18n";
@@ -26,9 +27,43 @@ function ListBlock({ title, items, tone }: { title: string; items: string[]; ton
 
 /** Transparent public-data score panel. Criterion names are localised;
  *  reason/strength strings come from lib/scoring (English, data-tied). */
+type AiState =
+  | { kind: "checking" }
+  | { kind: "not-configured" }
+  | { kind: "ready" }
+  | { kind: "scoring" }
+  | { kind: "waiting" }
+  | { kind: "scored"; total: number; model: string; rubricVersion: string;
+      criteria: { key: string; score: number; reason: string }[] };
+
 export default function ScorePanel({ listing }: { listing: Listing }) {
   const { t } = useLang();
   const score = scoreListing(listing);
+  const [ai, setAi] = useState<AiState>({ kind: "checking" });
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/score")
+      .then((r) => r.json())
+      .then((d) => { if (!cancelled) setAi(d?.configured ? { kind: "ready" } : { kind: "not-configured" }); })
+      .catch(() => { if (!cancelled) setAi({ kind: "not-configured" }); });
+    return () => { cancelled = true; };
+  }, []);
+  async function runAi() {
+    if (!listing.publicMetadata) return;
+    setAi({ kind: "scoring" });
+    try {
+      const res = await fetch("/api/score", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ metadata: listing.publicMetadata }),
+      });
+      const d = await res.json().catch(() => null);
+      if (res.ok && d?.status === "scored") {
+        setAi({ kind: "scored", total: d.total, model: d.model, rubricVersion: d.rubricVersion, criteria: d.criteria ?? [] });
+      } else if (d?.configured === false) setAi({ kind: "not-configured" });
+      else setAi({ kind: "waiting" });
+    } catch { setAi({ kind: "waiting" }); }
+  }
   return (
     <section className="glass mt-6 rounded-2xl p-6 sm:p-7" aria-label={t("detail.scoreTitle")}>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -89,6 +124,44 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
       </div>
       <div className="mt-5 border-t border-border pt-5">
         <ListBlock title={t("detail.nextSteps")} items={score.nextSteps} tone="text-accent" />
+      </div>
+
+      {/* AI score: separate, opt-in public summary only, Groq Free path */}
+      <div className="mt-5 border-t border-border pt-5">
+        <h3 className="text-sm font-bold text-fg">{t("detail.aiScoreTitle")}</h3>
+        {!listing.publicMetadata ? (
+          <p className="mt-1.5 text-[13px] leading-relaxed text-fg2">{t("detail.aiNoMetadata")}</p>
+        ) : ai.kind === "not-configured" || ai.kind === "checking" ? (
+          <p className="mt-1.5 text-[13px] leading-relaxed text-fg2">{t("detail.aiNotConfigured")}</p>
+        ) : ai.kind === "scored" ? (
+          <div className="mt-2">
+            <p className="text-2xl font-bold text-fg">
+              {ai.total}<span className="text-sm font-semibold text-fg3">/100</span>
+              <span className="ml-2 align-middle font-mono text-[11px] font-medium text-fg3">
+                {t("detail.aiTotal")} · {ai.model} · [{ai.rubricVersion}]
+              </span>
+            </p>
+            <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-fg2">
+              {ai.criteria.map((c) => (
+                <li key={c.key} className="flex gap-2">
+                  <span className="shrink-0 font-mono font-semibold text-fg">{c.score}/20</span>
+                  <span className="min-w-0"><span className="font-semibold capitalize text-fg">{c.key}</span> — {c.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={runAi} disabled={ai.kind === "scoring"}
+              className="btn-ghost px-4 py-2 text-sm disabled:opacity-60">
+              {ai.kind === "scoring" ? t("detail.aiScoring") : t("detail.aiButton")}
+            </button>
+            {ai.kind === "waiting" && (
+              <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-gold">{t("detail.aiWaiting")}</p>
+            )}
+          </div>
+        )}
+        <p className="mt-2 text-[12px] leading-relaxed text-fg3">{t("detail.aiLimit")}</p>
       </div>
     </section>
   );

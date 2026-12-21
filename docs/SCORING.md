@@ -18,12 +18,55 @@ score now shown is computed by the formula below, or not shown at all.
 `hook`, `problem`, `targetMarket`, `businessModel`, `keywords`,
 `dealType`, `readiness`, `complexity`, `mvpTime`.
 
-Plain on-chain listings expose none of these text fields (the registry
-stores category, layer prices, seller, timestamps and hash commitments;
-the hook itself is only a hash). Those listings therefore show
+Plain on-chain listings expose none of these text fields by default (the
+registry stores category, layer prices, seller, timestamps and hash
+commitments; the hook itself is only a hash). Those listings show
 **"Not enough public data"** instead of an invented number. Labelled DEMO
 seed listings publish illustrative public fields, so they receive a
 computed score from those fields — the DEMO label stays on.
+
+## Opt-in public Level-1 metadata for real listings (21/12/2026)
+
+On the final submit step the seller may explicitly enable **"Publish for
+scoring"** (off by default). Exactly the previewed fields — title, category,
+hook, problem, target users, business model, keywords, MVP time, commercial
+rights, each length-capped — are pinned as a separate plaintext JSON to IPFS
+via the wallet-signed `/api/public-metadata` route (Pinata configured on
+production; Lighthouse supported; labelled local fallback otherwise). Its
+SHA-256 + URI are bound into the ciphertext package manifest and appended to
+the on-chain ciphertext URI as `#public=<uri>&pmh=<sha256>`, so Explore and
+the detail page discover it with **no contract change** and verify the hash
+and `contentHash` before displaying or scoring. The sealed 19-field document
+and Level 2/3 content stay encrypted either way; sellers are warned in the
+UI that published text is readable forever and must not reveal the mechanism.
+
+A real listing with published metadata therefore gets a computed
+public-data score immediately (problem + target + business model + ≥2
+distinct keywords + hook/MVP time cover ≥6 criteria). Without opt-in it
+honestly keeps "Not enough public data".
+
+## AI score path — Groq Free, prepared, 0 USD (21/12/2026)
+
+`frontend/app/api/score/route.ts` is the prepared AI path. It scores **only**
+the opt-in public summary above against a fixed rubric
+(`groq-public-l1-v1`: problem / market / differentiation / feasibility /
+commercial, 20 each; server clamps each criterion and computes the total).
+Sealed content is never accepted or sent.
+
+- **No `GROQ_API_KEY` configured → not AI.** GET/POST report
+  `configured:false`; the UI says AI scoring is prepared but not configured
+  and keeps the deterministic heuristic score. Nothing is claimed early.
+- The owner enables it by creating a free Groq account (no card) and pasting
+  the API key into Vercel Environment Variables (Production, Secret) —
+  never through chat. Optional `GROQ_MODEL` overrides the default
+  `openai/gpt-oss-20b`.
+- Free-tier quota exhaustion returns `status:"waiting"`; the listing keeps
+  its heuristic score. There is no paid fallback, so a free no-card account
+  cannot produce a bill. Results are cached in-memory by input hash
+  (ephemeral on serverless) and rate-limited per IP to protect shared quota.
+- Stated limit in the UI: "AI scores the public Level-1 summary against a
+  fixed rubric. It does not read sealed content, verify novelty/ownership,
+  or promise value or revenue."
 
 ## Formula
 
@@ -58,6 +101,6 @@ capital (100 = minimal), time to market (100 = fastest).
 - Keyword/mechanic vocabularies are English-biased; non-English public
   fields may score lower on those criteria.
 - It cannot compare against competitors or market size — no such data is
-  collected. A future AI appraisal over public Level-1 summaries would be
-  a separate, explicitly labelled feature with its own cost and rubric;
-  it does not exist today.
+  collected. The separate AI score (above) is explicitly labelled, uses its
+  own rubric over the same public summary, and only exists once the owner
+  configures a Groq Free key; until then the site must not claim AI scoring.

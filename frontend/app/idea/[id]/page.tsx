@@ -1,12 +1,13 @@
 "use client";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { formatEther } from "viem";
 import { categoryName } from "@/lib/categories";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
-import { demoToListing, type Listing } from "@/lib/listing";
+import { applyPublicMetadata, demoToListing, type Listing } from "@/lib/listing";
+import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/lib/publicMetadata";
 import ScorePanel from "@/components/ScorePanel";
 import AttachmentGallery from "@/components/AttachmentGallery";
 import KeyDeliveryPanel from "@/components/KeyDeliveryPanel";
@@ -42,6 +43,17 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
     query: { enabled: CONTRACTS_DEPLOYED && idValid && isConnected },
   });
   const demo = idValid ? demoById(Number(id)) : undefined;
+  const [publicMeta, setPublicMeta] = useState<PublicMetadata | null>(null);
+  useEffect(() => {
+    if (!idea || demo) return;
+    const pointer = parsePublicPointer(idea.ciphertextURI);
+    if (!pointer) return;
+    let cancelled = false;
+    fetchPublicMetadata(pointer, idea.contentHash).then((meta) => {
+      if (!cancelled && meta) setPublicMeta(meta);
+    });
+    return () => { cancelled = true; };
+  }, [idea, demo]);
   const myLevel = level ?? 0;
 
   async function buyFull() {
@@ -108,7 +120,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
   // Scoring input: demo metadata when labelled DEMO, otherwise only what the
   // chain exposes (hook text is not on-chain, so it stays empty — scoring
   // then reports the gaps instead of inventing them).
-  const listing: Listing = demo
+  const baseListing: Listing = demo
     ? {
         ...demoToListing(demo),
         status: statusKey,
@@ -139,18 +151,19 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
         },
         priceLabel,
       };
+  const listing: Listing = publicMeta && !demo ? applyPublicMetadata(baseListing, publicMeta) : baseListing;
 
   const profileSections: { title: string; body?: string }[] = [
-    { title: t("detail.secProblem"), body: demo?.problem },
+    { title: t("detail.secProblem"), body: demo?.problem ?? publicMeta?.problem },
     { title: t("detail.secSolution"), body: demo?.sections.solution },
-    { title: t("detail.secTarget"), body: demo?.targetMarket },
-    { title: t("detail.secBusiness"), body: demo?.businessModel },
+    { title: t("detail.secTarget"), body: demo?.targetMarket ?? publicMeta?.targetUsers },
+    { title: t("detail.secBusiness"), body: demo?.businessModel ?? publicMeta?.businessModel },
     { title: t("detail.secCompetitive"), body: demo?.competitive },
     { title: t("detail.secCommercial"), body: demo?.commercial },
   ];
   const feasibility: [string, string | undefined][] = [
     [t("detail.feasComplexity"), demo ? t(`complexity.${demo.feasibility.complexity.toLowerCase()}`) : undefined],
-    [t("detail.feasMvp"), demo?.feasibility.mvpTime],
+    [t("detail.feasMvp"), demo?.feasibility.mvpTime ?? publicMeta?.mvpTime],
     [t("detail.feasCapital"), demo?.feasibility.capital],
     [t("detail.feasSkills"), demo?.feasibility.skills],
     [t("detail.feasRisks"), demo?.feasibility.risks],
@@ -286,10 +299,10 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                   </p>
                 </div>
               ))}
-              {demo && (
+              {(demo || publicMeta) && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("detail.keywords")}:</span>
-                  {demo.keywords.map((k) => (
+                  {(demo ? demo.keywords : publicMeta!.keywords).map((k) => (
                     <span key={k} className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[11px] font-semibold text-slate-300">{k}</span>
                   ))}
                 </div>
@@ -300,6 +313,14 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           <AttachmentGallery ideaId={id} contentHash={idea.contentHash} ciphertextURI={idea.ciphertextURI} myLevel={myLevel} isSeller={Boolean(address && address.toLowerCase() === idea.creator.toLowerCase())} />
 
           <KeyDeliveryPanel ideaId={id} contentHash={idea.contentHash} ciphertextURI={idea.ciphertextURI} myLevel={myLevel} isSeller={Boolean(address && address.toLowerCase() === idea.creator.toLowerCase())} address={address} />
+
+          {publicMeta && !demo && (
+            <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
+              <h2 className="text-lg font-extrabold text-white">{t("detail.publicSummaryTitle")}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("detail.publicSummaryNote")}</p>
+              <p className="mt-3 break-all font-mono text-[11px] text-slate-500">{idea.ciphertextURI}</p>
+            </section>
+          )}
 
           <ScorePanel listing={listing} />
 
@@ -333,10 +354,10 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             <StatusBadge status={statusKey} />
           </div>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-            {demo && myLevel >= 1 ? demo.title : t("detail.sealedIdeaTitle", { id })}
+            {demo && myLevel >= 1 ? demo.title : publicMeta?.title ? publicMeta.title : t("detail.sealedIdeaTitle", { id })}
           </h1>
           <p className="mt-3 leading-relaxed text-slate-300">
-            {demo ? demo.hook : t("detail.hookFallback")}
+            {demo ? demo.hook : publicMeta?.hook ? publicMeta.hook : t("detail.hookFallback")}
           </p>
 
           {/* opportunity header: status / access / deal / prices / seller */}
@@ -351,8 +372,8 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             </div>
             <div className="min-w-0">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.dealType")}</dt>
-              <dd className={`mt-1 font-extrabold ${demo ? "text-white" : "italic text-slate-500"}`}>
-                {demo ? t(`deal.${demo.dealType}`) : t("card.notProvided")}
+              <dd className={`mt-1 font-extrabold ${demo || listing.dealType ? "text-white" : "italic text-slate-500"}`}>
+                {demo ? t(`deal.${demo.dealType}`) : listing.dealType ? t(`deal.${listing.dealType}`) : t("card.notProvided")}
               </dd>
             </div>
             <div className="min-w-0">

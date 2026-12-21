@@ -30,7 +30,7 @@ Explore (safe teasers) → idea dossier (paid Level 1/2 unlocks) → sealed-bid 
 
 ## Public-data score (rule-based, not AI)
 
-Cards, sorting and the detail panel show a **public-data score**: a deterministic formula (`frontend/lib/scoring.ts`, version `public-data-v1`) computed in the browser from public Level-1 fields only — 0 USD, no LLM/API, no sealed content, no market data. It measures completeness/specificity of public disclosure, not idea quality or value. Listings without public text fields show "Not enough public data" instead of an invented number; no score is stored or self-declared. Methodology and limitations: [`docs/SCORING.md`](./docs/SCORING.md).
+Cards, sorting and the detail panel show a **public-data score**: a deterministic formula (`frontend/lib/scoring.ts`, version `public-data-v1`) computed in the browser from public Level-1 fields only — 0 USD, no LLM/API, no sealed content, no market data. It measures completeness/specificity of public disclosure, not idea quality or value. Listings without public text fields show "Not enough public data" instead of an invented number; no score is stored or self-declared. Sellers can opt in at submit ("Publish for scoring", off by default) to pin an exact-previewed public Level-1 summary to IPFS — hash-bound into the package manifest and the on-chain URI fragment — so real listings get a computed score immediately with no contract change. A separate AI score over that public summary is prepared via Groq Free (`/api/score`, fixed rubric, 0 USD, waiting state on quota exhaustion) and stays honestly labelled "not configured" until the owner sets `GROQ_API_KEY` on Vercel. Methodology and limitations: [`docs/SCORING.md`](./docs/SCORING.md).
 
 ## The problem
 

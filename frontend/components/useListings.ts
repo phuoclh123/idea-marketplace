@@ -1,10 +1,11 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useReadContract, useReadContracts } from "wagmi";
 import { keepPreviousData } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
-import { demoToListing, type Listing } from "@/lib/listing";
+import { applyPublicMetadata, demoToListing, type Listing } from "@/lib/listing";
+import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/lib/publicMetadata";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
 import { shortAddr } from "./ui";
 import { scoreListing } from "@/lib/scoring";
@@ -50,6 +51,26 @@ export function useListings(limit = 50) {
     query: { enabled: CONTRACTS_DEPLOYED && count > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
   });
 
+  // Opt-in public Level-1 metadata for real listings, discovered from the
+  // on-chain URI fragment and hash-verified before display/scoring.
+  const [publicMeta, setPublicMeta] = useState<Record<number, PublicMetadata>>({});
+  useEffect(() => {
+    if (!ideas) return;
+    let cancelled = false;
+    const jobs: Promise<void>[] = [];
+    ideas.forEach((r, i) => {
+      const idea = r.result as unknown as { contentHash?: string; ciphertextURI?: string } | undefined;
+      if (!idea || demoById(i + 1)) return;
+      const pointer = parsePublicPointer(idea.ciphertextURI);
+      if (!pointer) return;
+      jobs.push(fetchPublicMetadata(pointer, idea.contentHash).then((meta) => {
+        if (!cancelled && meta) setPublicMeta((prev) => (prev[i + 1] ? prev : { ...prev, [i + 1]: meta }));
+      }));
+    });
+    void Promise.allSettled(jobs);
+    return () => { cancelled = true; };
+  }, [ideas]);
+
   const listings: Listing[] = useMemo(() => {
     if (!CONTRACTS_DEPLOYED) return DEMO_IDEAS.map(demoToListing);
     if (!ideas) return [];
@@ -58,6 +79,8 @@ export function useListings(limit = 50) {
       const idea = r.result as unknown as
         | {
             creator: string;
+            contentHash: string;
+            ciphertextURI: string;
             category: number;
             level1Price: bigint;
             level2Price: bigint;
@@ -99,11 +122,13 @@ export function useListings(limit = 50) {
           full: `${trimNum(full)} tBNB`,
         },
       };
-      out.push({ ...base, publicScore: scoreListing(base).overall });
+      const scored = { ...base, publicScore: scoreListing(base).overall };
+      const meta = publicMeta[i + 1];
+      out.push(meta ? applyPublicMetadata(scored, meta) : scored);
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ideas, lang]);
+  }, [ideas, lang, publicMeta]);
 
   return {
     listings,

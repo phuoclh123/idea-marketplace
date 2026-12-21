@@ -13,6 +13,7 @@ import { SellerAvatar, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import MediaUploader from "@/components/MediaUploader";
 import { MAX_TOTAL_STORED, formatBytes, totalStored, type Attachment } from "@/lib/attachments";
+import { buildPublicMetadata, storePublicMetadata, withPublicPointer } from "@/lib/publicMetadata";
 
 /**
  * 19 profile fields: category (picker) + 18 profile fields below.
@@ -80,8 +81,10 @@ export default function Submit() {
   const [attempted, setAttempted] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [images, setImages] = useState<Attachment[]>([]);
+  const [publishPublic, setPublishPublic] = useState(false);
+  const [publicKeywords, setPublicKeywords] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
-  const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string } }>(null);
+  const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string }; publishPublic?: boolean; publicKeywords?: string }>(null);
   const draftLoaded = useRef(false);
   const DRAFT_KEY = "idea-submit-draft-v1";
   // Offer resume once on mount; never silently overwrite the form.
@@ -99,7 +102,7 @@ export default function Submit() {
   const saveDraft = (silent = false) => {
     const savedAt = new Date().toISOString();
     try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt, step, category, values, prices }));
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt, step, category, values, prices, publishPublic, publicKeywords }));
       setDraftSavedAt(savedAt);
       if (!silent) setStatus({ key: "submit.draftSaved", vars: { time: new Date(savedAt).toLocaleTimeString() } });
     } catch {}
@@ -111,7 +114,7 @@ export default function Submit() {
     const id = setTimeout(() => saveDraft(true), 1200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, prices, category, step]);
+  }, [values, prices, category, step, publishPublic, publicKeywords]);
 
   const isValid = (k: FieldKey) => {
     const f = FIELDS.find((x) => x.key === k)!;
@@ -145,6 +148,15 @@ export default function Submit() {
     setStatus(null);
     setStep(Math.min(STEPS.length - 1, step + 1));
   }
+
+  const publicPreview = category === null ? null : buildPublicMetadata({
+    contentHash: "0x" + "0".repeat(64), seller: address ?? "0x" + "0".repeat(40),
+    categoryIndex: category, category: CATEGORIES[category],
+    title: values.title ?? "", hook: values.hook ?? "", problem: values.problem ?? "",
+    targetUsers: values.targetUsers ?? "", businessModel: values.businessModel ?? "",
+    keywordsRaw: publicKeywords, mvpTime: values.mvpTime ?? "",
+    commercialRights: values.commercialRights ?? "",
+  });
 
   async function submit() {
     try {
@@ -180,10 +192,30 @@ export default function Submit() {
       // keystore (separate localStorage namespace, recovery-exportable);
       // the package goes to IPFS via the signed upload API when storage is
       // configured, else the local vault fallback — labelled in status.
+      // Opt-in public Level-1 metadata: pinned separately (plaintext the
+      // seller previewed), hash bound into the package manifest and the
+      // on-chain URI fragment. Off = nothing public beyond category/prices.
+      let publicPointer: { uri: string; sha256: string } | null = null;
+      if (publishPublic && address) {
+        const meta = buildPublicMetadata({
+          contentHash: enc.contentHash, seller: address,
+          categoryIndex: category, category: CATEGORIES[category],
+          title: values.title ?? "", hook: values.hook ?? "", problem: values.problem ?? "",
+          targetUsers: values.targetUsers ?? "", businessModel: values.businessModel ?? "",
+          keywordsRaw: publicKeywords, mvpTime: values.mvpTime ?? "",
+          commercialRights: values.commercialRights ?? "",
+        });
+        const storedMeta = await storePublicMetadata(meta, sign);
+        publicPointer = { uri: storedMeta.uri, sha256: storedMeta.sha256 };
+        setStatus({ key: storedMeta.provider === "ipfs" ? "submit.publishStoredIpfs" : "submit.publishStoredLocal", vars: { uri: storedMeta.uri } });
+      }
       const pkg: SealedPackageV3 = {
         v: 3,
         contentHash: enc.contentHash,
-        manifest: { images: images.length, files: files.length },
+        manifest: {
+          images: images.length, files: files.length,
+          ...(publicPointer ? { publicMetadataUri: publicPointer.uri, publicMetadataSha256: publicPointer.sha256 } : {}),
+        },
         doc: { ciphertextB64: enc.ciphertextB64, ivB64: enc.ivB64, saltB64: enc.saltB64 },
         media: {
           l2: l2Bundle ? { ciphertextB64: l2Bundle.ciphertextB64, ivB64: l2Bundle.ivB64 } : null,
@@ -196,7 +228,7 @@ export default function Submit() {
           doc: enc.keyB64, l2: l2Bundle?.keyB64, l3: l3Bundle?.keyB64, saltB64: enc.saltB64,
         });
         const stored = await storeCiphertextPackage(pkg, sign);
-        uri = stored.uri;
+        uri = publicPointer ? withPublicPointer(stored.uri, publicPointer.uri, publicPointer.sha256) : stored.uri;
         setStatus({ key: stored.provider === "ipfs" ? "keys.storageIpfs" : "keys.storageLocal", vars: { uri } });
       } catch {
         setPhase(0);
@@ -300,7 +332,7 @@ export default function Submit() {
           <p className="min-w-0 flex-1 text-sm text-slate-200">{t("submit.draftFound", { time: new Date(pendingDraft.savedAt).toLocaleString() })}</p>
           <button className="btn-primary px-4 py-2 text-sm" onClick={() => {
             setValues(pendingDraft.values); setPrices(pendingDraft.prices);
-            setCategory(pendingDraft.category); setStep(Math.min(4, Math.max(0, pendingDraft.step)));
+            setCategory(pendingDraft.category); setStep(Math.min(4, Math.max(0, pendingDraft.step))); setPublishPublic(Boolean(pendingDraft.publishPublic)); setPublicKeywords(pendingDraft.publicKeywords ?? "");
             setPendingDraft(null);
           }}>{t("submit.resumeDraft")}</button>
           <button className="btn-ghost px-4 py-2 text-sm" onClick={() => { try { window.localStorage.removeItem(DRAFT_KEY); } catch {} setPendingDraft(null); }}>{t("submit.discardDraft")}</button>
@@ -406,6 +438,50 @@ export default function Submit() {
                   );
                 })}
               </dl>
+
+              {/* opt-in public Level-1 metadata for scoring */}
+              <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/[.05] px-4 py-4">
+                <h3 className="text-sm font-extrabold text-white">{t("submit.publishTitle")}</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-slate-300">{t("submit.publishSub")}</p>
+                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-white/[.09] bg-ink/50 px-3.5 py-3">
+                  <input type="checkbox" checked={publishPublic} onChange={(e) => setPublishPublic(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-400" aria-label={t("submit.publishToggle")} />
+                  <span className="min-w-0 text-sm font-bold text-slate-100">{t("submit.publishToggle")}</span>
+                </label>
+                {publishPublic && publicPreview ? (
+                  <div className="mt-3">
+                    <label className="block">
+                      <span className="text-sm font-bold text-slate-100">{t("submit.publishKeywords")}</span>
+                      <span className="mt-0.5 block text-[12px] text-slate-500">{t("submit.publishKeywordsHint")}</span>
+                      <input value={publicKeywords} onChange={(e) => setPublicKeywords(e.target.value)}
+                        placeholder="sealed bid, FHE, IP licensing" className="input mt-2" />
+                    </label>
+                    <h4 className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">{t("submit.publishPreviewTitle")}</h4>
+                    <dl className="mt-2 divide-y divide-white/[.06] rounded-2xl border border-white/[.08] bg-ink/60 px-4">
+                      {([
+                        [t("submit.categoryLabel"), categoryName(publicPreview.categoryIndex, lang)],
+                        [fieldLabel("title"), publicPreview.title],
+                        [fieldLabel("hook"), publicPreview.hook],
+                        [fieldLabel("problem"), publicPreview.problem],
+                        [fieldLabel("targetUsers"), publicPreview.targetUsers],
+                        [fieldLabel("businessModel"), publicPreview.businessModel],
+                        [t("submit.publishKeywords"), publicPreview.keywords.join(", ")],
+                        [fieldLabel("mvpTime"), publicPreview.mvpTime],
+                        [fieldLabel("commercialRights"), publicPreview.commercialRights ? t(`rights.${publicPreview.commercialRights}`) : ""],
+                      ] as const).map(([k, v]) => (
+                        <div key={k} className="grid gap-1 py-2.5 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
+                          <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{k}</dt>
+                          <dd className="min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">{v || "—"}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="mt-2 text-[12px] leading-relaxed text-slate-500">{t("submit.publishTruncated")}</p>
+                    <p className="mt-2 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">{t("submit.publishWarn")}</p>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-[13px] text-slate-400">{t("submit.publishOff")}</p>
+                )}
+              </div>
 
               <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("media.reviewTitle")}</p>

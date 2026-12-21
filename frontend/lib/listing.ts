@@ -1,6 +1,7 @@
 import { CATEGORIES } from "./categories";
 import type { DemoIdea } from "./demoIdeas";
 import { scoreListing } from "./scoring";
+import type { PublicMetadata } from "./publicMetadata";
 
 /** Normalised view-model shared by Home / Explore / Detail related rail.
  *  Prices are display labels + numeric values (tBNB on-chain, USD for demo seed
@@ -30,6 +31,9 @@ export type Listing = {
   readiness?: string;
   complexity?: "Low" | "Medium" | "High";
   mvpTime?: string;
+  /** Seller-opted-in public Level-1 metadata (verified hash), when present. */
+  publicMetadata?: PublicMetadata;
+  title?: string;
   price: { l1: number; l2: number; full: number };
   priceLabel: { l1: string; l2: string; full: string };
 };
@@ -58,4 +62,24 @@ export function demoToListing(d: DemoIdea): Listing {
     priceLabel: { l1: "≈$0.10", l2: `$${d.level2Usd}`, full: `$${d.reserveUsd.toLocaleString()}` },
   };
   return { ...base, publicScore: scoreListing(base).overall };
+}
+
+/** Merge verified opt-in public metadata into a plain on-chain listing and
+ *  recompute the deterministic public-data score from those public fields. */
+export function applyPublicMetadata(base: Listing, meta: PublicMetadata): Listing {
+  const dealType = meta.commercialRights === "exclusive" || meta.commercialRights === "license" || meta.commercialRights === "auction"
+    ? meta.commercialRights : undefined;
+  const merged: Listing = {
+    ...base,
+    publicMetadata: meta,
+    title: meta.title || undefined,
+    hook: meta.hook || base.hook,
+    problem: meta.problem || undefined,
+    targetMarket: meta.targetUsers || undefined,
+    businessModel: meta.businessModel || undefined,
+    keywords: meta.keywords.length ? meta.keywords : undefined,
+    mvpTime: meta.mvpTime || undefined,
+    dealType,
+  };
+  return { ...merged, publicScore: scoreListing(merged).overall };
 }
