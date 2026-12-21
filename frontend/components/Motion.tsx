@@ -216,7 +216,7 @@ export function HeroTreeVisual({ src, cards }: { src: string; cards: readonly He
     <div
       ref={rootRef}
       data-hero-motion="true"
-      className="hero-tree relative mx-auto aspect-[1.04] w-full max-w-[470px] select-none overflow-visible"
+      className="hero-tree relative mx-auto mb-28 aspect-[1.04] w-full max-w-[470px] select-none overflow-visible sm:mb-0"
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={endDrag}
@@ -237,11 +237,11 @@ export function HeroTreeVisual({ src, cards }: { src: string; cards: readonly He
             <linearGradient id="orbitRing" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#8B7CF6" />
               <stop offset="55%" stopColor="#7C5CFF" />
-              <stop offset="100%" stopColor="#22D3EE" />
+              <stop offset="100%" stopColor="#7C5CFF" />
             </linearGradient>
           </defs>
           <ellipse cx="270" cy="250" rx="245" ry="150" fill="none" stroke="#6D5BF0" strokeWidth="1.6" opacity=".85" transform="rotate(-24 270 250)" />
-          <circle cx="478" cy="205" r="5" fill="#2EE6FF" />
+          <circle cx="478" cy="205" r="5" fill="#B8AEFF" />
           <circle cx="62" cy="300" r="4.5" fill="#7C5CFF" />
           <circle cx="140" cy="92" r="3.5" fill="#2DD4A7" />
           <circle cx="420" cy="392" r="3.5" fill="#EABF62" />
@@ -260,11 +260,19 @@ export function HeroTreeVisual({ src, cards }: { src: string; cards: readonly He
         {cards.map((card, index) => (
           <div
             key={card.label}
-            className={`hero-tree-card absolute z-[3] ${card.position} rounded-xl border border-white/15 bg-[#111827]/85 px-3.5 py-2.5 shadow-[0_14px_34px_-14px_rgba(0,0,0,.8)] transition-[border-color] duration-200 ease-out hover:border-[#8B7CF6]/60`}
+            className={`hero-tree-card absolute z-[3] hidden sm:block ${card.position} rounded-2xl border border-white/15 bg-[#111827]/85 px-3.5 py-2.5 shadow-[0_14px_34px_-14px_rgba(0,0,0,.8)] transition-[border-color] duration-200 ease-out hover:border-[#8B7CF6]/60`}
             style={{ "--card-depth": `${10 + index * 3}px` } as CSSProperties}
           >
-            <p className={`text-[11px] font-bold uppercase tracking-widest ${card.tone} [-webkit-font-smoothing:antialiased]`}>{card.label}</p>
+            <p className={`text-[12.5px] font-bold uppercase tracking-widest ${card.tone} [-webkit-font-smoothing:antialiased]`}>{card.label}</p>
             <p className={`mt-0.5 text-sm font-semibold text-white [-webkit-font-smoothing:antialiased] ${card.mono ? "font-mono" : ""}`}>{card.sub}</p>
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-x-0 -bottom-24 grid grid-cols-2 gap-2.5 sm:hidden">
+        {cards.map((card) => (
+          <div key={`m-${card.label}`} className="rounded-2xl border border-[#273247] bg-[#141B2B] px-3.5 py-3">
+            <p className={`text-[12.5px] font-bold uppercase tracking-widest ${card.tone}`}>{card.label}</p>
+            <p className={`mt-0.5 text-sm font-semibold text-white ${card.mono ? "font-mono" : ""}`}>{card.sub}</p>
           </div>
         ))}
       </div>

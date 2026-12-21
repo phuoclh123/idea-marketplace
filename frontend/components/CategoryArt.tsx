@@ -4,28 +4,28 @@ import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 
 /**
- * Category identity: one restrained jewel-tone gradient per category
+ * Category identity: one violet-family gradient per category (locked design system)
  * (from -> to), shared by the homepage tiles, Explore filters, Submit
  * picker and idea thumbnails so a category reads the same everywhere.
  * Saturation stays moderate against the navy surface — colour identifies,
  * it does not shout.
  */
 const CATEGORY_PALETTES: [string, string][] = [
-  ["#8B7CF6", "#22D3EE"], // AI & Emerging Technology — violet -> cyan
-  ["#22D3EE", "#3B82F6"], // Blockchain & Web3 — cyan -> blue
-  ["#F472B6", "#A78BFA"], // Gaming & Entertainment — pink -> violet
-  ["#818CF8", "#38BDF8"], // Space & Deep Science — indigo -> sky
-  ["#FB7185", "#FB923C"], // Healthcare & Biotechnology — rose -> orange
-  ["#FBBF24", "#F97316"], // Industry & Manufacturing — amber -> orange
-  ["#34D399", "#22D3EE"], // Agriculture & Ocean Economy — emerald -> cyan
-  ["#FACC15", "#34D399"], // Finance & Banking — gold -> emerald
-  ["#E879F9", "#8B7CF6"], // Creator Economy & Media — fuchsia -> violet
-  ["#38BDF8", "#818CF8"], // Education & Knowledge — sky -> indigo
-  ["#2DD4BF", "#38BDF8"], // Smart City & Infrastructure — teal -> sky
-  ["#FB923C", "#FACC15"], // Consumer Products & Lifestyle — coral -> amber
-  ["#A3E635", "#2DD4BF"], // Cybersecurity & Privacy — lime -> teal
-  ["#FB923C", "#F43F5E"], // Aerospace & Defense — orange -> rose
-  ["#E879F9", "#FBBF24"], // Crazy Ideas — fuchsia -> amber
+  ["#7C5CFF", "#B8AEFF"],
+  ["#6D5DF6", "#8B7CF6"],
+  ["#8B7CF6", "#C4B5FD"],
+  ["#5B4BD6", "#937DFF"],
+  ["#7C5CFF", "#937DFF"],
+  ["#6A4FE0", "#B8AEFF"],
+  ["#8B7CF6", "#7C5CFF"],
+  ["#5F4BDB", "#A78BFA"],
+  ["#937DFF", "#C4B5FD"],
+  ["#6D5DF6", "#B8AEFF"],
+  ["#7C5CFF", "#A78BFA"],
+  ["#8B7CF6", "#937DFF"],
+  ["#5B4BD6", "#8B7CF6"],
+  ["#6A4FE0", "#937DFF"],
+  ["#937DFF", "#7C5CFF"],
 ];
 
 function hexGlow(hex: string, alpha: number) {
@@ -110,11 +110,11 @@ export default function CategoryArt({
         <div className="absolute inset-0 grid grid-cols-2">
           <div className="flex min-w-0 flex-col justify-center gap-2 px-[18px]">
             {name && <span className="line-clamp-2 text-[15px] font-extrabold leading-[1.3] text-slate-100">{name}</span>}
-            <span className="whitespace-nowrap font-mono text-[11px] tracking-[.03em] text-[#7E8CA3]">
+            <span className="whitespace-nowrap font-mono text-[12.5px] tracking-[.03em] text-[#7E8CA3]">
               #{seed} · <span className="uppercase">{t("card.sealed")}</span>
             </span>
             {isDemo && (
-              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-gold/45 bg-gold/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.08em] text-gold">
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-gold/45 bg-gold/10 px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-[.08em] text-gold">
                 <span className="h-[5px] w-[5px] rounded-full bg-gold" /> {t("ui.demo")}
               </span>
             )}
@@ -173,7 +173,7 @@ export default function CategoryArt({
         className={`absolute top-1/2 -translate-y-1/2 transition duration-300 group-hover:scale-105 ${centered ? "left-1/2 -translate-x-1/2" : compact ? "right-3" : large ? "right-14" : "right-7"}`}
         style={{ filter: `drop-shadow(0 10px 22px ${hexGlow(art.from, 0.65)})` }}
       >
-        <CategoryIcon index={index} className={centered ? "h-[26px] w-[26px]" : compact ? "h-9 w-9" : large ? "h-32 w-32" : "h-20 w-20"} />
+        <CategoryIcon index={index} className={centered ? "h-[26px] w-[26px]" : compact ? "h-11 w-11" : large ? "h-32 w-32" : "h-20 w-20"} />
       </div>
     </div>
   );

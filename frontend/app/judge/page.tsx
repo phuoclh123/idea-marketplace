@@ -36,11 +36,11 @@ export default function Judge() {
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s1Title")}</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.s1Body")}</p>
           <div className="mt-6 grid items-center gap-3 text-center text-sm font-medium text-white sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
-            <div className="rounded-xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.seller")}</div>
+            <div className="rounded-2xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.seller")}</div>
             <span aria-hidden className="text-[#7E8CA3]">→</span>
-            <div className="rounded-xl border border-[#6D5BF0]/50 bg-[#1A2338] px-4 py-4">{t("judge.market")}</div>
+            <div className="rounded-2xl border border-[#6D5BF0]/50 bg-[#1A2338] px-4 py-4">{t("judge.market")}</div>
             <span aria-hidden className="text-[#7E8CA3]">→</span>
-            <div className="rounded-xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.buyer")}</div>
+            <div className="rounded-2xl border border-[#344158] bg-[#111827] px-4 py-4">{t("judge.buyer")}</div>
           </div>
         </Reveal>
 
@@ -52,7 +52,7 @@ export default function Judge() {
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {bids.map((b) => (
-              <div key={b.name} className={`rounded-xl border px-4 py-5 ${b.winner ? "border-emerald-400/40 bg-emerald-400/[.06]" : "border-[#344158] bg-[#111827]"}`}>
+              <div key={b.name} className={`rounded-2xl border px-4 py-5 ${b.winner ? "border-emerald-400/40 bg-emerald-400/[.06]" : "border-[#344158] bg-[#111827]"}`}>
                 <p className="text-sm font-semibold text-white">{b.name}</p>
                 <p className={`mt-2 font-mono text-xl ${b.winner ? "text-emerald-300" : "text-[#7E8CA3]"}`}>
                   {b.winner ? "$5,000" : "••••••"}
@@ -82,11 +82,11 @@ export default function Judge() {
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s4Title")}</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#A5B1C2] sm:text-base">{t("judge.s4Body")}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/evidence" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("judge.ctaEvidence")}</Link>
-            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaTry")}</Link>
-            <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaAuctions")}</Link>
+            <Link href="/evidence" className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("judge.ctaEvidence")}</Link>
+            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaTry")}</Link>
+            <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("judge.ctaAuctions")}</Link>
           </div>
-          <p className="mt-5 rounded-xl border border-[#344158] bg-[#111827] px-4 py-3 text-xs leading-relaxed text-[#A5B1C2]"><b className="text-white">{t("cusdc.scopeTitle")}:</b> {t("cusdc.scopeBody")}</p>
+          <p className="mt-5 rounded-2xl border border-[#344158] bg-[#111827] px-4 py-3 text-xs leading-relaxed text-[#A5B1C2]"><b className="text-white">{t("cusdc.scopeTitle")}:</b> {t("cusdc.scopeBody")}</p>
           <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">
             {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
           </p>

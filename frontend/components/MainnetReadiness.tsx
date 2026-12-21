@@ -21,8 +21,8 @@ export default function MainnetReadiness() {
     <div>
       <h2 className="text-base font-extrabold text-white">{t("mainnet.title")}</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-400">{t("mainnet.sub")}</p>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+      <div className="mt-4 sm:overflow-x-auto">
+        <table className="w-full text-left text-sm sm:min-w-[640px]">
           <thead>
             <tr className="border-b border-[#273247] text-xs uppercase tracking-wide text-slate-500">
               <th className="py-2 pr-3 font-semibold">{t("mainnet.colStep")}</th>

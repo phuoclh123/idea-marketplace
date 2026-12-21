@@ -45,7 +45,7 @@ export default function Evidence() {
                 <div className="min-w-0 pt-1">
                   <h2 className={`text-lg font-semibold text-white ${s.tone ?? ""}`}>{s.label}</h2>
                   <a href={`https://testnet.bscscan.com/tx/${s.hash}`} target="_blank" rel="noreferrer"
-                    className="mt-1 block break-all font-mono text-[12px] text-[#7E8CA3] underline-offset-4 transition hover:text-[#B7A6FF] hover:underline">
+                    className="mt-1 block break-all font-mono text-[12.5px] text-[#7E8CA3] underline-offset-4 transition hover:text-[#B7A6FF] hover:underline">
                     {s.hash} · {t("evidence.viewTx")}
                   </a>
                 </div>
@@ -63,8 +63,8 @@ export default function Evidence() {
             <h2 className="text-xl font-semibold tracking-tight text-white">{t("evidence.financeTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("evidence.financeBody")}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("evidence.ctaAuctions")}</Link>
-              <Link href="/trust" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("evidence.ctaTrust")}</Link>
+              <Link href="/auctions" className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("evidence.ctaAuctions")}</Link>
+              <Link href="/trust" className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("evidence.ctaTrust")}</Link>
             </div>
           </Reveal>
           <Reveal as="div" delay={160} className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8"><MarketStory compact /></Reveal>

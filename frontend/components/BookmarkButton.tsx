@@ -51,7 +51,7 @@ export default function BookmarkButton({ id, className = "" }: { id: number; cla
       aria-pressed={on}
       aria-label={t(on ? "card.bookmarked" : "card.bookmark", { id })}
       title={t(on ? "card.bookmarked" : "card.bookmark", { id })}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-200 ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors duration-200 ${
         on
           ? "border-accent/60 bg-accent/15 text-accent-soft"
           : "border-border bg-card text-fg3 hover:border-border-strong hover:text-fg2"

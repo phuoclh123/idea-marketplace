@@ -71,11 +71,11 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
           <h2 className="text-lg font-bold text-fg">{t("detail.scoreTitle")}</h2>
           <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-fg2">
             {t("detail.scoreEstimate")}{" "}
-            <span className="font-mono text-[11px] text-fg3">[{SCORING_VERSION}]</span>
+            <span className="font-mono text-[12.5px] text-fg3">[{SCORING_VERSION}]</span>
           </p>
         </div>
-        <div className="shrink-0 rounded-xl border border-border bg-surface px-4 py-3 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-fg3">
+        <div className="shrink-0 rounded-2xl border border-border bg-surface px-4 py-3 text-center">
+          <p className="text-[12.5px] font-semibold uppercase tracking-widest text-fg3">
             {t("detail.scoreOverall")}
           </p>
           {score.overall !== null ? (
@@ -88,7 +88,7 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
               {t("detail.scoreInsufficient")}
             </p>
           )}
-          <p className="mt-0.5 text-[11px] font-medium text-fg3">
+          <p className="mt-0.5 text-[12.5px] font-medium text-fg3">
             {t("detail.scoreCoverage", { scored: score.coverage.scored, total: score.coverage.total })}
           </p>
         </div>
@@ -107,7 +107,7 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
                   />
                 )}
               </div>
-              <p className="mt-1 text-[12px] leading-relaxed text-fg3">{c.reason}</p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-fg3">{c.reason}</p>
             </div>
             <p className="font-mono text-sm font-semibold text-fg sm:text-right">
               {c.score !== null ? c.score : "—"}
@@ -137,7 +137,7 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
           <div className="mt-2">
             <p className="text-2xl font-bold text-fg">
               {ai.total}<span className="text-sm font-semibold text-fg3">/100</span>
-              <span className="ml-2 align-middle font-mono text-[11px] font-medium text-fg3">
+              <span className="ml-2 align-middle font-mono text-[12.5px] font-medium text-fg3">
                 {t("detail.aiTotal")} · {ai.model} · [{ai.rubricVersion}]
               </span>
             </p>
@@ -161,7 +161,7 @@ export default function ScorePanel({ listing }: { listing: Listing }) {
             )}
           </div>
         )}
-        <p className="mt-2 text-[12px] leading-relaxed text-fg3">{t("detail.aiLimit")}</p>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-fg3">{t("detail.aiLimit")}</p>
       </div>
     </section>
   );

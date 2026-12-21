@@ -53,14 +53,14 @@ function LanguageSwitcher({ align = "right" }: { align?: "left" | "right" }) {
         aria-expanded={open}
         aria-label={t("lang.label")}
         title={current.label}
-        className="flex h-9 items-center gap-1 rounded-[10px] border border-[#273247] bg-white/[.03] pl-2.5 pr-2 text-[13px] font-semibold text-[#F1F5F9] outline-none transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] focus:border-[#8B7CF6]"
+        className="flex h-9 items-center gap-1 rounded-2xl border border-[#273247] bg-white/[.03] pl-2.5 pr-2 text-[13px] font-semibold text-[#F1F5F9] outline-none transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] focus:border-[#8B7CF6]"
       >
         {current.short}
         <Chevron open={open} />
       </button>
       {open && (
         <div role="listbox" aria-label={t("lang.label")}
-          className={`absolute top-full z-50 mt-2 w-44 rounded-[10px] border border-[#273247] bg-[#111827] p-1 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] ${align === "right" ? "right-0" : "left-0"}`}>
+          className={`absolute top-full z-50 mt-2 w-44 rounded-2xl border border-[#273247] bg-[#111827] p-1 shadow-[0_18px_40px_-16px_rgba(0,0,0,.75)] ${align === "right" ? "right-0" : "left-0"}`}>
           {LANGS.map((l) => {
             const active = lang === l.code;
             return (
@@ -70,7 +70,7 @@ function LanguageSwitcher({ align = "right" }: { align?: "left" | "right" }) {
                 role="option"
                 aria-selected={active}
                 onClick={() => { setLang(l.code); setOpen(false); }}
-                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-2.5 py-2 text-left text-sm transition-colors ${
                   active
                     ? "bg-[rgba(139,124,246,.14)] font-semibold text-white"
                     : "text-[#A5B1C2] hover:bg-white/[.04] hover:text-white"
@@ -115,7 +115,7 @@ export default function Nav() {
     <header className="sticky top-0 z-40">
       {/* Announcement bar */}
       <div className="border-b border-[#273247] bg-[#111827]">
-        <div className="mx-auto grid h-7 max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center px-3 text-[11px] text-[#A5B1C2] sm:px-4 sm:text-xs md:grid-cols-[minmax(0,1fr)_auto] lg:px-6">
+        <div className="mx-auto grid h-7 max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center px-3 text-[12.5px] text-[#A5B1C2] sm:px-4 sm:text-xs md:grid-cols-[minmax(0,1fr)_auto] lg:px-6">
           <span className="flex min-w-0 items-center gap-1.5 truncate">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" aria-hidden />
             <span className="truncate">
@@ -131,13 +131,13 @@ export default function Nav() {
         <div className="mx-auto flex h-16 max-w-[1280px] sm:h-[68px] items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6 xl:h-[72px]">
           <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("nav.homeAria")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="" aria-hidden width={40} height={40} className="h-9 w-9 shrink-0 rounded-[10px] border border-[#6D5BF0]/50 object-cover shadow-[0_0_20px_-6px_rgba(124,92,255,.8)] sm:h-11 sm:w-11" />
+            <img src="/logo.svg" alt="" aria-hidden width={40} height={40} className="h-11 w-11 shrink-0 rounded-2xl border border-[#6D5BF0]/50 object-cover shadow-[0_0_20px_-6px_rgba(124,92,255,.8)] sm:h-11 sm:w-11" />
             <span className="min-w-0 leading-none">
-              <span className="block text-[11px] font-extrabold tracking-wide text-[#F1F5F9] sm:whitespace-nowrap sm:text-[15px]">
+              <span className="block text-[12.5px] font-extrabold tracking-wide text-[#F1F5F9] sm:whitespace-nowrap sm:text-[15px]">
                 <span className="block sm:inline">IDEA</span>{" "}
                 <span className="block sm:inline">MARKETPLACE</span>
               </span>
-              <span className="mt-1 hidden max-w-[190px] truncate text-[10px] font-semibold uppercase tracking-[.14em] text-[#A5B1C2] lg:block">
+              <span className="mt-1 hidden max-w-[190px] truncate text-[12.5px] font-semibold uppercase tracking-[.14em] text-[#A5B1C2] lg:block">
                 {t("nav.tagline")}
               </span>
             </span>
@@ -149,7 +149,7 @@ export default function Nav() {
               const active = isActive(l.href);
               return (
                 <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}
-                  className={`flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-2 text-sm font-semibold transition-colors ${
                     active
                       ? "bg-[rgba(139,124,246,.14)] text-white"
                       : "text-[#A5B1C2] hover:bg-white/[.04] hover:text-white"
@@ -176,7 +176,7 @@ export default function Nav() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-label={t("nav.primaryAria")}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#273247] bg-white/[.03] text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#273247] bg-white/[.03] text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06]"
             >
               <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -195,7 +195,7 @@ export default function Nav() {
                   return (
                     <Link key={l.href} href={l.href} onClick={() => setMenuOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`relative flex min-w-0 items-center gap-2.5 rounded-[10px] py-2.5 pl-3 pr-7 text-sm font-semibold transition-colors ${
+                      className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl py-2.5 pl-3 pr-7 text-sm font-semibold transition-colors ${
                         active
                           ? "bg-[rgba(139,124,246,.14)] text-white"
                           : "text-[#A5B1C2] hover:bg-white/[.04] hover:text-white"

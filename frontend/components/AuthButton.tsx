@@ -25,7 +25,7 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
             <p className="mt-1 text-sm leading-relaxed text-[#A5B1C2]">{t("auth.sub")}</p>
           </div>
           <button onClick={onClose} aria-label={t("auth.close")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[#273247] text-sm text-[#A5B1C2] transition-colors hover:border-[#8B7CF6]/60 hover:text-white">✕</button>
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#273247] text-sm text-[#A5B1C2] transition-colors hover:border-[#8B7CF6]/60 hover:text-white">✕</button>
         </div>
         {children}
         <p className="mt-4 text-xs leading-relaxed text-[#A5B1C2]">{t("auth.privacy")}</p>
@@ -33,9 +33,9 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
     </div>, document.body);
 }
 
-const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#273247] bg-white/[.03] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50";
-const btnPrimaryCls = "flex w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#8B7CF6] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7C6CF0] disabled:cursor-not-allowed disabled:opacity-50";
-const triggerCls = "flex h-9 min-w-0 max-w-[84px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#273247] bg-white/[.03] px-2.5 text-xs font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[150px] sm:px-3.5 sm:text-[13px]";
+const btnCls = "flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#273247] bg-white/[.03] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50";
+const btnPrimaryCls = "flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#8B7CF6] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7C6CF0] disabled:cursor-not-allowed disabled:opacity-50";
+const triggerCls = "flex h-9 min-w-0 max-w-[84px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#273247] bg-white/[.03] px-2.5 text-xs font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60 hover:bg-white/[.06] disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[150px] sm:px-3.5 sm:text-[13px]";
 
 /** Plain wagmi injected connect — only used when no Privy App ID is set,
  *  because @privy-io/wagmi strips non-mock connectors from the config and
@@ -193,21 +193,21 @@ function CusdcPanel({ wallet }: { wallet: string }) {
   }
   const expanded = open || state !== "idle";
   return (
-    <div className="mt-3 rounded-[10px] border border-violet-400/25 bg-violet-400/[.07]">
+    <div className="mt-3 rounded-2xl border border-violet-400/25 bg-violet-400/[.07]">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={expanded}
         className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-violet-400/[.06]">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-violet-200">{t("auth.cusdcToggle")}</span>
-        <span aria-hidden className={`shrink-0 text-[10px] text-violet-200 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}>▾</span>
+        <span className="text-[12.5px] font-bold uppercase tracking-widest text-violet-200">{t("auth.cusdcToggle")}</span>
+        <span aria-hidden className={`shrink-0 text-[12.5px] text-violet-200 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}>▾</span>
       </button>
       {expanded && (
       <div className="px-3 pb-3">
-      <p className="text-[11px] leading-relaxed text-violet-100/85">{t("auth.cusdcHint")}</p>
+      <p className="text-[12.5px] leading-relaxed text-violet-100/85">{t("auth.cusdcHint")}</p>
       <button onClick={mintAndShield} disabled={state === "working"}
-        className="mt-2 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
+        className="mt-2 w-full rounded-2xl bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
         {state === "working" ? `${t("auth.cusdcWorking")}${stepLabel ? ` (${stepLabel})` : ""}` : t("auth.cusdcMintWrap")}
       </button>
-      {state === "done" && <p role="status" className="mt-2 text-[11px] font-semibold text-emerald-300">✓ {t("auth.cusdcDone")}</p>}
-      {state === "error" && <p role="alert" className="mt-2 text-[11px] font-semibold leading-relaxed text-rose-300">{errorMsg || t("auth.cusdcError")}</p>}
+      {state === "done" && <p role="status" className="mt-2 text-[12.5px] font-semibold text-emerald-300">✓ {t("auth.cusdcDone")}</p>}
+      {state === "error" && <p role="alert" className="mt-2 text-[12.5px] font-semibold leading-relaxed text-rose-300">{errorMsg || t("auth.cusdcError")}</p>}
       </div>
       )}
     </div>
@@ -288,15 +288,15 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
       saveProfile({ ...profile, avatar: canvas.toDataURL("image/webp", 0.85) });
     } catch { setAvatarError(t("auth.avatarInvalid")); }
   };
-  const linkCls = "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#F1F5F9] transition-colors hover:bg-white/[.06]";
+  const linkCls = "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold text-[#F1F5F9] transition-colors hover:bg-white/[.06]";
   return (
     <div className="relative shrink-0" ref={ref}>
       <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" className={triggerCls} title={name}>
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-extrabold text-white" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
           {avatarImg("h-full w-full") || initial}
         </span>
         <span className="min-w-0 truncate">{name}</span>
-        <span aria-hidden className="shrink-0 text-[10px] text-[#A5B1C2]">▾</span>
+        <span aria-hidden className="shrink-0 text-[12.5px] text-[#A5B1C2]">▾</span>
       </button>
       {menu && (
         <div role="menu" className="absolute right-0 top-full z-[70] mt-2 flex max-h-[calc(100dvh-7.5rem)] w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)]">
@@ -309,7 +309,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                 <p className="truncate text-sm font-extrabold text-white">{name}</p>
                 <p className="truncate text-xs text-[#A5B1C2]">{subLabel}</p>
               </div>
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A5B1C2]">
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2 py-1 text-[12.5px] font-bold uppercase tracking-wider text-[#A5B1C2]">
                 <span className={`h-1.5 w-1.5 rounded-full ${wrongNet ? "bg-amber-400" : "bg-[#2DD4A7]"}`} aria-hidden />
                 {t("auth.network")}
               </span>
@@ -317,12 +317,12 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
           </div>
 
           <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-3 [scrollbar-width:thin]">
-            <div className="rounded-xl border border-[#273247] bg-[#0B1020] p-3.5">
+            <div className="rounded-2xl border border-[#273247] bg-[#0B1020] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#A5B1C2]">
+                <p className="text-[12.5px] font-bold uppercase tracking-widest text-[#A5B1C2]">
                   {embedded ? t("auth.embeddedWallet") : t("auth.yourWallet")}
                 </p>
-                <p className="text-[11px] font-semibold text-[#A5B1C2]">
+                <p className="text-[12.5px] font-semibold text-[#A5B1C2]">
                   {t("auth.balance")}: <span className="font-mono font-bold text-white">{wallet ? (balance ? `${Number(formatEther(balance.value)).toFixed(4)} tBNB` : balanceLoading && !balanceError ? "…" : "—") : "—"}</span>
                 </p>
               </div>
@@ -330,7 +330,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                 <>
                   <p className="mt-1.5 select-all break-all font-mono text-xs leading-relaxed text-[#F1F5F9]">{wallet}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button className="rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
+                    <button className="rounded-2xl bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
                       onClick={async () => {
                         const ok = await copyText(wallet);
                         setCopied(ok ? "ok" : "fail");
@@ -339,28 +339,28 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                       {copied === "ok" ? `✓ ${t("auth.copied")}` : t("auth.copy")}
                     </button>
                     <a href={`https://testnet.bscscan.com/address/${wallet}`} target="_blank" rel="noreferrer"
-                      className="flex items-center justify-center rounded-[10px] border border-[#273247] bg-white/[.03] px-3 py-2.5 text-[13px] font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60">
+                      className="flex items-center justify-center rounded-2xl border border-[#273247] bg-white/[.03] px-3 py-2.5 text-[13px] font-semibold text-[#F1F5F9] transition-colors hover:border-[#8B7CF6]/60">
                       {t("auth.explorer")} ↗
                     </a>
                   </div>
                   {copied === "fail" && <p className="mt-2 text-xs leading-relaxed text-amber-300" role="alert">{t("auth.copyFailed")}</p>}
                   {balance && balance.value < 5000000000000000n && (
-                    <div className="mt-3 rounded-[10px] border border-cyan-400/25 bg-cyan-400/[.07]">
+                    <div className="mt-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/[.07]">
                       <button type="button" onClick={() => setFaucetOpen(!faucetOpen)} aria-expanded={faucetOpen}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/[.06]">
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[12.5px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/[.06]">
                         <span>{t("auth.faucetToggle")}</span>
-                        <span aria-hidden className={`shrink-0 text-[10px] transition-transform duration-200 ${faucetOpen ? "rotate-180" : ""}`}>▾</span>
+                        <span aria-hidden className={`shrink-0 text-[12.5px] transition-transform duration-200 ${faucetOpen ? "rotate-180" : ""}`}>▾</span>
                       </button>
                       {faucetOpen && (
                       <div className="px-3 pb-3">
-                      <p className="text-[11px] leading-relaxed text-cyan-100/90">{t("auth.faucetHint")}</p>
+                      <p className="text-[12.5px] leading-relaxed text-cyan-100/90">{t("auth.faucetHint")}</p>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer"
-                          className="flex items-center justify-center rounded-[10px] border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
+                          className="flex items-center justify-center rounded-2xl border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12.5px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
                           {t("auth.faucet")}
                         </a>
                         <a href="https://t.me/bnbchain_official_bot" target="_blank" rel="noreferrer"
-                          className="flex items-center justify-center rounded-[10px] border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
+                          className="flex items-center justify-center rounded-2xl border border-cyan-400/40 bg-cyan-400/10 px-2 py-2 text-center text-[12.5px] font-bold text-cyan-100 transition-colors hover:bg-cyan-400/15">
                           {t("auth.faucetBot")}
                         </a>
                       </div>
@@ -372,9 +372,9 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
               ) : walletError ? (
                 <div className="mt-1.5">
                   <p className="text-xs leading-relaxed text-rose-300" role="alert">{t("auth.walletCreateFailed")}</p>
-                  <p className="mt-1 break-words text-[11px] leading-relaxed text-[#A5B1C2]">{walletError}</p>
+                  <p className="mt-1 break-words text-[12.5px] leading-relaxed text-[#A5B1C2]">{walletError}</p>
                   <button onClick={onRetryWallet} disabled={walletCreating}
-                    className="mt-2.5 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
+                    className="mt-2.5 w-full rounded-2xl bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0] disabled:opacity-50">
                     {walletCreating ? t("auth.walletCreating") : t("auth.walletRetry")}
                   </button>
                 </div>
@@ -386,7 +386,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
               )}
               {wallet && <CusdcPanel wallet={wallet} />}
               {wrongNet && (
-                <button disabled={switching} className="mt-2.5 flex w-full items-center justify-center rounded-[10px] border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
+                <button disabled={switching} className="mt-2.5 flex w-full items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:opacity-50"
                   onClick={() => switchChain({ chainId: bscTestnet.id })}>
                   {switching ? t("auth.loading") : t("wallet.switch")}
                 </button>
@@ -399,49 +399,49 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
               <Link href="/auctions" onClick={() => setMenu(false)} className={linkCls}><span aria-hidden>⚖</span>{t("auth.auctions")}</Link>
               <button onClick={() => setCustomizing(!customizing)} aria-expanded={customizing} className={`${linkCls} text-left`}>
                 <span aria-hidden>✎</span>{t("auth.customize")}
-                <span aria-hidden className="ml-auto text-[10px] text-[#A5B1C2]">{customizing ? "▴" : "▾"}</span>
+                <span aria-hidden className="ml-auto text-[12.5px] text-[#A5B1C2]">{customizing ? "▴" : "▾"}</span>
               </button>
             </nav>
 
             {customizing && (
-              <div ref={customizeRef} className="mt-1 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
+              <div ref={customizeRef} className="mt-1 rounded-2xl border border-[#273247] bg-white/[.02] p-3.5">
                 <p className="text-xs font-bold text-[#F1F5F9]">{t("auth.avatarPhoto")}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white ring-2 ring-white/20" style={{ background: AVATAR_GRADIENTS[profile.color] }}>
                     {avatarImg("h-full w-full") || initial}
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    <label className="cursor-pointer rounded-[10px] bg-[#8B7CF6] px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-[#7C6CF0]">
+                    <label className="cursor-pointer rounded-2xl bg-[#8B7CF6] px-3 py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#7C6CF0]">
                       {profile.avatar ? t("auth.avatarChange") : t("auth.avatarUpload")}
                       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only"
                         onChange={(e) => { onAvatarFile(e.target.files?.[0]); e.target.value = ""; }} />
                     </label>
                     {profile.avatar && (
                       <button onClick={() => saveProfile({ ...profile, avatar: "" })}
-                        className="rounded-[10px] border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-[12px] font-bold text-rose-200 transition-colors hover:bg-rose-400/15">
+                        className="rounded-2xl border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-[12.5px] font-bold text-rose-200 transition-colors hover:bg-rose-400/15">
                         {t("auth.avatarRemove")}
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#A5B1C2]">{t("auth.avatarHint")}</p>
-                {avatarError && <p role="alert" className="mt-1.5 text-[11px] font-semibold text-rose-300">{avatarError}</p>}
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#A5B1C2]">{t("auth.avatarHint")}</p>
+                {avatarError && <p role="alert" className="mt-1.5 text-[12.5px] font-semibold text-rose-300">{avatarError}</p>}
                 <label className="mt-3.5 block text-xs font-bold text-[#F1F5F9]">{t("auth.displayName")}
                   <input value={draftName} maxLength={32} onChange={(e) => setDraftName(e.target.value)}
                     placeholder={displayName}
-                    className="mt-1.5 w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-3 py-2.5 text-sm font-normal text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+                    className="mt-1.5 w-full rounded-2xl border border-[#273247] bg-[#0B1020] px-3 py-2.5 text-sm font-normal text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
                 </label>
-                <p className="mt-1 text-[11px] text-[#A5B1C2]">{t("auth.displayNameHint")}</p>
+                <p className="mt-1 text-[12.5px] text-[#A5B1C2]">{t("auth.displayNameHint")}</p>
                 <p className="mt-3 text-xs font-bold text-[#F1F5F9]">{t("auth.avatarColor")}</p>
                 <div className="mt-2 flex gap-2">
                   {AVATAR_GRADIENTS.map((g, i) => (
                     <button key={g} aria-label={`${t("auth.avatarColor")} ${i + 1}`} aria-pressed={profile.color === i}
                       onClick={() => saveProfile({ ...profile, color: i })}
-                      className={`h-8 w-8 rounded-full transition-transform hover:scale-110 ${profile.color === i ? "ring-2 ring-white ring-offset-2 ring-offset-[#111827]" : ""}`}
+                      className={`h-11 w-11 rounded-full transition-transform hover:scale-110 ${profile.color === i ? "ring-2 ring-white ring-offset-2 ring-offset-[#111827]" : ""}`}
                       style={{ background: g }} />
                   ))}
                 </div>
-                <button className="mt-3.5 w-full rounded-[10px] bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
+                <button className="mt-3.5 w-full rounded-2xl bg-[#8B7CF6] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#7C6CF0]"
                   onClick={() => { saveProfile({ ...profile, name: draftName.trim() }); setCustomizing(false); }}>
                   {t("auth.save")}
                 </button>
@@ -450,9 +450,9 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
 
 
             {linked && (
-              <div className="mt-3 rounded-xl border border-[#273247] bg-white/[.02] p-3.5">
+              <div className="mt-3 rounded-2xl border border-[#273247] bg-white/[.02] p-3.5">
                 <p className="text-xs font-bold text-[#F1F5F9]">{t("auth.linkedAccounts")}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#A5B1C2]">{t("auth.linkNote")}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#A5B1C2]">{t("auth.linkNote")}</p>
                 <ul className="mt-2.5 space-y-2">
                   {([
                     ["google", "Google", linked.google],
@@ -460,18 +460,18 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                     ["twitter", "X", linked.twitter],
                   ] as const).map(([provider, label, value]) => (
                     <li key={provider} className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#273247] bg-[#0B1020] text-xs font-extrabold text-white">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#273247] bg-[#0B1020] text-xs font-extrabold text-white">
                         {provider === "google" ? "G" : provider === "email" ? "✉" : "𝕏"}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-bold text-[#F1F5F9]">{label}</span>
-                        {value && <span className="block truncate text-[11px] text-[#A5B1C2]">{value}</span>}
+                        {value && <span className="block truncate text-[12.5px] text-[#A5B1C2]">{value}</span>}
                       </span>
                       {value ? (
-                        <span className="shrink-0 rounded-full border border-[#2DD4A7]/40 bg-[#2DD4A7]/10 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#2DD4A7]">✓ {t("auth.linked")}</span>
+                        <span className="shrink-0 rounded-full border border-[#2DD4A7]/40 bg-[#2DD4A7]/10 px-2 py-1 text-[12.5px] font-extrabold uppercase tracking-wider text-[#2DD4A7]">✓ {t("auth.linked")}</span>
                       ) : (
                         <button onClick={() => linked.onLink(provider)}
-                          className="shrink-0 rounded-full bg-[#8B7CF6] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#7C6CF0]">
+                          className="shrink-0 rounded-full bg-[#8B7CF6] px-3 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#7C6CF0]">
                           {t("auth.link")}
                         </button>
                       )}
@@ -479,7 +479,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
                   ))}
                 </ul>
                 {linked.message && (
-                  <p role="status" className={`mt-2.5 rounded-[10px] border px-3 py-2 text-[11px] leading-relaxed ${linked.messageOk ? "border-[#2DD4A7]/40 bg-[#2DD4A7]/10 text-emerald-200" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>
+                  <p role="status" className={`mt-2.5 rounded-2xl border px-3 py-2 text-[12.5px] leading-relaxed ${linked.messageOk ? "border-[#2DD4A7]/40 bg-[#2DD4A7]/10 text-emerald-200" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>
                     {linked.message}
                   </p>
                 )}
@@ -489,7 +489,7 @@ function AccountMenu({ profileKey, displayName, subLabel, wallet, embedded, chai
             <span className="sr-only">{short}</span>
           </div>
           <div className="shrink-0 border-t border-[#273247] px-4 py-2">
-            <button className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-400/10"
+            <button className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-400/10"
               onClick={() => { setMenu(false); onExit(); }}>
               <span aria-hidden>⏻</span>{exitLabel}
             </button>
@@ -534,13 +534,13 @@ function FallbackAuth() {
       </button>
       {open && (
         <Modal onClose={() => setOpen(false)}>
-          <p className="mt-4 rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>
+          <p className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>
           <div className="mt-3 grid gap-2.5">
             <button disabled className={btnCls}><span aria-hidden className="font-extrabold">G</span>{t("auth.google")}</button>
             <button disabled className={btnCls}><span aria-hidden>✉️</span>{t("auth.email")}</button>
             <button disabled className={btnCls}><span aria-hidden className="font-extrabold">𝕏</span>{t("auth.x")}</button>
             <ExternalWalletOption onDone={() => setOpen(false)} onError={setError} />
-            {error && <p className="rounded-[10px] border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
+            {error && <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
           </div>
         </Modal>
       )}
@@ -743,7 +743,7 @@ function PrivyAuth() {
       {open && (
         <Modal onClose={() => setOpen(false)}>
           <div className="mt-4 grid gap-2.5">
-            {!ready && <p className="rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>}
+            {!ready && <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-sm text-amber-200">{t("auth.notReady")}</p>}
             {stage === "choose" && (<>
               <button disabled={busy} className={btnCls} onClick={() => oauth("google")}>
                 <span aria-hidden className="font-extrabold">G</span>{t("auth.google")}</button>
@@ -758,7 +758,7 @@ function PrivyAuth() {
             {stage === "email" && (<>
               <input type="email" inputMode="email" autoComplete="email" value={email}
                 onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.emailPlaceholder")}
-                className="w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-4 py-3 text-sm text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+                className="w-full rounded-2xl border border-[#273247] bg-[#0B1020] px-4 py-3 text-sm text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
               <button disabled={busy || !email.includes("@")} className={btnPrimaryCls} onClick={emailSend}>
                 {busy ? t("auth.loading") : t("auth.sendCode")}</button>
             </>)}
@@ -766,11 +766,11 @@ function PrivyAuth() {
               <p className="text-sm text-[#A5B1C2]">{t("auth.codeSent")}</p>
               <input inputMode="numeric" autoComplete="one-time-code" value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder={t("auth.codePlaceholder")}
-                className="w-full rounded-[10px] border border-[#273247] bg-[#0B1020] px-4 py-3 text-center font-mono text-lg tracking-[.3em] text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
+                className="w-full rounded-2xl border border-[#273247] bg-[#0B1020] px-4 py-3 text-center font-mono text-lg tracking-[.3em] text-[#F1F5F9] outline-none transition-colors placeholder:text-[#A5B1C2]/60 focus:border-[#8B7CF6]" />
               <button disabled={busy || code.length < 6} className={btnPrimaryCls} onClick={emailVerify}>
                 {busy ? t("auth.loading") : t("auth.verify")}</button>
             </>)}
-            {error && <p className="rounded-[10px] border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
+            {error && <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">{error}</p>}
           </div>
         </Modal>
       )}

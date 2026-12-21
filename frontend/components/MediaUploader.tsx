@@ -72,7 +72,7 @@ export default function MediaUploader({ images, files, setImages, setFiles }: {
           </h3>
           <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-400">{t("media.sub")}</p>
         </div>
-        <span className={`shrink-0 rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold ${total > MAX_TOTAL_STORED ? "border-rose2/50 text-rose2" : "border-white/12 text-slate-300"}`}>
+        <span className={`shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12.5px] font-bold ${total > MAX_TOTAL_STORED ? "border-rose2/50 text-rose2" : "border-white/12 text-slate-300"}`}>
           {t("media.total", { size: formatBytes(total), max: formatBytes(MAX_TOTAL_STORED) })}
         </span>
       </div>
@@ -81,27 +81,27 @@ export default function MediaUploader({ images, files, setImages, setFiles }: {
       <div className="mt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h4 className="text-sm font-bold text-slate-100">{t("media.imagesTitle")}</h4>
-          <span className="text-[11px] font-semibold text-slate-500">{t("media.count", { count: images.length, max: MAX_IMAGES })}</span>
+          <span className="text-[12.5px] font-semibold text-slate-500">{t("media.count", { count: images.length, max: MAX_IMAGES })}</span>
         </div>
-        <p className="mt-0.5 text-[12px] text-slate-500">{t("media.imagesRule")}</p>
+        <p className="mt-0.5 text-[12.5px] text-slate-500">{t("media.imagesRule")}</p>
         {images.length > 0 && (
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((a, i) => (
               <li key={a.id} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-ink/60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`data:${a.mime};base64,${a.dataB64}`} alt={a.name} className="h-28 w-full object-cover" />
-                <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white ${levelOfImage(i) === 2 ? "bg-gold/90 text-ink" : "bg-accent"}`}>
+                <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[12.5px] font-extrabold uppercase tracking-wider text-white ${levelOfImage(i) === 2 ? "bg-gold/90 text-ink" : "bg-accent"}`}>
                   {t(levelOfImage(i) === 2 ? "media.level2" : "media.level3")}
                 </span>
-                <span className="absolute right-2 top-2 rounded-full bg-ink/75 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-200">#{i + 1}</span>
+                <span className="absolute right-2 top-2 rounded-full bg-ink/75 px-2 py-0.5 font-mono text-[12.5px] font-bold text-slate-200">#{i + 1}</span>
                 <div className="flex items-center gap-1 px-2 py-2">
-                  <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-slate-300" title={a.name}>{a.name}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-slate-500">{formatBytes(a.size)}</span>
+                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-slate-300" title={a.name}>{a.name}</span>
+                  <span className="shrink-0 font-mono text-[12.5px] text-slate-500">{formatBytes(a.size)}</span>
                 </div>
                 <div className="flex gap-1 border-t border-white/[.07] px-2 py-1.5">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("media.moveLeft")} className="flex-1 rounded-lg bg-white/[.05] py-1 text-xs font-bold text-slate-300 transition hover:bg-white/10 disabled:opacity-30">←</button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === images.length - 1} aria-label={t("media.moveRight")} className="flex-1 rounded-lg bg-white/[.05] py-1 text-xs font-bold text-slate-300 transition hover:bg-white/10 disabled:opacity-30">→</button>
-                  <button type="button" onClick={() => setImages(images.filter((x) => x.id !== a.id))} aria-label={t("media.remove")} className="flex-1 rounded-lg bg-rose2/10 py-1 text-xs font-bold text-rose2 transition hover:bg-rose2/20">✕</button>
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("media.moveLeft")} className="flex-1 rounded-2xl bg-white/[.05] py-1 text-xs font-bold text-slate-300 transition hover:bg-white/10 disabled:opacity-30">←</button>
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === images.length - 1} aria-label={t("media.moveRight")} className="flex-1 rounded-2xl bg-white/[.05] py-1 text-xs font-bold text-slate-300 transition hover:bg-white/10 disabled:opacity-30">→</button>
+                  <button type="button" onClick={() => setImages(images.filter((x) => x.id !== a.id))} aria-label={t("media.remove")} className="flex-1 rounded-2xl bg-rose2/10 py-1 text-xs font-bold text-rose2 transition hover:bg-rose2/20">✕</button>
                 </div>
               </li>
             ))}
@@ -111,7 +111,7 @@ export default function MediaUploader({ images, files, setImages, setFiles }: {
           <button type="button" {...dropZone("image")} onClick={() => imgInput.current?.click()} disabled={busy}
             className={`mt-3 flex w-full flex-col items-center gap-1 rounded-2xl border border-dashed px-4 py-6 text-center transition ${drag === "image" ? "border-accent bg-accent/[.1]" : "border-white/15 bg-white/[.02] hover:border-accent/50"}`}>
             <span className="text-sm font-bold text-slate-100">{busy ? "…" : t("media.dropImages")}</span>
-            <span className="text-[11px] text-slate-500">{t("media.imageHint")}</span>
+            <span className="text-[12.5px] text-slate-500">{t("media.imageHint")}</span>
           </button>
         )}
         <input ref={imgInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden
@@ -122,23 +122,23 @@ export default function MediaUploader({ images, files, setImages, setFiles }: {
       <div className="mt-6 border-t border-white/[.07] pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h4 className="text-sm font-bold text-slate-100">{t("media.filesTitle")}</h4>
-          <span className="text-[11px] font-semibold text-slate-500">{t("media.count", { count: files.length, max: MAX_FILES })}</span>
+          <span className="text-[12.5px] font-semibold text-slate-500">{t("media.count", { count: files.length, max: MAX_FILES })}</span>
         </div>
-        <p className="mt-0.5 text-[12px] text-slate-500">{t("media.filesRule")}</p>
+        <p className="mt-0.5 text-[12.5px] text-slate-500">{t("media.filesRule")}</p>
         {files.length > 0 && (
           <ul className="mt-3 space-y-2">
             {files.map((a) => (
               <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 font-mono text-[10px] font-extrabold uppercase text-accent">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 font-mono text-[12.5px] font-extrabold uppercase text-accent">
                   {(a.name.split(".").pop() ?? "file").slice(0, 4)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-slate-100" title={a.name}>{a.name}</span>
-                  <span className="block font-mono text-[11px] text-slate-500">{formatBytes(a.size)}</span>
+                  <span className="block font-mono text-[12.5px] text-slate-500">{formatBytes(a.size)}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("media.level3")}</span>
+                <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[12.5px] font-extrabold uppercase tracking-wider text-white">{t("media.level3")}</span>
                 <button type="button" onClick={() => setFiles(files.filter((x) => x.id !== a.id))} aria-label={t("media.remove")}
-                  className="shrink-0 rounded-lg bg-rose2/10 px-2.5 py-1.5 text-xs font-bold text-rose2 transition hover:bg-rose2/20">✕</button>
+                  className="shrink-0 rounded-2xl bg-rose2/10 px-2.5 py-1.5 text-xs font-bold text-rose2 transition hover:bg-rose2/20">✕</button>
               </li>
             ))}
           </ul>
@@ -147,14 +147,14 @@ export default function MediaUploader({ images, files, setImages, setFiles }: {
           <button type="button" {...dropZone("file")} onClick={() => fileInput.current?.click()} disabled={busy}
             className={`mt-3 flex w-full flex-col items-center gap-1 rounded-2xl border border-dashed px-4 py-6 text-center transition ${drag === "file" ? "border-accent bg-accent/[.1]" : "border-white/15 bg-white/[.02] hover:border-accent/50"}`}>
             <span className="text-sm font-bold text-slate-100">{busy ? "…" : t("media.dropFiles")}</span>
-            <span className="text-[11px] text-slate-500">{t("media.fileHint")}</span>
+            <span className="text-[12.5px] text-slate-500">{t("media.fileHint")}</span>
           </button>
         )}
         <input ref={fileInput} type="file" accept=".pdf,.txt,.md,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.json,.zip" multiple hidden
           onChange={(e) => { if (e.target.files) void add("file", e.target.files); e.target.value = ""; }} />
       </div>
 
-      {error && <p className="mt-4 rounded-xl border border-rose2/40 bg-rose2/[.08] px-3.5 py-2.5 text-[13px] font-semibold text-rose-200" role="alert">{error}</p>}
+      {error && <p className="mt-4 rounded-2xl border border-rose2/40 bg-rose2/[.08] px-3.5 py-2.5 text-[13px] font-semibold text-rose-200" role="alert">{error}</p>}
     </section>
   );
 }

@@ -15,7 +15,7 @@ export default {
         ink2: "#111827", // surface
         panel: "#141B2B", // card
         panel2: "#1B2435", // elevated
-        accent: "#8B7CF6", // violet accent
+        accent: "#7C5CFF", // violet accent
         violet2: "#7665E8", // accent hover / pressed
         mint: "#2DD4A7", // success
         gold: "#EABF62", // warning
@@ -32,25 +32,25 @@ export default {
         success: "#2DD4A7",
         warning: "#EABF62",
         error: "#F87171",
-        info: "#60A5FA",
+        info: "#B8AEFF",
         fg: "#F1F5F9",
         fg2: "#A5B1C2",
-        fg3: "#718096",
+        fg3: "#A5B1C2",
         muted: "#A5B1C2",
-        faint: "#718096",
+        faint: "#A5B1C2",
         // Slate is used pervasively for text; align it with the text tokens.
         slate: {
           100: "#F1F5F9",
           200: "#D6DEE8",
           300: "#A5B1C2",
-          400: "#8A97AB",
-          500: "#718096",
-          600: "#55637A",
+          400: "#A5B1C2",
+          500: "#A5B1C2",
+          600: "#A5B1C2",
         },
       },
       borderRadius: {
         card: "1rem",
-        control: "0.75rem",
+        control: "1rem",
       },
       boxShadow: {
         // Restrained elevation only — no colored glow.

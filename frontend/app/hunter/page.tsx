@@ -210,7 +210,7 @@ export default function Hunter() {
 
       <div className="mt-6 grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
         {/* ------- profile form ------- */}
-        <aside className="glass rounded-3xl p-5 shadow-card lg:sticky lg:top-32" aria-label={t("hunter.formTitle")}>
+        <aside className="glass rounded-2xl p-5 shadow-card lg:sticky lg:top-32" aria-label={t("hunter.formTitle")}>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-extrabold text-white">{t("hunter.formTitle")}</h2>
             {hasInput && (
@@ -229,7 +229,7 @@ export default function Hunter() {
                 placeholder={CONTRACTS_DEPLOYED ? "0.5" : "1000"}
                 className="input mt-2"
               />
-              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.capitalHint")}</span>
+              <span className="mt-1 block text-[12.5px] text-slate-500">{t("hunter.capitalHint")}</span>
             </label>
             <label className="block">
               <span className={labelCls}>{t("hunter.industry")}</span>
@@ -243,12 +243,12 @@ export default function Hunter() {
             <label className="block">
               <span className={labelCls}>{t("hunter.skills")}</span>
               <input value={p.skills} onChange={(e) => set({ skills: e.target.value })} className="input mt-2" />
-              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.skillsHint")}</span>
+              <span className="mt-1 block text-[12.5px] text-slate-500">{t("hunter.skillsHint")}</span>
             </label>
             <label className="block">
               <span className={labelCls}>{t("hunter.market")}</span>
               <input value={p.market} onChange={(e) => set({ market: e.target.value })} className="input mt-2" />
-              <span className="mt-1 block text-[12px] text-slate-500">{t("hunter.marketHint")}</span>
+              <span className="mt-1 block text-[12.5px] text-slate-500">{t("hunter.marketHint")}</span>
             </label>
             <label className="block">
               <span className={labelCls}>{t("hunter.team")}</span>
@@ -293,10 +293,10 @@ export default function Hunter() {
               </select>
             </label>
           </div>
-          <p className="mt-5 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-slate-400">
+          <p className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-400">
             {t("hunter.estimateNote")}
           </p>
-          <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-200/90">
+          <p className="mt-3 rounded-2xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-200/90">
             {t("hunter.disclaimer")}
           </p>
         </aside>
@@ -331,12 +331,12 @@ export default function Hunter() {
             ) : (
               <>
               {compareIds.length >= 2 && (
-                <section className="glass mb-5 overflow-x-auto rounded-3xl p-5" aria-label={t("hunter.compareTitle")}>
+                <section className="glass mb-5 overflow-x-auto rounded-2xl p-5" aria-label={t("hunter.compareTitle")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-extrabold text-white">{t("hunter.compareTitle")}</h3>
                     <button onClick={() => setCompareIds([])} className="text-[13px] font-semibold text-accent underline-offset-4 hover:underline">{t("hunter.compareClear")}</button>
                   </div>
-                  <table className="mt-3 w-full min-w-[520px] text-left text-[13px]">
+                  <table className="mt-3 w-full text-left text-[13px] sm:min-w-[520px]">
                     <thead><tr className="border-b border-white/10 text-slate-400">
                       <th className="py-2 pr-3 font-semibold">{t("hunter.breakdown")}</th>
                       {compareIds.map((id) => <th key={id} className="py-2 pr-3 font-extrabold text-white">#{id}</th>)}
@@ -352,7 +352,7 @@ export default function Hunter() {
                         {compareIds.map((id) => { const l = ranked.find((r) => r.listing.id === id)?.listing; return <td key={id} className="py-2 pr-3">{l?.mvpTime ?? t("hunter.bdNoData")}</td>; })}</tr>
                     </tbody>
                   </table>
-                  <p className="mt-2 text-[11px] text-slate-500">{t("hunter.disclaimer")}</p>
+                  <p className="mt-2 text-[12.5px] text-slate-500">{t("hunter.disclaimer")}</p>
                 </section>
               )}
               {compareIds.length === 1 && <p className="mb-4 text-[13px] text-slate-400">{t("hunter.compareHint")}</p>}
@@ -360,7 +360,7 @@ export default function Hunter() {
                 {ranked.map((r, i) => (
                   <li key={r.listing.id} className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
                     <IdeaCard listing={r.listing} />
-                    <div className="glass min-w-0 rounded-3xl p-5">
+                    <div className="glass min-w-0 rounded-2xl p-5">
                       <div className="flex items-center justify-between gap-3">
                         <p className="font-mono text-sm font-extrabold text-slate-400">#{i + 1}</p>
                         <p className="rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-sm font-extrabold text-white">
@@ -389,7 +389,7 @@ export default function Hunter() {
                         <p className="mt-2 text-[13px] text-slate-500">{t("hunter.noReasons")}</p>
                       )}
                       {r.missing.length > 0 && (
-                        <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200/90">
+                        <p className="mt-3 rounded-2xl border border-amber-300/25 bg-amber-400/[.06] px-3 py-2 text-[12.5px] leading-relaxed text-amber-200/90">
                           {t("hunter.missingData", { fields: r.missing.join(", ") })}
                         </p>
                       )}
@@ -402,7 +402,7 @@ export default function Hunter() {
                       <h3 className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-slate-400">{t("hunter.breakdown")}</h3>
                       <dl className="mt-2 space-y-1.5">
                         {r.parts.map((part) => (
-                          <div key={part.key} className="flex items-center gap-2 text-[12px]">
+                          <div key={part.key} className="flex items-center gap-2 text-[12.5px]">
                             <dt className="w-28 shrink-0 text-slate-400">{t(part.key)}</dt>
                             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[.07]">
                               <span className="block h-full rounded-full bg-accent" style={{ width: `${part.possible ? Math.round((part.score / part.possible) * 100) : 0}%` }} />

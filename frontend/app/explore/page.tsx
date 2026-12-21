@@ -142,7 +142,7 @@ function ExploreInner() {
 
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-[#273247] bg-[#1A2338] px-3 py-1.5 text-xs font-medium text-[#A5B1C2] transition duration-200 hover:border-[#344158] hover:text-white";
   const chipOn = "!border-[#7C5CFF] !bg-[#7C5CFF]/15 !text-white";
-  const inputCls = "w-full rounded-[10px] border border-[#273247] bg-[#0D1322] px-4 py-3 text-white placeholder:text-[#7E8CA3] outline-none transition duration-200 focus:border-[#7C5CFF]";
+  const inputCls = "w-full rounded-2xl border border-[#273247] bg-[#0D1322] px-4 py-3 text-white placeholder:text-[#7E8CA3] outline-none transition duration-200 focus:border-[#7C5CFF]";
   const levelLabel = { l1: t("explore.levelL1"), l2: t("explore.levelL2"), full: t("explore.levelFull") } as const;
   const statusLabel = (st: StatusKey) => t(st === "sold" ? "explore.statusSold" : st === "active" ? "explore.statusActive" : "explore.statusInactive");
 
@@ -169,11 +169,11 @@ function ExploreInner() {
           {CATEGORIES.map((c, i) => {
             const on = cats.has(i);
             return (
-              <label key={c} className={`flex cursor-pointer items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-[13px] transition duration-200 ${on ? "border-[#7C5CFF]/60 bg-[#7C5CFF]/10 text-white" : "border-transparent text-[#A5B1C2] hover:border-[#273247] hover:bg-[#1A2338]"}`}>
+              <label key={c} className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-2.5 py-2 text-[13px] transition duration-200 ${on ? "border-[#7C5CFF]/60 bg-[#7C5CFF]/10 text-white" : "border-transparent text-[#A5B1C2] hover:border-[#273247] hover:bg-[#1A2338]"}`}>
                 <input type="checkbox" checked={on} onChange={() => toggle(cats, i, setCats)} className="h-4 w-4 shrink-0 accent-[#7C5CFF]" />
                 <span className="shrink-0 text-[#A5B1C2]"><CategoryIcon index={i} className="h-[18px] w-[18px]" /></span>
                 <span className="min-w-0 flex-1 leading-snug">{categoryName(i, lang)}</span>
-                <span className="shrink-0 rounded-full bg-[#1A2338] px-1.5 py-0.5 font-mono text-[11px] text-[#7E8CA3]">{catCounts.get(i) ?? 0}</span>
+                <span className="shrink-0 rounded-full bg-[#1A2338] px-1.5 py-0.5 font-mono text-[12.5px] text-[#7E8CA3]">{catCounts.get(i) ?? 0}</span>
               </label>
             );
           })}
@@ -185,12 +185,12 @@ function ExploreInner() {
         <div className="mt-2.5 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("explore.priceLevelAria")}>
           {(Object.keys(levelLabel) as LevelKey[]).map((k) => (
             <button key={k} role="radio" aria-checked={level === k} onClick={() => setLevel(k)}
-              className={`rounded-[10px] border px-2 py-2 text-xs font-semibold transition duration-200 ${level === k ? "border-[#7C5CFF] bg-[#7C5CFF]/15 text-white" : "border-[#273247] bg-[#1A2338] text-[#A5B1C2] hover:border-[#344158] hover:text-white"}`}>
+              className={`rounded-2xl border px-2 py-2 text-xs font-semibold transition duration-200 ${level === k ? "border-[#7C5CFF] bg-[#7C5CFF]/15 text-white" : "border-[#273247] bg-[#1A2338] text-[#A5B1C2] hover:border-[#344158] hover:text-white"}`}>
               {k === "full" ? t("explore.levelFullShort") : k.toUpperCase()}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-[11px] text-[#7E8CA3]">{t("explore.levelPriceUnit", { level: levelLabel[level], unit })}</p>
+        <p className="mt-1.5 text-[12.5px] text-[#7E8CA3]">{t("explore.levelPriceUnit", { level: levelLabel[level], unit })}</p>
         <div className="mt-2.5 flex items-center gap-2">
           <input value={minPrice} onChange={(e) => setMinPrice(e.target.value)} inputMode="decimal" placeholder={t("explore.min")}
             className={`${inputCls} !px-3 !py-2.5 text-sm`} aria-label={t("explore.minPriceAria", { level: levelLabel[level], unit })} />
@@ -246,7 +246,7 @@ function ExploreInner() {
       </fieldset>
 
       {activeFilterCount > 0 && (
-        <button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 w-full">
+        <button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 w-full">
           {t("explore.clearAllFiltersCount", { count: activeFilterCount })}
         </button>
       )}
@@ -272,7 +272,7 @@ function ExploreInner() {
                 : t("explore.headerNotDeployed")}
             </p>
           </div>
-          <Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF] shrink-0">{t("explore.sealYourIdea")}</Link>
+          <Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-2xl bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF] shrink-0">{t("explore.sealYourIdea")}</Link>
         </div>
       </section>
 
@@ -302,7 +302,7 @@ function ExploreInner() {
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#B7A6FF]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               {t("explore.filters")}
             </h2>
-            {activeFilterCount > 0 && <span className="rounded-full bg-[#7C5CFF] px-2 py-0.5 text-[11px] font-semibold text-white">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="rounded-full bg-[#7C5CFF] px-2 py-0.5 text-[12.5px] font-semibold text-white">{activeFilterCount}</span>}
           </div>
           {filterPanel}
         </aside>
@@ -311,7 +311,7 @@ function ExploreInner() {
           {/* toolbar */}
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#273247] bg-[#141B2B] px-4 py-3">
             <button onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}
-              className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 lg:hidden">
+              className="inline-flex h-10 items-center justify-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40 lg:hidden">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               {t("explore.filters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
             </button>
@@ -324,7 +324,7 @@ function ExploreInner() {
             <label className="flex items-center gap-2 text-sm text-[#A5B1C2]">
               <span className="hidden sm:inline">{t("explore.sortBy")}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label={t("explore.sortAria")}
-                className="rounded-[10px] border border-[#273247] bg-[#0D1322] px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-[#7C5CFF]">
+                className="rounded-2xl border border-[#273247] bg-[#0D1322] px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-[#7C5CFF]">
                 <option value="newest">{t("explore.sortNewest")}</option>
                 <option value="price-asc">{t("explore.sortPriceAsc", { level: levelLabel[level] })}</option>
                 <option value="price-desc">{t("explore.sortPriceDesc", { level: levelLabel[level] })}</option>
@@ -375,19 +375,19 @@ function ExploreInner() {
               <ErrorState
                 title={t("explore.rpcTitle")}
                 body={t("explore.rpcBody")}
-                action={<button onClick={() => refetchCount()} className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.retryConnection")}</button>}
+                action={<button onClick={() => refetchCount()} className="inline-flex h-10 items-center justify-center rounded-2xl bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.retryConnection")}</button>}
               />
             ) : all.length === 0 ? (
               <EmptyState
                 title={t("explore.emptyVaultTitle")}
                 body={t("explore.emptyVaultBody")}
-                action={<Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.sealFirstIdea")}</Link>}
+                action={<Link href="/submit" className="inline-flex h-10 items-center justify-center rounded-2xl bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.sealFirstIdea")}</Link>}
               />
             ) : filtered.length === 0 ? (
               <EmptyState
                 title={t("explore.noMatchTitle")}
                 body={t("explore.noMatchBody")}
-                action={<button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.clearAllFilters")}</button>}
+                action={<button onClick={clearAll} className="inline-flex h-10 items-center justify-center rounded-2xl bg-[#7C5CFF] px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]">{t("explore.clearAllFilters")}</button>}
               />
             ) : view === "list" ? (
               <IdeaList listings={paged} sort={sort} level={level} onSortColumn={onSortColumn} />
@@ -403,12 +403,12 @@ function ExploreInner() {
           </div>
           {!loading && !rpcError && filtered.length > PER_PAGE && (
             <nav className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label={t("explore.pageOf", { page: safePage, pages: pageCount })}>
-              <button disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.prev")}</button>
+              <button disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 items-center justify-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.prev")}</button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                 <button key={n} onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined}
                   className={`${chip} font-mono ${n === safePage ? chipOn : ""}`}>{n}</button>
               ))}
-              <button disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.next")}</button>
+              <button disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 items-center justify-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338] disabled:pointer-events-none disabled:opacity-40">{t("explore.next")}</button>
               <span className="w-full text-center text-xs text-[#7E8CA3] sm:w-auto">{t("explore.pageOf", { page: safePage, pages: pageCount })} · {t("explore.perPage", { count: PER_PAGE })}</span>
             </nav>
           )}

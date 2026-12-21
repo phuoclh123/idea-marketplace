@@ -64,29 +64,29 @@ export default function Trust() {
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{t("trust.sub")}</p>
         </div>
       </section>
-      <section className="glass card mt-6 rounded-3xl p-5 sm:p-6">
+      <section className="glass card mt-6 rounded-2xl p-5 sm:p-6">
         <PrivacyDiagram compact />
       </section>
       <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
-        <section className="glass card rounded-3xl p-5 sm:p-6">
+        <section className="glass card rounded-2xl p-5 sm:p-6">
           <h2 className="text-base font-extrabold text-white">{t("trust.embeddedTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-400">{t("trust.embeddedBody")}</p>
         </section>
-        <section className="glass card rounded-3xl p-5 sm:p-6">
+        <section className="glass card rounded-2xl p-5 sm:p-6">
           <h2 className="text-base font-extrabold text-white">{t("cusdc.scopeTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-400">{t("cusdc.scopeBody")}</p>
         </section>
         {SECTIONS[lang].map((s) => (
-          <section key={s.title} className="glass card rounded-3xl p-5 sm:p-6">
+          <section key={s.title} className="glass card rounded-2xl p-5 sm:p-6">
             <h2 className="text-base font-extrabold text-white">{s.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
           </section>
         ))}
       </div>
-      <section className="glass card mt-4 rounded-3xl p-5 sm:p-6">
+      <section className="glass card mt-4 rounded-2xl p-5 sm:p-6">
         <MainnetReadiness />
       </section>
-      <section className="glass card mt-4 rounded-3xl p-5 sm:p-6">
+      <section className="glass card mt-4 rounded-2xl p-5 sm:p-6">
         <ul className="space-y-2 font-mono text-[13px] text-slate-300">
           {rows.map(([name, addr]) => (
             <li key={name} className="flex flex-wrap gap-x-3">

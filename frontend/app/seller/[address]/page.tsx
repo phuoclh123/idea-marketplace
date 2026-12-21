@@ -95,7 +95,7 @@ export default function SellerProfile({ params }: { params: Promise<{ address: s
           {stats.map(([v, k]) => (
             <div key={k} className="glass rounded-2xl px-4 py-3.5">
               <dd className="text-2xl font-extrabold text-white">{v}</dd>
-              <dt className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">{k}</dt>
+              <dt className="mt-0.5 text-[12.5px] font-bold uppercase tracking-wider text-slate-300">{k}</dt>
             </div>
           ))}
         </dl>

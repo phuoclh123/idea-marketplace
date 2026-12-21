@@ -96,7 +96,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -bottom-40 right-40 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,.10),transparent_65%)]" aria-hidden />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#273247] bg-[#141B2B] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#A5B1C2]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#273247] bg-[#141B2B] px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-widest text-[#A5B1C2]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#7C5CFF]" aria-hidden /> {t("home.heroBadge")}
           </span>
           <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
@@ -106,11 +106,11 @@ export default function Home() {
             {t("home.heroSubPre")}<b className="font-semibold text-white">{t("home.heroSubBold")}</b>{t("home.heroSubPost")}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaExplore")}</Link>
-            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.sellIdea")}</Link>
+            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaExplore")}</Link>
+            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.sellIdea")}</Link>
           </div>
           <form
-            className="mt-6 flex max-w-xl items-center gap-2 rounded-xl border border-[#273247] bg-[#141B2B] p-1.5"
+            className="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-[#273247] bg-[#141B2B] p-1.5"
             onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : "/explore"); }}
           >
             <span className="pl-3 text-[#7E8CA3]" aria-hidden>
@@ -118,7 +118,7 @@ export default function Home() {
             </span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("home.searchPlaceholder")}
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white placeholder:text-[#7E8CA3] outline-none sm:text-base" aria-label={t("home.searchAria")} />
-            <button type="submit" className="inline-flex h-10 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_-8px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9] shrink-0">{t("home.search")}</button>
+            <button type="submit" className="inline-flex h-10 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_-8px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9] shrink-0">{t("home.search")}</button>
           </form>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#7E8CA3]">
             <span className="font-semibold uppercase tracking-wider">{t("home.popular")}</span>
@@ -163,7 +163,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-2">
             <ViewModeToggle value={view} onChange={setView} />
-            <Link href="/explore" className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.browseAll")}</Link>
+            <Link href="/explore" className="inline-flex h-10 items-center justify-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.browseAll")}</Link>
           </div>
         </div>
         {listingsLoading ? (
@@ -220,7 +220,7 @@ export default function Home() {
             ["home.mergedL3", "home.mergedL3Title", "home.mergedL3Body", "home.mergedL3Price", "home.mergedL3PriceSub"],
           ] as const).map(([lvlKey, titleKey, bodyKey, priceKey, priceSubKey], i) => (
             <li key={lvlKey} className="relative flex min-w-0 flex-col rounded-2xl border border-[#273247] bg-[#141B2B] p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#B7A6FF]">{t(lvlKey)}</p>
+              <p className="text-[12.5px] font-bold uppercase tracking-[.16em] text-[#B7A6FF]">{t(lvlKey)}</p>
               <h3 className="mt-2.5 font-semibold text-white">{t(titleKey)}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
               <div className="mt-4 border-t border-[#273247] pt-3.5">
@@ -257,7 +257,7 @@ export default function Home() {
             ["home.mergedRoad3Title", "home.mergedRoad3Body", "#EABF62"],
           ] as const).map(([titleKey, bodyKey, tone], i) => (
             <div key={titleKey} className="min-w-0 rounded-2xl border border-[#273247] bg-[#141B2B] p-5 sm:p-6">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] border text-sm font-bold"
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border text-sm font-bold"
                 style={{ color: tone, borderColor: `${tone}66`, background: `${tone}14` }}>{i + 1}</span>
               <h3 className="mt-3.5 font-semibold text-white">{t(titleKey)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t(bodyKey)}</p>
@@ -273,8 +273,8 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t("home.mergedCtaTitle")}</h2>
           <p className="mt-4 text-[#D6DEE9]/90">{t("home.mergedCtaBody")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaSubmit")}</Link>
-            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.ctaExplore")}</Link>
+            <Link href="/submit" className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(124,92,255,.85)] transition duration-200 hover:from-[#8B6CFF] hover:to-[#22A8C9]">{t("home.ctaSubmit")}</Link>
+            <Link href="/explore" className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]">{t("home.ctaExplore")}</Link>
           </div>
         </div>
       </Reveal>

@@ -43,11 +43,11 @@ export function ViewModeToggle({ value, onChange }: { value: ViewMode; onChange:
     },
   ];
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-[10px] border border-[#273247] bg-[#141B2B] p-1" role="radiogroup" aria-label={t("explore.viewModeAria")}>
+    <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-[#273247] bg-[#141B2B] p-1" role="radiogroup" aria-label={t("explore.viewModeAria")}>
       {opts.map((o) => (
         <button key={o.key} role="radio" aria-checked={value === o.key} aria-label={o.label} title={o.label}
           onClick={() => onChange(o.key)}
-          className={`flex h-8 w-9 items-center justify-center rounded-[8px] transition duration-200 ${value === o.key ? "bg-[#7C5CFF] text-white" : "text-[#A5B1C2] hover:bg-[#1A2338] hover:text-white"}`}>
+          className={`flex h-11 w-11 items-center justify-center rounded-2xl transition duration-200 ${value === o.key ? "bg-[#7C5CFF] text-white" : "text-[#A5B1C2] hover:bg-[#1A2338] hover:text-white"}`}>
           {o.icon}
         </button>
       ))}
@@ -83,10 +83,22 @@ export default function IdeaList({
 
   return (
     <div className="max-w-full min-w-0 overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B]">
-      <div className="overflow-x-auto">
+      <div className="grid gap-2.5 p-3 sm:hidden">
+        {listings.map((l) => (
+          <Link key={`m-${l.id}`} href={`/idea/${l.id}`} className="block rounded-2xl border border-[#273247] bg-[#111827] p-4">
+            <span className="flex items-center justify-between gap-3">
+              <span className="font-mono text-sm font-bold text-white">#{l.id}</span>
+              <span className="text-[13px] font-semibold text-[#B8AEFF]">{l.publicScore !== null ? `${l.publicScore}/100` : "—"}</span>
+            </span>
+            <span className="mt-1.5 block text-sm leading-relaxed text-[#D6DEE9]">{l.hook}</span>
+            <span className="mt-2 block text-[13px] text-[#A5B1C2]">{categoryName(l.categoryIndex, lang)}</span>
+          </Link>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#273247] text-[11px] text-[#7E8CA3]">
+            <tr className="border-b border-[#273247] text-[12.5px] text-[#7E8CA3]">
               <th scope="col" className="px-4 py-3 text-left">{thBtn("newest", t("explore.colIdea"), "text-left")}</th>
               <th scope="col" className="hidden px-2 py-3 text-left font-bold uppercase tracking-wider 2xl:table-cell">{t("explore.colCategory")}</th>
               <th scope="col" className="px-2 py-3 text-right">{thBtn("score", t("explore.colScore"))}</th>
@@ -107,7 +119,7 @@ export default function IdeaList({
                   <td className="max-w-[235px] px-4 py-2.5">
                     <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border"
+                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border"
                         style={{ borderColor: categoryArt(l.categoryIndex).glow }}
                       >
                         <CategoryArt index={l.categoryIndex} seed={l.id} compact centered className="h-full w-full" />
@@ -121,7 +133,7 @@ export default function IdeaList({
                           {l.isDemo && <DemoBadge />}
                         </span>
                         <span className="mt-0.5 block truncate text-[13px] leading-snug text-[#A5B1C2]" title={l.hook}>{l.hook}</span>
-                        <span className="mt-0.5 block truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3] 2xl:hidden">
+                        <span className="mt-0.5 block truncate text-[12.5px] font-medium uppercase tracking-wider text-[#7E8CA3] 2xl:hidden">
                           {categoryName(l.categoryIndex, lang)}
                         </span>
                       </span>
@@ -135,7 +147,7 @@ export default function IdeaList({
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
                     {l.publicScore !== null ? (
                       <span className="font-mono font-semibold text-white">
-                        {l.publicScore}<span className="text-[11px] font-normal text-[#7E8CA3]">/100</span>
+                        {l.publicScore}<span className="text-[12.5px] font-normal text-[#7E8CA3]">/100</span>
                       </span>
                     ) : (
                       <span className="text-xs text-[#7E8CA3]">{t("explore.publicScoreNA")}</span>
@@ -151,7 +163,7 @@ export default function IdeaList({
                       <SellerAvatar label={l.sellerAddress ?? l.sellerLabel} size={26} />
                       <span className="min-w-0 leading-tight">
                         <span className="block truncate text-[13px] font-medium text-white">{l.sellerLabel}</span>
-                        {l.sellerAddress && <span className="block truncate font-mono text-[11px] text-[#7E8CA3]">{shortAddr(l.sellerAddress)}</span>}
+                        {l.sellerAddress && <span className="block truncate font-mono text-[12.5px] text-[#7E8CA3]">{shortAddr(l.sellerAddress)}</span>}
                       </span>
                     </span>
                   </td>

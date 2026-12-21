@@ -10,13 +10,13 @@
   --elevated: #1b2435;
   --border: #273247;
   --border-strong: #344158;
-  --accent: #937dff;
-  --accent-hover: #7c5cff;
+  --accent: #7c5cff;
+  --accent-hover: #8b6cff;
   --accent-soft: #c4b5fd;
-  --cyan: #22d3ee;
+  --cyan: #7c5cff; /* legacy alias: single violet accent */
   --text: #f1f5f9;
   --text-2: #a5b1c2;
-  --text-3: #718096;
+  --text-3: #a5b1c2;
   --success: #2dd4a7;
   --warning: #eabf62;
   --error: #f87171;
@@ -39,7 +39,7 @@ body {
   /* Flat background with a very light violet wash at the top (hero area). */
   background:
     radial-gradient(960px 480px at 18% -220px, rgba(124, 92, 255, 0.2), transparent 65%),
-    radial-gradient(820px 420px at 88% -180px, rgba(34, 211, 238, 0.11), transparent 65%),
+    radial-gradient(820px 420px at 88% -180px, rgba(124, 92, 255, 0.08), transparent 65%),
     var(--bg);
   background-repeat: no-repeat;
   background-color: var(--bg);
@@ -80,9 +80,9 @@ input[type="range"] { accent-color: var(--accent); }
   }
   .font-mono, code, kbd { font-family: var(--font-mono); }
 
-  .caption { font-size: 0.75rem; line-height: 1.45; color: var(--text-3); }
+  .caption { font-size: 0.78125rem; line-height: 1.45; color: var(--text-3); }
   .eyebrow {
-    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
+    font-size: 0.78125rem; font-weight: 600; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--text-3);
   }
 
@@ -114,20 +114,20 @@ input[type="range"] { accent-color: var(--accent); }
 
   /* Single soft-violet tone instead of the old rainbow gradient. */
   .text-gradient {
-    background: linear-gradient(92deg, #c4b5fd, #8b7cf6 55%, #22d3ee);
+    background: linear-gradient(92deg, #c4b5fd, #8b7cf6 55%, #7c5cff);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-white transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl font-semibold text-white transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
     background: linear-gradient(92deg, #7c5cff, #6d5df6);
     box-shadow: 0 10px 26px -12px rgba(124, 92, 255, 0.85);
   }
-  .btn-primary:hover { background: linear-gradient(92deg, #8b6cff, #22a8c9); }
+  .btn-primary:hover { background: linear-gradient(92deg, #8b6cff, #7c5cff); }
   .btn-primary:active { background-color: var(--accent-hover); }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
     background-color: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
@@ -135,7 +135,7 @@ input[type="range"] { accent-color: var(--accent); }
   .btn-ghost:hover { background-color: var(--elevated); border-color: var(--border-strong); }
 
   .input {
-    @apply w-full rounded-xl px-4 py-3 outline-none transition duration-200;
+    @apply min-h-[48px] w-full rounded-2xl px-4 py-3 outline-none transition duration-200;
     background-color: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
@@ -147,7 +147,7 @@ input[type="range"] { accent-color: var(--accent); }
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-200;
+    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200;
     background-color: var(--card);
     border: 1px solid var(--border);
     color: var(--text-2);
@@ -164,7 +164,7 @@ input[type="range"] { accent-color: var(--accent); }
   .card-hover:hover {
     transform: translateY(-2px);
     border-color: rgba(147, 125, 255, 0.6);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -22px rgba(124, 92, 255, 0.45), 0 8px 28px -18px rgba(34, 211, 238, 0.35);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -22px rgba(124, 92, 255, 0.45), 0 8px 28px -18px rgba(124, 92, 255, 0.28);
   }
 
   .skeleton {
@@ -270,4 +270,10 @@ input[type="range"] { accent-color: var(--accent); }
   .reveal-pending .reveal-step, .reveal-visible .reveal-step {
     opacity: 1; transform: none; transition: none;
   }
+}
+
+/* Locked design system (21 Dec 2026): one violet accent, 16px radius,
+   >=12.5px text, >=44px touch targets. Mint = success only. */
+@media (max-width: 639px) {
+  button, a[role="button"] { min-height: 44px; }
 }

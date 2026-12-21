@@ -4,7 +4,7 @@ import { bscTestnet } from "wagmi/chains";
 import { useLang } from "@/lib/i18n";
 
 const baseCls =
-  "flex h-9 min-w-0 max-w-[104px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[168px] sm:gap-2 sm:px-3.5 sm:text-[13px]";
+  "flex h-9 min-w-0 max-w-[104px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[168px] sm:gap-2 sm:px-3.5 sm:text-[13px]";
 
 export default function ConnectWallet() {
   const { t } = useLang();

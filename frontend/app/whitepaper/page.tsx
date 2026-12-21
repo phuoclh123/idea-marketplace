@@ -16,10 +16,10 @@ export default function Whitepaper() {
       </section>
       <div className="mt-6 grid gap-4">
         {wp.sections.map((s) => (
-          <section key={s.title} className="glass card rounded-3xl p-5 sm:p-6">
+          <section key={s.title} className="glass card rounded-2xl p-5 sm:p-6">
             <h2 className="flex flex-wrap items-center gap-2 text-base font-extrabold text-white">
               {s.title}
-              {s.soon && <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold">{wp.soonLabel}</span>}
+              {s.soon && <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[12.5px] font-bold uppercase tracking-wider text-gold">{wp.soonLabel}</span>}
             </h2>
             {s.body.map((p, i) => <p key={i} className="mt-2 text-sm leading-relaxed text-slate-400">{p}</p>)}
           </section>

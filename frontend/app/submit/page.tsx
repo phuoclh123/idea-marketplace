@@ -33,21 +33,22 @@ const FIELDS: { key: FieldKey; min: number; rows?: number; short?: boolean }[] =
   { key: "problem", min: 20 },
   { key: "targetUsers", min: 10 },
   { key: "solution", min: 20 },
-  { key: "innovation", min: 10 },
-  { key: "technicalReq", min: 10 },
-  { key: "resources", min: 10 },
+  { key: "innovation", min: 0 },
+  { key: "technicalReq", min: 0 },
+  { key: "resources", min: 0 },
   { key: "businessModel", min: 10 },
-  { key: "market", min: 10 },
-  { key: "monetization", min: 10 },
-  { key: "potentialBuyers", min: 10 },
-  { key: "competitive", min: 10 },
-  { key: "devCost", min: 3, short: true },
-  { key: "mvpTime", min: 3, short: true },
-  { key: "risks", min: 10 },
-  { key: "commercialRights", min: 1, short: true },
-  { key: "evidence", min: 10 },
+  { key: "market", min: 0 },
+  { key: "monetization", min: 0 },
+  { key: "potentialBuyers", min: 0 },
+  { key: "competitive", min: 0 },
+  { key: "devCost", min: 0, short: true },
+  { key: "mvpTime", min: 0, short: true },
+  { key: "risks", min: 0 },
+  { key: "commercialRights", min: 0, short: true },
+  { key: "evidence", min: 0 },
 ];
-const TOTAL_FIELDS = FIELDS.length + 1; // + category = 19
+const CORE_FIELDS = FIELDS.filter((f) => f.min > 0);
+const TOTAL_FIELDS = CORE_FIELDS.length + 1; // category + 6 core fields; rest optional
 const RIGHTS = ["exclusive", "license", "auction", "negotiable"] as const;
 
 const STEPS: { nameKey: string; subKey: string; fields: FieldKey[] }[] = [
@@ -125,7 +126,7 @@ export default function Submit() {
   };
   const invalidIn = (s: number) => STEPS[s].fields.filter((k) => !isValid(k));
   const allInvalid = FIELDS.filter((f) => !isValid(f.key)).map((f) => f.key);
-  const filled = (category !== null ? 1 : 0) + FIELDS.filter((f) => isValid(f.key)).length;
+  const filled = (category !== null ? 1 : 0) + CORE_FIELDS.filter((f) => isValid(f.key)).length;
   const progress = Math.round((filled / TOTAL_FIELDS) * 100);
   const pricesValid = useMemo(() => {
     try {
@@ -272,12 +273,12 @@ export default function Submit() {
       <label key={k} className="block">
         <span className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-sm font-bold text-slate-100">{fieldLabel(k)}</span>
-          <span className={`text-[11px] font-semibold ${ok ? "text-mint" : showError ? "text-rose2" : "text-slate-500"}`}>
-            {ok ? t("submit.done") : `${t("submit.required")} · ${t("submit.fieldTooShort", { min: f.min })}`}
+          <span className={`text-[12.5px] font-semibold ${ok ? "text-mint" : showError ? "text-rose2" : "text-slate-500"}`}>
+            {f.min === 0 ? t("submit.optional") : ok ? t("submit.done") : `${t("submit.required")} · ${t("submit.fieldTooShort", { min: f.min })}`}
             {k !== "commercialRights" && <> · {t("submit.chars", { count: v.length })}</>}
           </span>
         </span>
-        <span className="mt-0.5 block text-[12px] text-slate-500">{t(`qf.${k}Hint`)}</span>
+        <span className="mt-0.5 block text-[12.5px] text-slate-500">{t(`qf.${k}Hint`)}</span>
         {k === "commercialRights" ? (
           <select
             value={v}
@@ -310,7 +311,7 @@ export default function Submit() {
             className={`input mt-2 resize-y leading-relaxed ${showError ? "!border-rose2/70" : ""}`}
           />
         )}
-        {showError && <span className="mt-1.5 block text-[12px] font-semibold text-rose2">{t("submit.fieldTooShort", { min: f.min })}</span>}
+        {showError && f.min > 0 && <span className="mt-1.5 block text-[12.5px] font-semibold text-rose2">{t("submit.fieldTooShort", { min: f.min })}</span>}
       </label>
     );
   };
@@ -351,7 +352,7 @@ export default function Submit() {
       )}
 
       {pendingDraft && (
-        <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4" role="status">
+        <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-2xl px-5 py-4" role="status">
           <p className="min-w-0 flex-1 text-sm text-slate-200">{t("submit.draftFound", { time: new Date(pendingDraft.savedAt).toLocaleString() })}</p>
           <button className="btn-primary px-4 py-2 text-sm" onClick={() => {
             setValues(pendingDraft.values); setPrices(pendingDraft.prices);
@@ -371,12 +372,12 @@ export default function Submit() {
             <li key={s.nameKey} className="w-[168px] shrink-0 snap-start lg:w-auto">
               <button onClick={() => { setStep(i); setAttempted(false); scrollToForm(); }} aria-current={on ? "step" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-2xl border px-3 py-3 text-left sm:gap-3 sm:px-4 transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "glass hover:border-accent/40"}`}>
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-accent text-white" : "bg-white/[.06] text-slate-400"}`}>
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-accent text-white" : "bg-white/[.06] text-slate-400"}`}>
                   {done ? "✓" : i + 1}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-bold text-white sm:text-sm">{t(s.nameKey)}</span>
-                  <span className="block text-[11px] text-slate-500">
+                  <span className="block text-[12.5px] text-slate-500">
                     {i < 4
                       ? t("submit.stepFields", { done: s.fields.length - invalidIn(i).length + (i === 0 && category !== null ? 1 : 0), total: s.fields.length + (i === 0 ? 1 : 0) })
                       : t("submit.stepReview")}
@@ -407,7 +408,7 @@ export default function Submit() {
                           className={`relative w-[132px] shrink-0 snap-start overflow-hidden rounded-2xl border p-3 text-left sm:w-auto transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
                           <span style={{ color: a.to }}><CategoryIcon index={i} className="h-6 w-6" /></span>
                           <span className="mt-2 block text-[13px] font-bold leading-snug text-slate-100">{categoryName(i, lang)}</span>
-                          {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-white">✓</span>}
+                          {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[12.5px] font-extrabold text-white">✓</span>}
                         </button>
                       );
                     })}
@@ -436,21 +437,20 @@ export default function Submit() {
                         className="w-full min-w-0 bg-transparent text-xl font-extrabold text-white outline-none" aria-label={t("submit.priceAria", { label })} />
                       <span className="shrink-0 text-xs font-bold text-slate-500">tBNB</span>
                     </span>
-                    <span className="mt-1 block text-[11px] text-slate-500">{sub}</span>
-                    <span className="mt-1 block text-[11px] font-semibold text-slate-400">≈ ${((parseFloat(prices[k]) || 0) * 600).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                    <span className="mt-1 block text-[12.5px] text-slate-500">{sub}</span>
                   </label>
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-bold text-slate-400">{t("submit.pricePresets")}:</span>
+                <span className="text-[12.5px] font-bold text-slate-400">{t("submit.pricePresets")}:</span>
                 {([
                   ["submit.priceStarter", { l1: "0.001", l2: "0.01", full: "0.1" }],
                   ["submit.priceStandard", { l1: "0.01", l2: "0.05", full: "0.5" }],
                   ["submit.pricePremium", { l1: "0.05", l2: "0.25", full: "2" }],
                 ] as const).map(([labelKey, preset]) => (
-                  <button key={labelKey} type="button" onClick={() => setPrices({ ...preset })} className="rounded-full border border-white/12 bg-white/[.04] px-3 py-1.5 text-[12px] font-bold text-slate-200 transition hover:border-accent/60 hover:text-white">{t(labelKey)}</button>
+                  <button key={labelKey} type="button" onClick={() => setPrices({ ...preset })} className="rounded-full border border-white/12 bg-white/[.04] px-3 py-1.5 text-[12.5px] font-bold text-slate-200 transition hover:border-accent/60 hover:text-white">{t(labelKey)}</button>
                 ))}
-                <span className="text-[11px] text-slate-500">{t("submit.priceUsdNote")}</span>
+                <span className="text-[12.5px] text-slate-500">{t("submit.priceUsdNote")}</span>
               </div>
               {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t("submit.pricesInvalid")}</p>}
 
@@ -466,7 +466,7 @@ export default function Submit() {
                   return (
                     <div key={f.key} className="grid gap-1 py-3 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
                       <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{fieldLabel(f.key)}</dt>
-                      <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${v ? "text-slate-200" : "italic text-rose2"}`}>
+                      <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${v ? "text-slate-200" : "italic text-slate-500"}`}>
                         {v ?? t("submit.previewEmpty")}
                       </dd>
                     </div>
@@ -478,7 +478,7 @@ export default function Submit() {
               <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/[.05] px-4 py-4">
                 <h3 className="text-sm font-extrabold text-white">{t("submit.publishTitle")}</h3>
                 <p className="mt-1 text-[13px] leading-relaxed text-slate-300">{t("submit.publishSub")}</p>
-                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-white/[.09] bg-ink/50 px-3.5 py-3">
+                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border border-white/[.09] bg-ink/50 px-3.5 py-3">
                   <input type="checkbox" checked={publishPublic} onChange={(e) => setPublishPublic(e.target.checked)}
                     className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-400" aria-label={t("submit.publishToggle")} />
                   <span className="min-w-0 text-sm font-bold text-slate-100">{t("submit.publishToggle")}</span>
@@ -487,7 +487,7 @@ export default function Submit() {
                   <div className="mt-3">
                     <label className="block">
                       <span className="text-sm font-bold text-slate-100">{t("submit.publishKeywords")}</span>
-                      <span className="mt-0.5 block text-[12px] text-slate-500">{t("submit.publishKeywordsHint")}</span>
+                      <span className="mt-0.5 block text-[12.5px] text-slate-500">{t("submit.publishKeywordsHint")}</span>
                       <input value={publicKeywords} onChange={(e) => setPublicKeywords(e.target.value)}
                         placeholder="sealed bid, FHE, IP licensing" className="input mt-2" />
                     </label>
@@ -510,8 +510,8 @@ export default function Submit() {
                         </div>
                       ))}
                     </dl>
-                    <p className="mt-2 text-[12px] leading-relaxed text-slate-500">{t("submit.publishTruncated")}</p>
-                    <p className="mt-2 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">{t("submit.publishWarn")}</p>
+                    <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">{t("submit.publishTruncated")}</p>
+                    <p className="mt-2 rounded-2xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">{t("submit.publishWarn")}</p>
                   </div>
                 ) : (
                   <p className="mt-3 text-[13px] text-slate-400">{t("submit.publishOff")}</p>
@@ -526,7 +526,7 @@ export default function Submit() {
                     : t("media.reviewLine", { images: images.length, files: files.length, size: formatBytes(totalStored([...images, ...files])) })}
                 </p>
                 {(images.length > 0 || files.length > 0) && (
-                  <button type="button" onClick={() => setStep(3)} className="mt-2 text-[12px] font-bold text-accent transition hover:text-white hover:underline">
+                  <button type="button" onClick={() => setStep(3)} className="mt-2 text-[12.5px] font-bold text-accent transition hover:text-white hover:underline">
                     {t("media.title")} →
                   </button>
                 )}
@@ -543,12 +543,12 @@ export default function Submit() {
               </dl>
 
               {allInvalid.length > 0 && (
-                <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">
+                <p className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200">
                   {t("submit.stillMissing", { fields: allInvalid.map(fieldLabel).join(", ") })}
                 </p>
               )}
 
-              <ol className="mt-5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" aria-label={t("submit.sealingAria")}>
+              <ol className="mt-5 flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-wider" aria-label={t("submit.sealingAria")}>
                 {[t("submit.phaseEncrypt"), t("submit.phaseConfirm"), t("submit.phaseListed")].map((label, i) => (
                   <li key={label} className="flex-1">
                     <span className={`block rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-accent text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
@@ -565,13 +565,13 @@ export default function Submit() {
             </div>
           )}
 
-          {status && <p className="mt-5 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, { ...status.vars, ...(status.missingLabels ? { fields: status.missingLabels.join(", ") } : {}) })}</p>}
+          {status && <p className="mt-5 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, { ...status.vars, ...(status.missingLabels ? { fields: status.missingLabels.join(", ") } : {}) })}</p>}
 
           <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[.07] pt-5">
             <button onClick={() => { setStep(Math.max(0, step - 1)); scrollToForm(); }} disabled={step === 0} className="btn-ghost px-5 py-2.5 text-sm">{t("submit.back")}</button>
             <span className="flex flex-wrap items-center justify-center gap-2">
               <button onClick={() => saveDraft(false)} className="btn-ghost px-4 py-2 text-[13px]">{t("submit.saveDraft")}</button>
-              {draftSavedAt && <span className="text-[11px] text-slate-500">{t("submit.draftAuto", { time: new Date(draftSavedAt).toLocaleTimeString() })}</span>}
+              {draftSavedAt && <span className="text-[12.5px] text-slate-500">{t("submit.draftAuto", { time: new Date(draftSavedAt).toLocaleTimeString() })}</span>}
               <span className="text-xs font-semibold text-slate-500">{t("submit.stepOf", { step: step + 1 })}</span>
             </span>
             {step < 4
@@ -594,14 +594,14 @@ export default function Submit() {
             <span className="ml-auto lg:hidden">{previewOpen ? "▴" : "▾"}</span>
           </button>
           <div className={previewOpen ? "block" : "hidden lg:block"}>
-          <article className="group glass overflow-hidden rounded-3xl shadow-card">
+          <article className="group glass overflow-hidden rounded-2xl shadow-card">
             <div className="relative">
               <CategoryArt index={category ?? 0} seed={7} showCategory={false} className="h-40 w-full" />
-              <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
+              <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 text-[12.5px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {category === null ? t("submit.previewNotChosen") : categoryName(category, lang)}
               </span>
-              <span className="absolute right-3 top-3 rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint">{t("submit.active")}</span>
-              <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200 backdrop-blur">{t("submit.ideaNew")}</span>
+              <span className="absolute right-3 top-3 rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-widest text-mint">{t("submit.active")}</span>
+              <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[12.5px] font-semibold text-slate-200 backdrop-blur">{t("submit.ideaNew")}</span>
             </div>
             <div className="p-5">
               <p className={`line-clamp-3 min-h-[4.5rem] font-medium leading-relaxed ${hook ? "text-slate-100" : "italic text-slate-500"}`}>
@@ -624,11 +624,11 @@ export default function Submit() {
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                <span className="rounded-full border border-violet2/40 bg-violet2/10 px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-wider text-violet-300">
                   {values.commercialRights ? t(`rights.${values.commercialRights}`) : t("submit.previewNotChosen")}
                 </span>
                 {(values.mvpTime ?? "").trim() && (
-                  <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                  <span className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-wider text-slate-300">
                     {t("card.mvp")}: {values.mvpTime.trim()}
                   </span>
                 )}
@@ -637,23 +637,23 @@ export default function Submit() {
                 <SellerAvatar label={address ?? "you"} size={32} />
                 <div className="min-w-0 leading-tight">
                   <p className="truncate text-sm font-semibold text-slate-100">{t("submit.youPseudo")}</p>
-                  <p className="truncate font-mono text-[11px] text-slate-500">{isConnected ? shortAddr(address) : t("submit.connectToList")}</p>
+                  <p className="truncate font-mono text-[12.5px] text-slate-500">{isConnected ? shortAddr(address) : t("submit.connectToList")}</p>
                 </div>
-                <span className="ml-auto shrink-0 rounded-full border border-mint/30 bg-mint/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mint">{t("submit.sealedBadge")}</span>
+                <span className="ml-auto shrink-0 rounded-full border border-mint/30 bg-mint/10 px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-wider text-mint">{t("submit.sealedBadge")}</span>
               </div>
               <div className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-2.5 text-center">
                 {([[t("submit.previewL1"), prices.l1], [t("submit.previewL2"), prices.l2], [t("submit.previewReserve"), prices.full]] as const).map(([k, v]) => (
                   <div key={k} className="min-w-0 px-1">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500">{k}</p>
+                    <p className="truncate text-[12.5px] font-semibold uppercase tracking-wider text-slate-500">{k}</p>
                     <p className="truncate text-sm font-extrabold text-white">{v || "—"} tBNB</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-slate-500">{t("submit.previewNote")}</p>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-slate-500">{t("submit.previewNote")}</p>
             </div>
           </article>
 
-          <div className="glass mt-4 rounded-3xl p-5 text-[13px] leading-relaxed text-slate-400">
+          <div className="glass mt-4 rounded-2xl p-5 text-[13px] leading-relaxed text-slate-400">
             <h3 className="text-sm font-extrabold text-white">{t("submit.visibilityTitle")}</h3>
             <ul className="mt-2.5 space-y-1.5">
               <li><span className="font-bold text-mint">{t("submit.publicLabel")}</span> {t("submit.publicText")}</li>

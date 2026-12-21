@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 export function DemoBadge() {
   const { t } = useLang();
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-gold">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[12.5px] font-semibold uppercase tracking-widest text-gold">
       <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {t("ui.demo")}
     </span>
   );
@@ -20,7 +20,7 @@ export function StatusBadge({ status }: { status: "active" | "sold" | "inactive"
   } as const;
   const label = { active: t("ui.statusActive"), sold: t("ui.statusSold"), inactive: t("ui.statusInactive") } as const;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${map[status]}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12.5px] font-semibold uppercase tracking-widest ${map[status]}`}>
       {status === "active" && <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden />}
       {label[status]}
     </span>
@@ -34,7 +34,7 @@ export function PublicScoreBar({ score, className = "" }: { score: number; class
   return (
     <div className={className} title={t("ui.publicScoreTitle", { score })}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-fg3">{t("ui.publicScore")}</span>
+        <span className="text-[12.5px] font-semibold uppercase tracking-widest text-fg3">{t("ui.publicScore")}</span>
         <span className="text-sm font-bold text-fg">{score}<span className="text-fg3">/100</span></span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-elevated" role="progressbar"
@@ -77,7 +77,7 @@ export function SkeletonCard() {
         <div className="skeleton h-3 w-1/3 rounded-full" />
         <div className="skeleton h-4 w-full rounded-full" />
         <div className="skeleton h-4 w-4/5 rounded-full" />
-        <div className="skeleton h-9 w-full rounded-xl" />
+        <div className="skeleton h-9 w-full rounded-2xl" />
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
     <div className="glass relative overflow-hidden rounded-2xl px-6 py-14 text-center">
       <div className="grid-pattern absolute inset-0" />
       <div className="relative mx-auto max-w-md">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-fg2">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-elevated text-fg2">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" />
           </svg>
@@ -105,7 +105,7 @@ export function ErrorState({ title, body, action }: { title: string; body: strin
   return (
     <div className="relative overflow-hidden rounded-2xl border border-rose2/30 bg-rose2/[.05] px-6 py-12 text-center">
       <div className="relative mx-auto max-w-md">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-rose2/30 bg-rose2/10 text-rose2">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-rose2/30 bg-rose2/10 text-rose2">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M12 4 2.8 20h18.4z" /><path d="M12 10v4.5M12 17.4h.01" />
           </svg>

@@ -132,15 +132,15 @@ export default function Auctions() {
           </div>
           {/* sealed bid visual */}
           <div className="relative mx-auto hidden w-full max-w-sm lg:block" aria-hidden>
-            <div className="glass-strong relative overflow-hidden rounded-3xl p-5 shadow-lift">
+            <div className="glass-strong relative overflow-hidden rounded-2xl p-5 shadow-lift">
               <div className="dots-pattern absolute right-0 top-0 h-24 w-36 opacity-40 [mask-image:radial-gradient(closest-side,black,transparent)]" />
-              <p className="relative text-[11px] font-bold uppercase tracking-[.2em] text-slate-400">{t("auctions.competingBids")}</p>
+              <p className="relative text-[12.5px] font-bold uppercase tracking-[.2em] text-slate-400">{t("auctions.competingBids")}</p>
               <div className="relative mt-4 space-y-2.5 font-mono text-sm">
                 {[[t("auctions.bidderA"), "••••••"], [t("auctions.bidderB"), "••••••••"], [t("auctions.you"), "•••••"]].map(([who, mask], i) => (
-                  <div key={who} className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${i === 2 ? "border-accent/60 bg-accent/15 text-white" : "border-white/[.08] bg-ink/50 text-slate-300"}`}>
+                  <div key={who} className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 ${i === 2 ? "border-accent/60 bg-accent/15 text-white" : "border-white/[.08] bg-ink/50 text-slate-300"}`}>
                     <span className="font-sans text-[13px] font-semibold">{who}</span>
                     <span className="tracking-widest text-violet-300">{mask}</span>
-                    <span className="rounded-full bg-white/[.07] px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-400">FHE</span>
+                    <span className="rounded-full bg-white/[.07] px-2 py-0.5 font-sans text-[12.5px] font-bold uppercase tracking-wider text-slate-400">FHE</span>
                   </div>
                 ))}
               </div>
@@ -186,7 +186,7 @@ export default function Auctions() {
               ) : filteredRows.length === 0 ? (
                 <EmptyState title={t("auctions.emptyTitle")} body={listRows.length === 0 ? t("auctions.emptyBody") : t("auctions.filterEmpty")} />
               ) : (
-                <ul className="grid max-h-[420px] gap-2 overflow-y-auto overscroll-contain pr-1">
+                <ul className="grid gap-2 pr-1 lg:max-h-[420px] lg:overflow-y-auto lg:overscroll-contain">
                   {filteredRows.map(({ id, data }) => {
                     const endedRow = Number(data!.endTime) * 1000 <= Date.now();
                     const label = data!.settled ? t("auctions.stateSettled") : data!.closed ? t("auctions.stateClosed") : endedRow ? t("auctions.stateEndedAwaiting") : t("auctions.stateLive");
@@ -197,9 +197,9 @@ export default function Auctions() {
                           className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-ink/50 hover:border-accent/40"}`}>
                           <span className="font-mono text-sm font-extrabold text-white">#{id}</span>
                           <span className="text-[13px] font-semibold text-slate-200">{t("auctions.ideaLink", { id: data!.ideaId.toString() })}</span>
-                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${label === t("auctions.stateLive") ? "border-mint/50 bg-mint/10 text-mint" : "border-white/15 bg-white/5 text-slate-300"}`}>{label}</span>
-                          <span className="text-[12px] text-slate-400">{t("auctions.bidsCount", { count: data!.bidderCount.toString() })}</span>
-                          <span className="ml-auto text-[12px] text-slate-400">{t("auctions.statReserve")} <b className="text-white">${(Number(data!.reserveCents) / 100).toLocaleString(locale)}</b></span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[12.5px] font-extrabold uppercase tracking-wider ${label === t("auctions.stateLive") ? "border-mint/50 bg-mint/10 text-mint" : "border-white/15 bg-white/5 text-slate-300"}`}>{label}</span>
+                          <span className="text-[12.5px] text-slate-400">{t("auctions.bidsCount", { count: data!.bidderCount.toString() })}</span>
+                          <span className="ml-auto text-[12.5px] text-slate-400">{t("auctions.statReserve")} <b className="text-white">${(Number(data!.reserveCents) / 100).toLocaleString(locale)}</b></span>
                         </button>
                       </li>
                     );
@@ -236,9 +236,9 @@ export default function Auctions() {
                       [live ? t("auctions.statTimeRemaining") : t("auctions.statEnded"), live ? countdown(endMs - now, t) : new Date(endMs).toLocaleString(locale), live ? t("auctions.statEnds", { date: new Date(endMs).toLocaleString(locale) }) : t("auctions.statBiddingClosed")],
                     ] as const).map(([k, v, sub]) => (
                       <div key={k} className="rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 transition duration-300 hover:border-accent/40">
-                        <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{k}</dt>
+                        <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{k}</dt>
                         <dd className="mt-1 break-words text-xl font-extrabold text-white">{v}</dd>
-                        <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>
+                        <p className="mt-0.5 text-[12.5px] text-slate-500">{sub}</p>
                       </div>
                     ))}
                   </dl>
@@ -261,7 +261,7 @@ export default function Auctions() {
                   <dl className="mt-5 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
                     <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.feeLabel")}</dt><dd className="font-semibold text-white">{t("auctions.feeValue")}</dd></div>
                     <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.networkLabel")}</dt><dd className="font-semibold text-white">BNB Smart Chain Testnet · 97</dd></div>
-                    <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all font-mono text-[12px] text-slate-300">ConfidentialAuction {AUCTION_ADDRESS}</dd></div>
+                    <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all font-mono text-[12.5px] text-slate-300">ConfidentialAuction {AUCTION_ADDRESS}</dd></div>
                   </dl>
                 </>
               ) : (
@@ -292,7 +292,7 @@ export default function Auctions() {
               ))}
             </div>
             {reserveUsd !== null && Number.isFinite(bidNum) && bidNum > 0 && (
-              <p className={`mt-3 rounded-xl border px-3.5 py-2.5 text-[13px] ${bidNum >= reserveUsd ? "border-mint/30 bg-mint/[.07] text-mint" : "border-amber-300/30 bg-amber-400/[.07] text-amber-200"}`}>
+              <p className={`mt-3 rounded-2xl border px-3.5 py-2.5 text-[13px] ${bidNum >= reserveUsd ? "border-mint/30 bg-mint/[.07] text-mint" : "border-amber-300/30 bg-amber-400/[.07] text-amber-200"}`}>
                 {bidNum >= reserveUsd
                   ? t("auctions.reserveOk", { amount: reserveUsd.toLocaleString(locale) })
                   : t("auctions.reserveBelow", { amount: reserveUsd.toLocaleString(locale) })}
@@ -309,7 +309,7 @@ export default function Auctions() {
             </dl>
 
             {/* phase steps */}
-            <ol className="mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" aria-label={t("auctions.progressAria")}>
+            <ol className="mt-4 flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-wider" aria-label={t("auctions.progressAria")}>
               {[t("auctions.phaseEncrypt"), t("auctions.phaseConfirm"), t("auctions.phaseSealed")].map((label, i) => (
                 <li key={label} className="flex flex-1 items-center gap-1.5">
                   <span className={`flex-1 rounded-full px-2 py-1.5 text-center transition duration-300 ${phase > i ? "bg-accent text-white" : "bg-white/[.05] text-slate-500"}`}>{label}</span>
@@ -318,7 +318,7 @@ export default function Auctions() {
             </ol>
 
             {wrongNetwork && (
-              <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200" role="alert">
+              <div className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-400/[.07] px-3.5 py-2.5 text-[13px] text-amber-200" role="alert">
                 {t("auctions.wrongNetwork")}
                 <button onClick={() => switchChain({ chainId: bscTestnet.id })} className="btn-ghost ml-2 px-3 py-1 text-xs">{t("wallet.switch")}</button>
               </div>
@@ -327,12 +327,12 @@ export default function Auctions() {
               <div className="mt-5 rounded-2xl border border-accent/40 bg-accent/[.08] px-4 py-4" role="group" aria-label={t("auctions.reviewTitle")}>
                 <h3 className="text-sm font-extrabold text-white">{t("auctions.reviewTitle")}</h3>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{t("auctions.reviewBody")}</p>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">{t("auctions.bidExact", { cents: Number.isFinite(bidNum) ? Math.round(bidNum * 100).toLocaleString(locale) : "—", collateral: trimNum(formatEther(auction.collateral)) })}</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">{t("auctions.bidExact", { cents: Number.isFinite(bidNum) ? Math.round(bidNum * 100).toLocaleString(locale) : "—", collateral: trimNum(formatEther(auction.collateral)) })}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.detailTitle", { id: auctionId })}</dt><dd className="font-mono font-bold text-white">#{auctionId}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryYouBid")}</dt><dd className="font-mono font-bold text-white">${Number.isFinite(bidNum) ? bidNum.toLocaleString(locale) : "—"} → ••••</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.summaryCollateral")}</dt><dd className="font-mono font-bold text-white">{trimNum(formatEther(auction.collateral))} tBNB</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all text-right font-mono text-[11px] text-slate-300">{AUCTION_ADDRESS}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("auctions.contractLabel")}</dt><dd className="break-all text-right font-mono text-[12.5px] text-slate-300">{AUCTION_ADDRESS}</dd></div>
                 </dl>
                 <button id="bid-confirm" onClick={() => { setReviewing(false); void placeBid(); }} disabled={isPending || phase === 1 || wrongNetwork}
                   className="btn-primary mt-4 w-full px-6 py-3">
@@ -349,7 +349,7 @@ export default function Auctions() {
             <p className="mt-3 text-center text-xs text-slate-500">
               {isConnected ? t("auctions.biddingAs", { addr: shortAddr(address) }) : t("auctions.connectToBid")}
             </p>
-            {status && <p className="mt-3 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, status.vars)}</p>}
+            {status && <p className="mt-3 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, status.vars)}</p>}
           </section>
         </div>
       )}
@@ -361,7 +361,7 @@ export default function Auctions() {
           [t("auctions.how2Title"), t("auctions.how2Body"), "#9b5cff"],
           [t("auctions.how3Title"), t("auctions.how3Body"), "#2ee6a8"],
         ] as const).map(([title, b, c]) => (
-          <div key={title} className="glass card-hover rounded-3xl p-5">
+          <div key={title} className="glass card-hover rounded-2xl p-5">
             <span className="inline-flex h-2.5 w-10 rounded-full" style={{ background: `linear-gradient(90deg, ${c}, transparent)` }} />
             <h3 className="mt-3 font-extrabold text-white">{title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{b}</p>

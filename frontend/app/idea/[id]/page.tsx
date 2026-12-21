@@ -93,7 +93,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
   );
   if (isLoading) return (
     <div className="grid gap-6 lg:grid-cols-2" aria-label={t("detail.loadingIdeaAria")}>
-      <SkeletonCard /><div className="space-y-4"><div className="skeleton h-10 w-2/3 rounded-2xl" /><div className="skeleton h-24 rounded-3xl" /><div className="skeleton h-48 rounded-3xl" /></div>
+      <SkeletonCard /><div className="space-y-4"><div className="skeleton h-10 w-2/3 rounded-2xl" /><div className="skeleton h-24 rounded-2xl" /><div className="skeleton h-48 rounded-2xl" /></div>
     </div>
   );
   if (isError || !idea) return (
@@ -208,7 +208,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           <div className="group glass relative overflow-hidden rounded-2xl shadow-card">
             <CategoryArt index={idea.category} seed={Number(id)} variant={gallery} showCategory={false} large className="h-72 w-full sm:h-96" label={t("detail.artworkLabel", { id })} />
             <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-1.5">
-              <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
+              <span className="max-w-[58%] truncate rounded-full border border-white/20 bg-ink/70 px-3 py-1 text-[12.5px] font-bold uppercase tracking-widest backdrop-blur" style={{ color: art.to }}>
                 {categoryName(idea.category, lang)}
               </span>
               <span className="ml-auto shrink-0"><StatusBadge status={statusKey} /></span>
@@ -225,7 +225,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 <CategoryArt index={idea.category} seed={Number(id)} variant={i} compact className="h-16 w-full sm:h-20" />
                 <span className="block bg-ink/70 px-3 py-2">
                   <span className="block text-xs font-bold text-white">{name}</span>
-                  <span className="block truncate text-[11px] text-slate-500">{sub}</span>
+                  <span className="block truncate text-[12.5px] text-slate-500">{sub}</span>
                 </span>
               </button>
             ))}
@@ -245,7 +245,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                    [t("detail.sectionRootCause"), demo.sections.rootCause], [t("detail.sectionSolution"), demo.sections.solution],
                    [t("detail.sectionVision"), demo.sections.vision]] as const).map(([h, body], i) => (
                   <div key={h} className="flex gap-3.5">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/[.04] font-mono text-xs font-bold" style={{ color: art.to }}>{i + 1}</span>
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[.04] font-mono text-xs font-bold" style={{ color: art.to }}>{i + 1}</span>
                     <div className="min-w-0">
                       <h3 className="text-sm font-bold text-white">{h}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-slate-300">{body}</p>
@@ -256,9 +256,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             ) : (
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                 {[t("detail.sectionSituation"), t("detail.sectionConsequences"), t("detail.sectionRootCause"), t("detail.sectionSolution"), t("detail.sectionHowItWorks"), t("detail.sectionMarketRoadmap")].map((s) => (
-                  <div key={s} className="flex items-center gap-2.5 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-3 text-sm text-slate-300">
+                  <div key={s} className="flex items-center gap-2.5 rounded-2xl border border-white/[.08] bg-ink/50 px-3.5 py-3 text-sm text-slate-300">
                     <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                    {s}<span className="ml-auto font-mono text-[11px] text-slate-600">••••</span>
+                    {s}<span className="ml-auto font-mono text-[12.5px] text-slate-600">••••</span>
                   </div>
                 ))}
               </div>
@@ -282,8 +282,8 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 <h3 className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: art.to }}>{t("detail.secFeasibility")}</h3>
                 <dl className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                   {feasibility.map(([k, v]) => (
-                    <div key={k} className="min-w-0 rounded-xl border border-white/[.08] bg-ink/50 px-3.5 py-3">
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{k}</dt>
+                    <div key={k} className="min-w-0 rounded-2xl border border-white/[.08] bg-ink/50 px-3.5 py-3">
+                      <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{k}</dt>
                       <dd className={`mt-1 text-sm leading-relaxed ${v ? "font-semibold text-slate-100" : "italic text-slate-500"}`}>
                         {v ?? t("detail.notProvided")}
                       </dd>
@@ -301,9 +301,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
               ))}
               {(demo || publicMeta) && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("detail.keywords")}:</span>
+                  <span className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.keywords")}:</span>
                   {(demo ? demo.keywords : publicMeta!.keywords).map((k) => (
-                    <span key={k} className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[11px] font-semibold text-slate-300">{k}</span>
+                    <span key={k} className="rounded-full border border-white/12 bg-white/[.04] px-2 py-0.5 text-[12.5px] font-semibold text-slate-300">{k}</span>
                   ))}
                 </div>
               )}
@@ -318,7 +318,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
               <h2 className="text-lg font-extrabold text-white">{t("detail.publicSummaryTitle")}</h2>
               <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("detail.publicSummaryNote")}</p>
-              <p className="mt-3 break-all font-mono text-[11px] text-slate-500">{idea.ciphertextURI}</p>
+              <p className="mt-3 break-all font-mono text-[12.5px] text-slate-500">{idea.ciphertextURI}</p>
             </section>
           )}
 
@@ -340,14 +340,14 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-200/90">
+            <p className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-200/90">
               {t("detail.verifiedNote")}
             </p>
           </section>
         </div>
 
-        {/* ------- buy column ------- */}
-        <div className="min-w-0">
+        {/* ------- buy column (first on mobile: price + unlock early) ------- */}
+        <div className="order-first min-w-0 lg:order-none">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-[.2em]" style={{ color: art.to }}>{categoryName(idea.category, lang)}</span>
             {demo && <DemoBadge />}
@@ -363,29 +363,29 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           {/* opportunity header: status / access / deal / prices / seller */}
           <dl className="glass mt-5 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl p-4 text-sm sm:grid-cols-3">
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt>
               <dd className="mt-1 flex flex-wrap items-center gap-1.5"><StatusBadge status={statusKey} />{demo && <DemoBadge />}</dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.accessLevel")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.accessLevel")}</dt>
               <dd className="mt-1 font-extrabold text-white">{isConnected ? t("detail.accessLevelValue", { level: myLevel }) : t("detail.walletNotConnected")}</dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.dealType")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.dealType")}</dt>
               <dd className={`mt-1 font-extrabold ${demo || listing.dealType ? "text-white" : "italic text-slate-500"}`}>
                 {demo ? t(`deal.${demo.dealType}`) : listing.dealType ? t(`deal.${listing.dealType}`) : t("card.notProvided")}
               </dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceL1")} / {t("detail.priceL2")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceL1")} / {t("detail.priceL2")}</dt>
               <dd className="mt-1 truncate font-extrabold text-white">{priceLabel.l1} · {priceLabel.l2}</dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceFull")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.priceFull")}</dt>
               <dd className="mt-1 truncate font-extrabold text-white">{priceLabel.full}</dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("detail.seller")}</dt>
+              <dt className="text-[12.5px] font-bold uppercase tracking-wider text-slate-500">{t("detail.seller")}</dt>
               <dd className="mt-1">
                 <Link href={`/seller/${idea.creator}`} className="font-mono font-bold text-accent transition hover:text-white hover:underline">
                   {shortAddr(idea.creator)} →
@@ -406,7 +406,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                   style={{ background: isConnected && myLevel >= i ? `linear-gradient(90deg, ${art.from}, ${art.to})` : "rgba(255,255,255,.08)" }} />
               ))}
             </div>
-            <div className="mt-2 flex justify-between text-[11px] font-semibold text-slate-500">
+            <div className="mt-2 flex justify-between text-[12.5px] font-semibold text-slate-500">
               <span>{t("detail.l0Hook")}</span><span>{t("detail.l1Title")}</span><span>{t("detail.l2Preview")}</span><span>{t("detail.l3Full")}</span>
             </div>
           </div>
@@ -421,7 +421,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                 return (
                   <button key={tier.lvl} role="radio" aria-checked={on} onClick={() => setSelected(tier.lvl)}
                     className={`relative block w-full rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.13]" : "border-white/10 bg-white/[.03] hover:border-accent/40"}`}>
-                    {tier.tag && <span className="absolute -top-2.5 right-4 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white">{tier.tag}</span>}
+                    {tier.tag && <span className="absolute -top-2.5 right-4 rounded-full bg-accent px-2.5 py-0.5 text-[12.5px] font-extrabold uppercase tracking-widest text-white">{tier.tag}</span>}
                     <span className="flex items-start gap-3">
                       <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${on ? "border-accent" : "border-slate-600"}`}>
                         {on && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
@@ -432,9 +432,9 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
                           <span className="font-extrabold text-white">{tier.price}</span>
                         </span>
                         <span className="mt-1 block text-[13px] leading-relaxed text-slate-400">{tier.blurb}</span>
-                        <span className="mt-1 block text-[12px] font-semibold leading-relaxed text-slate-300">{tier.opens}</span>
-                        {tier.owned && <span className="mt-2 inline-flex rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-mint">{t("detail.unlockedForWallet")}</span>}
-                        {tier.reveal && <span className="mt-2 block rounded-xl bg-ink/60 px-3 py-2 text-[13px] leading-relaxed text-slate-200">{tier.reveal}</span>}
+                        <span className="mt-1 block text-[12.5px] font-semibold leading-relaxed text-slate-300">{tier.opens}</span>
+                        {tier.owned && <span className="mt-2 inline-flex rounded-full border border-mint/40 bg-mint/10 px-2 py-0.5 text-[12.5px] font-bold uppercase tracking-wider text-mint">{t("detail.unlockedForWallet")}</span>}
+                        {tier.reveal && <span className="mt-2 block rounded-2xl bg-ink/60 px-3 py-2 text-[13px] leading-relaxed text-slate-200">{tier.reveal}</span>}
                       </span>
                     </span>
                   </button>
@@ -474,7 +474,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
             <p className="mt-3 text-center text-xs text-slate-500">
               {isConnected ? <>{t("detail.payingFrom")} <span className="font-mono text-slate-300">{shortAddr(address)}</span> {t("detail.payingSuffix")}</> : t("detail.connectToUnlock")}
             </p>
-            {status && <p className="mt-3 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
+            {status && <p className="mt-3 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
           </section>
 
           {/* seller card */}
@@ -490,11 +490,11 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
               {listing.publicScore !== null && <PublicScoreBar score={listing.publicScore} className="ml-auto w-28 shrink-0" />}
             </div>
             <dl className="mt-4 grid grid-cols-3 divide-x divide-white/[.07] rounded-2xl border border-white/[.08] bg-ink/50 py-3 text-center">
-              <div><dd className="font-extrabold text-white">{demo ? demo.deals : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.dealsClosed")}</dt></div>
-              <div><dd className="font-extrabold text-white">{listing.publicScore !== null ? `${listing.publicScore}/100` : "—"}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.publicScore")}</dt></div>
-              <div><dd className="font-extrabold text-white">{t(statusKey === "sold" ? "detail.statusSold" : statusKey === "active" ? "detail.statusActive" : "detail.statusInactive")}</dd><dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt></div>
+              <div><dd className="font-extrabold text-white">{demo ? demo.deals : "—"}</dd><dt className="text-[12.5px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.dealsClosed")}</dt></div>
+              <div><dd className="font-extrabold text-white">{listing.publicScore !== null ? `${listing.publicScore}/100` : "—"}</dd><dt className="text-[12.5px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.publicScore")}</dt></div>
+              <div><dd className="font-extrabold text-white">{t(statusKey === "sold" ? "detail.statusSold" : statusKey === "active" ? "detail.statusActive" : "detail.statusInactive")}</dd><dt className="text-[12.5px] font-semibold uppercase tracking-wider text-slate-500">{t("detail.listingStatus")}</dt></div>
             </dl>
-            <p className="mt-3 text-[12px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[12.5px] leading-relaxed text-slate-500">
               {demo
                 ? t("detail.demoSellerNote")
                 : t("detail.realSellerNote")}
@@ -542,6 +542,14 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
           {related.map((d) => <IdeaCard key={d.id} listing={demoToListing(d)} />)}
         </div>
       </section>
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-[#273247] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[12.5px] font-semibold text-slate-400">{t("detail.priceL1")}</p>
+          <p className="truncate font-extrabold text-white">{priceLabel.l1}</p>
+        </div>
+        <a href="#unlock" className="btn-primary shrink-0 px-5 text-sm">{t("detail.chooseLevel")}</a>
+      </div>
+
     </div>
   );
 }

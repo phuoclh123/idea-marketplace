@@ -54,7 +54,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
             <StatusBadge status={listing.status} />
           </span>
           {!compact && listing.dealType && (
-            <span className="shrink-0 rounded-full border border-[#7C5CFF]/40 bg-[#7C5CFF]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B7A6FF]">
+            <span className="shrink-0 rounded-full border border-[#7C5CFF]/40 bg-[#7C5CFF]/10 px-2 py-0.5 text-[12.5px] font-semibold uppercase tracking-wider text-[#B7A6FF]">
               {t(`deal.${listing.dealType}`)}
             </span>
           )}
@@ -141,7 +141,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
         <div className="mt-auto pt-4">
           <div className="grid grid-cols-2 gap-3 border-t border-[#273247] pt-3.5">
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3]">
+              <p className="truncate text-[12.5px] font-medium uppercase tracking-wider text-[#7E8CA3]">
                 {t("card.preview")}
               </p>
               <p className={`truncate font-semibold text-white ${compact ? "text-sm" : "text-base"}`}>
@@ -150,7 +150,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
             </div>
             <div className="min-w-0 text-right">
               <p
-                className="truncate text-[11px] font-medium uppercase tracking-wider text-[#7E8CA3]"
+                className="truncate text-[12.5px] font-medium uppercase tracking-wider text-[#7E8CA3]"
                 title={t("card.reserve")}
               >
                 {t("card.fullAccess")}
@@ -164,13 +164,13 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
           <div className="mt-3.5 flex gap-2">
             <Link
               href={`/idea/${listing.id}`}
-              className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-[10px] border border-[#344158] px-3 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]"
+              className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-2xl border border-[#344158] px-3 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]"
             >
               <span className="truncate">{t("card.viewIdea")}</span>
             </Link>
             <Link
               href={`/idea/${listing.id}#unlock`}
-              className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#7C5CFF] px-3 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]"
+              className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#7C5CFF] px-3 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]"
             >
               <svg
                 viewBox="0 0 24 24"

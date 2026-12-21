@@ -155,7 +155,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         {t("keys.title")}
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.sub")}</p>
-      <p className="mt-2 break-all font-mono text-[11px] text-slate-500">
+      <p className="mt-2 break-all font-mono text-[12.5px] text-slate-500">
         {ciphertextURI.startsWith("ipfs://") ? t("keys.storageIpfs", { uri: ciphertextURI }) : t("keys.storageLocal", { uri: ciphertextURI })}
       </p>
 
@@ -170,12 +170,12 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
               [t("keys.statusDone"), keyState === "done"],
             ] as [string, boolean][]).map(([label, done], i) => (
               <li key={i} className="flex items-start gap-2.5 text-[13px]">
-                <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? "bg-emerald-400/20 text-emerald-300" : "bg-white/[.07] text-slate-400"}`}>{done ? "✓" : i + 1}</span>
+                <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold ${done ? "bg-emerald-400/20 text-emerald-300" : "bg-white/[.07] text-slate-400"}`}>{done ? "✓" : i + 1}</span>
                 <span className={done ? "font-semibold text-slate-100" : "text-slate-400"}>{label}</span>
               </li>
             ))}
           </ol>
-          {keyState === "waiting" && <p className="mt-2 text-[12px] leading-relaxed text-amber-200/90">{t("keys.statusWaitingHint")}</p>}
+          {keyState === "waiting" && <p className="mt-2 text-[12.5px] leading-relaxed text-amber-200/90">{t("keys.statusWaitingHint")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={copyRequest} disabled={!requestCode} className="btn-ghost px-4 py-2 text-[13px]">
               {copied ? t("keys.copied") : t("keys.copyRequest")}
@@ -191,10 +191,10 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
           <h3 className="text-sm font-extrabold text-white">{t("keys.sellerTitle")}</h3>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.sellerSub")}</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-amber-200/90">{t("keys.statusSellerHint")}</p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-amber-200/90">{t("keys.statusSellerHint")}</p>
           <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={3}
             placeholder={t("keys.pasteRequest")} aria-label={t("keys.pasteRequest")}
-            className="input mt-3 resize-y font-mono text-[12px]" />
+            className="input mt-3 resize-y font-mono text-[12.5px]" />
           <button onClick={deliver} disabled={busy || isPending || !paste.trim()} className="btn-primary mt-3 px-4 py-2 text-[13px]">
             {busy || isPending ? t("keys.delivering") : t("keys.deliver")}
           </button>
@@ -204,7 +204,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
       <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
         <h3 className="text-sm font-extrabold text-white">{t("keys.recoveryTitle")}</h3>
         <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.recoverySub")}</p>
-        <p className="mt-2 text-[12px] font-semibold text-slate-300">{t("keys.counts", { seller: counts.seller, buyer: counts.buyer })}</p>
+        <p className="mt-2 text-[12.5px] font-semibold text-slate-300">{t("keys.counts", { seller: counts.seller, buyer: counts.buyer })}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)}
             placeholder={t("keys.passphrase")} aria-label={t("keys.passphrase")}
@@ -216,7 +216,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         </div>
       </div>
 
-      {status && <p className="mt-4 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
+      {status && <p className="mt-4 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
     </section>
   );
 }

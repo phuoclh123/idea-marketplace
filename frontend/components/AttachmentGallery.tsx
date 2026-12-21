@@ -60,9 +60,9 @@ export default function AttachmentGallery({ ideaId, contentHash, ciphertextURI, 
       <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
       <div className="min-w-0">
         <p className="text-sm font-bold text-slate-100">{label}</p>
-        <p className="text-[12px] text-slate-500">{t("media.unlockToView")}</p>
+        <p className="text-[12.5px] text-slate-500">{t("media.unlockToView")}</p>
       </div>
-      <span className="ml-auto shrink-0 font-mono text-[11px] text-slate-600">••••••</span>
+      <span className="ml-auto shrink-0 font-mono text-[12.5px] text-slate-600">••••••</span>
     </div>
   );
 
@@ -74,24 +74,24 @@ export default function AttachmentGallery({ ideaId, contentHash, ciphertextURI, 
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("media.detailSub")}</p>
       {isSeller && state === "ready" && (images > 0 || files > 0) && (
-        <p className="mt-2 text-[12px] font-semibold text-mint">{t("media.sellerView")}</p>
+        <p className="mt-2 text-[12.5px] font-semibold text-mint">{t("media.sellerView")}</p>
       )}
 
       {state === "absent" ? (
-        <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-200/90">{t("media.notInVault")}</p>
+        <p className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-400/[.06] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-200/90">{t("media.notInVault")}</p>
       ) : images === 0 && files === 0 ? (
         <p className="mt-4 text-sm italic text-slate-500">{t("media.none")}</p>
       ) : waitingKeys && l2.length === 0 && l3.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-accent/30 bg-accent/[.07] px-3.5 py-2.5 text-[12px] leading-relaxed text-slate-200">{t("media.waitingKeys")}</p>
+        <p className="mt-4 rounded-2xl border border-accent/30 bg-accent/[.07] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-200">{t("media.waitingKeys")}</p>
       ) : (
         <div className="mt-5 space-y-4">
           {images > 0 && (canL2 && l2.length > 0 ? (
             <figure className="relative overflow-hidden rounded-2xl border border-white/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`data:${l2[0].mime};base64,${l2[0].dataB64}`} alt={l2[0].name} className="max-h-96 w-full object-cover" />
-              <span className="absolute left-3 top-3 rounded-full bg-gold/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink">{t("media.level2")}</span>
+              <span className="absolute left-3 top-3 rounded-full bg-gold/90 px-2.5 py-0.5 text-[12.5px] font-extrabold uppercase tracking-wider text-ink">{t("media.level2")}</span>
               <a href={`data:${l2[0].mime};base64,${l2[0].dataB64}`} target="_blank" rel="noreferrer"
-                className="absolute bottom-3 right-3 rounded-full bg-ink/75 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur transition hover:bg-ink">{t("media.openImage")} ↗</a>
+                className="absolute bottom-3 right-3 rounded-full bg-ink/75 px-3 py-1.5 text-[12.5px] font-bold text-white backdrop-blur transition hover:bg-ink">{t("media.openImage")} ↗</a>
             </figure>
           ) : locked(t("media.lockedL2")))}
 
@@ -103,9 +103,9 @@ export default function AttachmentGallery({ ideaId, contentHash, ciphertextURI, 
                     <figure key={a.id} className="relative overflow-hidden rounded-2xl border border-white/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`data:${a.mime};base64,${a.dataB64}`} alt={a.name} className="h-40 w-full object-cover" />
-                      <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("media.level3")}</span>
+                      <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[12.5px] font-extrabold uppercase tracking-wider text-white">{t("media.level3")}</span>
                       <a href={`data:${a.mime};base64,${a.dataB64}`} target="_blank" rel="noreferrer" aria-label={t("media.openImage")}
-                        className="absolute bottom-2 right-2 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur transition hover:bg-ink">↗</a>
+                        className="absolute bottom-2 right-2 rounded-full bg-ink/75 px-2.5 py-1 text-[12.5px] font-bold text-white backdrop-blur transition hover:bg-ink">↗</a>
                     </figure>
                   ))}
                 </div>
@@ -114,15 +114,15 @@ export default function AttachmentGallery({ ideaId, contentHash, ciphertextURI, 
                 <ul className="space-y-2">
                   {l3Files.map((a) => (
                     <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 font-mono text-[10px] font-extrabold uppercase text-accent">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 font-mono text-[12.5px] font-extrabold uppercase text-accent">
                         {(a.name.split(".").pop() ?? "file").slice(0, 4)}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-slate-100" title={a.name}>{a.name}</span>
-                        <span className="block font-mono text-[11px] text-slate-500">{formatBytes(a.size)}</span>
+                        <span className="block font-mono text-[12.5px] text-slate-500">{formatBytes(a.size)}</span>
                       </span>
                       <a href={`data:${a.mime};base64,${a.dataB64}`} download={a.name}
-                        className="btn-ghost shrink-0 px-3.5 py-2 text-[12px]">{t("media.download")}</a>
+                        className="btn-ghost shrink-0 px-3.5 py-2 text-[12.5px]">{t("media.download")}</a>
                     </li>
                   ))}
                 </ul>
