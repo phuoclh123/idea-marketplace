@@ -127,9 +127,9 @@ against the code in this repository. It deliberately does not claim more.
 - Creator must still publish the wrapped key after payment; a creator who
   disappears before publishing blocks document delivery (threshold/KMS
   key-release remains roadmap, not implemented).
-- Ciphertext package v3 (no keys inside) uploads to IPFS via Pinata when
-  `LIGHTHOUSE_API_KEY` is configured on the deployment; without it, listings fall
-  back to the seller's local vault, labelled in the UI. A single pinning
+- Ciphertext package v3 (no keys inside) uploads to IPFS via Pinata,
+  configured on production since 21/12/2026; the seller's local vault is
+  only a labelled fallback if the provider is unreachable. A single pinning
   account is a durability single point of failure until dual-pinning ships.
 - Settlement currency on testnet is tBNB at a fixed weiPerCent conversion,
   not a market FX rate; stablecoin settlement is roadmap.

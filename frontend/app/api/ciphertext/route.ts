@@ -1,4 +1,5 @@
-// Ciphertext package upload -> IPFS (Lighthouse primary, Pinata fallback),
+// Ciphertext package upload -> IPFS (Pinata configured on production;
+// Lighthouse supported as a second provider),
 // server-side only.
 //
 // Security model:
@@ -28,9 +29,12 @@ function rateLimited(address: string): boolean {
   return list.length > 20; // 20 uploads/hour/wallet
 }
 
+const lighthouseKey = () => process.env.LIGHTHOUSE_API_KEY?.trim() || undefined;
+const pinataJwt = () => process.env.PINATA_JWT?.trim() || undefined;
+
 function provider() {
-  if (process.env.LIGHTHOUSE_API_KEY) return "lighthouse-ipfs";
-  if (process.env.PINATA_JWT) return "pinata-ipfs";
+  if (lighthouseKey()) return "lighthouse-ipfs";
+  if (pinataJwt()) return "pinata-ipfs";
   return null;
 }
 
@@ -69,14 +73,17 @@ export async function POST(req: Request) {
     return Response.json({ error: "rate-limited" }, { status: 429 });
 
   // Lighthouse (primary): Kubo-compatible /api/v0/add, Bearer API key.
-  const lhKey = process.env.LIGHTHOUSE_API_KEY;
+  const lhKey = lighthouseKey();
   if (lhKey) {
     const form = new FormData();
     form.append("file", new Blob([body], { type: "application/json" }), `idea-ciphertext-${pkg.contentHash}.json`);
-    const res = await fetch(
-      "https://upload.lighthouse.storage/api/v0/add?cid-version=1&raw-leaves=true&pin=true",
-      { method: "POST", headers: { Authorization: `Bearer ${lhKey}` }, body: form },
-    );
+    let res: Response;
+    try {
+      res = await fetch(
+        "https://upload.lighthouse.storage/api/v0/add?cid-version=1&raw-leaves=true&pin=true",
+        { method: "POST", headers: { Authorization: `Bearer ${lhKey}` }, body: form },
+      );
+    } catch { return Response.json({ error: "pin-failed", detail: "provider-unreachable" }, { status: 502 }); }
     if (!res.ok) return Response.json({ error: "pin-failed", status: res.status }, { status: 502 });
     const text = await res.text();
     let cid: string | undefined;
@@ -86,7 +93,7 @@ export async function POST(req: Request) {
   }
 
   // Pinata (fallback).
-  const jwt = process.env.PINATA_JWT as string;
+  const jwt = pinataJwt() as string;
   const apiBase = process.env.PINATA_API_URL ?? "https://api.pinata.cloud";
   const form = new FormData();
   form.append("file", new Blob([body], { type: "application/json" }), `idea-ciphertext-${pkg.contentHash}.json`);
@@ -96,12 +103,18 @@ export async function POST(req: Request) {
   }));
   form.append("pinataOptions", JSON.stringify({ cidVersion: 1 }));
 
-  const res = await fetch(`${apiBase}/pinning/pinFileToIPFS`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${jwt}` },
-    body: form,
-  });
-  if (!res.ok) return Response.json({ error: "pin-failed", status: res.status }, { status: 502 });
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase}/pinning/pinFileToIPFS`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${jwt}` },
+      body: form,
+    });
+  } catch { return Response.json({ error: "pin-failed", detail: "provider-unreachable" }, { status: 502 }); }
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200);
+    return Response.json({ error: "pin-failed", status: res.status, detail }, { status: 502 });
+  }
   const data = (await res.json()) as { IpfsHash?: string };
   if (!data.IpfsHash) return Response.json({ error: "pin-failed" }, { status: 502 });
   return Response.json({ uri: `ipfs://${data.IpfsHash}`, cid: data.IpfsHash, provider: "pinata-ipfs" });

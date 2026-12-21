@@ -48,10 +48,10 @@ testnet receipts do not meter HCU.
 1. **IPFS ciphertext storage** — code live: ciphertext package v3 (no keys
    inside, upload API rejects key material), wallet-signed uploads via
    `POST /api/ciphertext`, retrieval by on-chain `ipfs://` URI.
-   Production pinning switches on when the server-only `LIGHTHOUSE_API_KEY` is
-   configured on the deployment; until then packages fall back to the
-   seller's local vault, labelled in the UI. Check:
-   `GET /api/ciphertext` → `{"configured":true,"provider":"lighthouse-ipfs"}`.
+   Production pinning is live on Pinata (configured 21/12/2026, server-only
+   `PINATA_JWT`; Lighthouse supported as a second provider); the seller's
+   local vault remains only as a labelled fallback. Check:
+   `GET /api/ciphertext` → `{"configured":true,"provider":"pinata-ipfs"}`.
    Dual-pin (second provider/Filecoin) follows so one pinning account is
    not a durability single point of failure.
 2. **Confidential-stablecoin settlement (v3)** — migrate escrow from tBNB
