@@ -12,6 +12,7 @@ import CategoryArt, { CategoryIcon, categoryArt } from "@/components/CategoryArt
 import { SellerAvatar, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import MediaUploader from "@/components/MediaUploader";
+import AuthButton from "@/components/AuthButton";
 import { MAX_TOTAL_STORED, formatBytes, totalStored, type Attachment } from "@/lib/attachments";
 import { buildPublicMetadata, storePublicMetadata, withPublicPointer } from "@/lib/publicMetadata";
 
@@ -84,6 +85,8 @@ export default function Submit() {
   const [publishPublic, setPublishPublic] = useState(false);
   const [publicKeywords, setPublicKeywords] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const formRef = useRef<HTMLElement | null>(null);
   const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string }; publishPublic?: boolean; publicKeywords?: string }>(null);
   const draftLoaded = useRef(false);
   const DRAFT_KEY = "idea-submit-draft-v1";
@@ -132,21 +135,30 @@ export default function Submit() {
   const art = categoryArt(category ?? 0);
   const hook = (values.hook ?? "").trim();
 
+  const scrollToForm = () => requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  const focusField = (k: FieldKey) => requestAnimationFrame(() => {
+    const el = document.getElementById(`submit-field-${k}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    (el as HTMLElement | null)?.focus({ preventScroll: true });
+  });
   function goNext() {
     if (step === 0 && category === null) {
       setAttempted(true);
       setStatus({ key: "submit.categoryMissing" });
+      requestAnimationFrame(() => document.getElementById("submit-category")?.scrollIntoView({ behavior: "smooth", block: "center" }));
       return;
     }
     const bad = invalidIn(step);
     if (bad.length) {
       setAttempted(true);
       setStatus({ key: "submit.stepIncomplete", missingLabels: bad.map(fieldLabel) });
+      focusField(bad[0]);
       return;
     }
     setAttempted(false);
     setStatus(null);
     setStep(Math.min(STEPS.length - 1, step + 1));
+    scrollToForm();
   }
 
   const publicPreview = category === null ? null : buildPublicMetadata({
@@ -270,6 +282,7 @@ export default function Submit() {
           <select
             value={v}
             onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+            id={`submit-field-${k}`}
             aria-label={t("submit.selectRightsAria")}
             className="input mt-2"
           >
@@ -282,6 +295,7 @@ export default function Submit() {
           <input
             value={v}
             onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+            id={`submit-field-${k}`}
             aria-invalid={showError}
             className={`input mt-2 ${showError ? "!border-rose2/70" : ""}`}
           />
@@ -291,10 +305,12 @@ export default function Submit() {
             value={v}
             onChange={(e) => setValues({ ...values, [k]: e.target.value })}
             placeholder={k === "hook" ? t("submit.hookPlaceholder") : ""}
+            id={`submit-field-${k}`}
             aria-invalid={showError}
             className={`input mt-2 resize-y leading-relaxed ${showError ? "!border-rose2/70" : ""}`}
           />
         )}
+        {showError && <span className="mt-1.5 block text-[12px] font-semibold text-rose2">{t("submit.fieldTooShort", { min: f.min })}</span>}
       </label>
     );
   };
@@ -307,15 +323,15 @@ export default function Submit() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 shadow-card sm:px-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-5 shadow-card sm:px-8 sm:py-9">
         <div className="grid-pattern absolute inset-0" />
         <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-mint/20 blur-3xl" />
         <div className="relative">
           <span className="chip chip-on font-bold uppercase tracking-widest">{t("submit.kicker")}</span>
-          <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-5xl">{t("submit.title")}</h1>
-          <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">{t("submit.subtitle")}</p>
-          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-slate-400">{t("submit.docNote")}</p>
-          <div className="mt-6 max-w-2xl">
+          <h1 className="mt-3 text-2xl font-extrabold text-white sm:mt-4 sm:text-5xl">{t("submit.title")}</h1>
+          <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:mt-3 sm:line-clamp-none sm:text-base">{t("submit.subtitle")}</p>
+          <p className="mt-2 hidden max-w-2xl text-[13px] leading-relaxed text-slate-400 sm:block">{t("submit.docNote")}</p>
+          <div className="mt-4 max-w-2xl sm:mt-6">
             <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
               <span className="text-slate-400">{t("submit.completeness")}</span>
               <span className="text-white">{t("submit.fieldsProgress", { filled, total: TOTAL_FIELDS, progress })}</span>
@@ -326,6 +342,13 @@ export default function Submit() {
           </div>
         </div>
       </section>
+
+      {!isConnected && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-400/[.07] px-4 py-3" role="alert">
+          <p className="min-w-0 flex-1 text-sm font-semibold text-amber-200">{t("submit.walletWarn")}</p>
+          <AuthButton />
+        </div>
+      )}
 
       {pendingDraft && (
         <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4" role="status">
@@ -340,13 +363,13 @@ export default function Submit() {
       )}
 
       {/* stepper */}
-      <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label={t("submit.stepsAria")}>
+      <ol className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 sm:mt-6 lg:grid lg:grid-cols-5 lg:overflow-visible" aria-label={t("submit.stepsAria")}>
         {STEPS.map((s, i) => {
           const done = i === 0 ? category !== null && invalidIn(0).length === 0 : i < 4 ? invalidIn(i).length === 0 : pricesValid && allInvalid.length === 0 && category !== null;
           const on = step === i;
           return (
-            <li key={s.nameKey}>
-              <button onClick={() => { setStep(i); setAttempted(false); }} aria-current={on ? "step" : undefined}
+            <li key={s.nameKey} className="w-[168px] shrink-0 snap-start lg:w-auto">
+              <button onClick={() => { setStep(i); setAttempted(false); scrollToForm(); }} aria-current={on ? "step" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-2xl border px-3 py-3 text-left sm:gap-3 sm:px-4 transition duration-300 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "glass hover:border-accent/40"}`}>
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9 ${done ? "bg-mint/20 text-mint" : on ? "bg-accent text-white" : "bg-white/[.06] text-slate-400"}`}>
                   {done ? "✓" : i + 1}
@@ -367,21 +390,21 @@ export default function Submit() {
 
       <div className="mt-6 grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* ------- form column ------- */}
-        <section className="glass rounded-2xl p-5 shadow-card sm:p-7">
+        <section ref={formRef} className="glass scroll-mt-24 rounded-2xl p-5 pb-24 shadow-card sm:p-7 lg:pb-7">
           {step < 4 && (
             <div className="anim-rise" key={step}>
               <h2 className="text-lg font-extrabold text-white">{t(STEPS[step].nameKey)}</h2>
               <p className="mt-1 text-sm text-slate-400">{t(STEPS[step].subKey)}</p>
               {step === 0 && (
                 <>
-                  <h3 className="mt-5 text-sm font-bold text-slate-100">{t("submit.categoryLabel")}</h3>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("submit.categoryAria")}>
+                  <h3 id="submit-category" className="mt-5 scroll-mt-32 text-sm font-bold text-slate-100">{t("submit.categoryLabel")}</h3>
+                  <div className="mt-2.5 flex snap-x gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible" role="radiogroup" aria-label={t("submit.categoryAria")}>
                     {CATEGORIES.map((c, i) => {
                       const a = categoryArt(i);
                       const on = category === i;
                       return (
                         <button key={c} role="radio" aria-checked={on} onClick={() => setCategory(i)}
-                          className={`relative overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
+                          className={`relative w-[132px] shrink-0 snap-start overflow-hidden rounded-2xl border p-3 text-left sm:w-auto transition duration-200 hover:-translate-y-0.5 ${on ? "border-accent/80 bg-accent/[.14]" : "border-white/[.08] bg-white/[.03] hover:border-accent/40"}`}>
                           <span style={{ color: a.to }}><CategoryIcon index={i} className="h-6 w-6" /></span>
                           <span className="mt-2 block text-[13px] font-bold leading-snug text-slate-100">{categoryName(i, lang)}</span>
                           {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-white">✓</span>}
@@ -414,8 +437,20 @@ export default function Submit() {
                       <span className="shrink-0 text-xs font-bold text-slate-500">tBNB</span>
                     </span>
                     <span className="mt-1 block text-[11px] text-slate-500">{sub}</span>
+                    <span className="mt-1 block text-[11px] font-semibold text-slate-400">≈ ${((parseFloat(prices[k]) || 0) * 600).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                   </label>
                 ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-[12px] font-bold text-slate-400">{t("submit.pricePresets")}:</span>
+                {([
+                  ["submit.priceStarter", { l1: "0.001", l2: "0.01", full: "0.1" }],
+                  ["submit.priceStandard", { l1: "0.01", l2: "0.05", full: "0.5" }],
+                  ["submit.pricePremium", { l1: "0.05", l2: "0.25", full: "2" }],
+                ] as const).map(([labelKey, preset]) => (
+                  <button key={labelKey} type="button" onClick={() => setPrices({ ...preset })} className="rounded-full border border-white/12 bg-white/[.04] px-3 py-1.5 text-[12px] font-bold text-slate-200 transition hover:border-accent/60 hover:text-white">{t(labelKey)}</button>
+                ))}
+                <span className="text-[11px] text-slate-500">{t("submit.priceUsdNote")}</span>
               </div>
               {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t("submit.pricesInvalid")}</p>}
 
@@ -533,7 +568,7 @@ export default function Submit() {
           {status && <p className="mt-5 break-all rounded-xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{"raw" in status ? status.raw : t(status.key, { ...status.vars, ...(status.missingLabels ? { fields: status.missingLabels.join(", ") } : {}) })}</p>}
 
           <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[.07] pt-5">
-            <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost px-5 py-2.5 text-sm">{t("submit.back")}</button>
+            <button onClick={() => { setStep(Math.max(0, step - 1)); scrollToForm(); }} disabled={step === 0} className="btn-ghost px-5 py-2.5 text-sm">{t("submit.back")}</button>
             <span className="flex flex-wrap items-center justify-center gap-2">
               <button onClick={() => saveDraft(false)} className="btn-ghost px-4 py-2 text-[13px]">{t("submit.saveDraft")}</button>
               {draftSavedAt && <span className="text-[11px] text-slate-500">{t("submit.draftAuto", { time: new Date(draftSavedAt).toLocaleTimeString() })}</span>}
@@ -543,13 +578,22 @@ export default function Submit() {
               ? <button onClick={goNext} className="btn-primary px-5 py-2.5 text-sm">{t("submit.continue")}</button>
               : <span className="text-xs font-semibold text-slate-500">{t("submit.finalStep")}</span>}
           </div>
+          <div className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 rounded-2xl border border-white/12 bg-[#111827]/95 p-2 shadow-card backdrop-blur lg:hidden">
+            <button onClick={() => { setStep(Math.max(0, step - 1)); scrollToForm(); }} disabled={step === 0} className="btn-ghost px-4 py-2.5 text-sm disabled:opacity-40">{t("submit.back")}</button>
+            <button onClick={() => saveDraft(false)} className="btn-ghost flex-1 px-3 py-2.5 text-[13px]">{t("submit.saveDraft")}</button>
+            {step < 4
+              ? <button onClick={goNext} className="btn-primary flex-1 px-4 py-2.5 text-sm">{t("submit.continue")}</button>
+              : <span className="flex-1 text-center text-xs font-semibold text-slate-400">{t("submit.finalStep")}</span>}
+          </div>
         </section>
 
         {/* ------- live preview ------- */}
-        <aside className="lg:sticky lg:top-32" aria-label={t("submit.previewAria")}>
-          <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-slate-400">
+        <aside className="order-first lg:order-none lg:sticky lg:top-32" aria-label={t("submit.previewAria")}>
+          <button type="button" onClick={() => setPreviewOpen(!previewOpen)} aria-expanded={previewOpen} className="mb-3 flex w-full items-center gap-2 text-left text-xs font-bold uppercase tracking-[.2em] text-slate-400 lg:pointer-events-none">
             <span className="anim-pulse-ring h-2 w-2 rounded-full bg-mint" /> {t("submit.previewTitle")}
-          </p>
+            <span className="ml-auto lg:hidden">{previewOpen ? "▴" : "▾"}</span>
+          </button>
+          <div className={previewOpen ? "block" : "hidden lg:block"}>
           <article className="group glass overflow-hidden rounded-3xl shadow-card">
             <div className="relative">
               <CategoryArt index={category ?? 0} seed={7} showCategory={false} className="h-40 w-full" />
@@ -624,6 +668,7 @@ export default function Submit() {
             </ul>
             <h3 className="mt-5 text-sm font-extrabold text-white">{t("submit.licensingTitle")}</h3>
             <p className="mt-2">{t("submit.licensingBody")}</p>
+          </div>
           </div>
         </aside>
       </div>
