@@ -86,7 +86,7 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
   // online, no key-delivery wait. Pure seed/scale listings have no content
   // to reveal and legacy real V2 listings need seller key delivery, so
   // those stay disabled; new real listings are V3 (FHE-escrowed keys).
-  const purchasable = Boolean(demo);
+  const purchasable = Boolean(demo || seedListing);
 
   async function waitReceipt(hash: `0x${string}`) {
     const deadline = Date.now() + 180_000;
@@ -561,6 +561,18 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
             </p>
             {status && <p className="mt-3 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
           </section>
+
+          {seedListing && !demo && myLevel >= 1 && (
+            <section className="glass mt-5 rounded-2xl border border-mint/25 p-5 sm:p-6" aria-label={t("keys.unlockedTitle", { level: myLevel })}>
+              <h2 className="font-extrabold text-emerald-200">✓ {t("keys.unlockedTitle", { level: myLevel })}</h2>
+              <div className="mt-3 space-y-2 break-all text-sm leading-relaxed text-slate-200">
+                <p><strong className="text-white">{categoryName(idea.category, lang)} · #{id}</strong></p>
+                <p>{t("detail.proofSeller")}: <span className="font-mono">{idea.creator}</span></p>
+                {myLevel >= 2 && <><p>{t("detail.proofContentHash")}: <span className="font-mono">{idea.contentHash}</span></p><p>{t("detail.proofHookHash")}: <span className="font-mono">{idea.hookHash}</span></p></>}
+                {myLevel >= 3 && <p>{t("detail.proofCiphertextUri")}: <span className="font-mono">{idea.ciphertextURI}</span></p>}
+              </div>
+            </section>
+          )}
 
           {demo && myLevel >= 1 && (
             <section className="glass mt-5 rounded-2xl border border-mint/25 p-5 sm:p-6" aria-label={t("keys.unlockedTitle", { level: myLevel })}>

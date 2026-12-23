@@ -65,7 +65,8 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
     return () => { alive = false; clearInterval(id); };
   }, [seed, ideaId, myLevel, isSeller, address, publicClient]);
 
-  if (!seed && !isSeller && myLevel === 0) return null;
+  if (seed) return null;
+  if (!isSeller && myLevel === 0) return null;
 
   async function copyRequest() {
     try { await navigator.clipboard.writeText(requestCode); setCopied(true); setTimeout(() => setCopied(false), 2000); }
