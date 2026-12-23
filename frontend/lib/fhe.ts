@@ -82,3 +82,27 @@ export async function userDecryptHandles(
   );
   return handles.map((h) => BigInt(res[h] as bigint));
 }
+
+/** Encrypt the 3 per-level AES-256 keys as 12 euint64 chunks in ONE bundle
+ *  for the V3 contract + seller (single inputProof), mirroring the E2E
+ *  script. Keys stay client-side; only FHE ciphertext goes on-chain. */
+export async function encryptKeyChunks(
+  keysB64: [string, string, string], contractAddress: `0x${string}`, userAddress: `0x${string}`,
+) {
+  const chunks: bigint[] = [];
+  for (const k of keysB64) {
+    const raw = Uint8Array.from(atob(k), (c) => c.charCodeAt(0));
+    if (raw.length !== 32) throw new Error("key must be 32 bytes");
+    for (let i = 0; i < 4; i++) {
+      let v = 0n;
+      for (let j = 0; j < 8; j++) v = (v << 8n) | BigInt(raw[i * 8 + j]);
+      chunks.push(v);
+    }
+  }
+  const sdk = await sdkFor(userAddress);
+  const result = await sdk.encrypt({
+    values: chunks.map((value) => ({ value, type: "euint64" as const })),
+    contractAddress, userAddress,
+  });
+  return { encryptedValues: result.encryptedValues as `0x${string}`[], inputProof: result.inputProof };
+}

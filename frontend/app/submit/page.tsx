@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
 import { useWalletSign, useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { saveSellerKeys, storeCiphertextPackage, type SealedPackageV3 } from "@/lib/keystore";
-import { formatEther, parseEther } from "viem";
+import { formatEther, keccak256, parseEther, parseUnits } from "viem";
+import { encryptKeyChunks } from "@/lib/fhe";
 import { CATEGORIES, categoryName } from "@/lib/categories";
-import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
+import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, registryAbi, v3Abi } from "@/lib/contracts";
 import { encryptDocument, hookHash } from "@/lib/crypto";
 import CategoryArt, { CategoryIcon, categoryArt } from "@/components/CategoryArt";
 import { SellerAvatar, shortAddr } from "@/components/ui";
@@ -84,6 +85,7 @@ export default function Submit() {
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [images, setImages] = useState<Attachment[]>([]);
   const [publishPublic, setPublishPublic] = useState(false);
+  const [settleV3, setSettleV3] = useState(true);
   const [publicKeywords, setPublicKeywords] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -130,9 +132,9 @@ export default function Submit() {
   const progress = Math.round((filled / TOTAL_FIELDS) * 100);
   const pricesValid = useMemo(() => {
     try {
-      return [prices.l1, prices.l2, prices.full].every((p) => p.trim() !== "" && parseEther(p) > 0n);
+      return [prices.l1, prices.l2, prices.full].every((p) => p.trim() !== "" && parseEther(p) > 0n && (!settleV3 || parseUnits(p, 6) > 0n));
     } catch { return false; }
-  }, [prices]);
+  }, [prices, settleV3]);
   const art = categoryArt(category ?? 0);
   const hook = (values.hook ?? "").trim();
 
@@ -184,7 +186,7 @@ export default function Submit() {
       }
       if (category === null) { setStep(0); setStatus({ key: "submit.categoryMissing" }); return; }
       if (!pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
-      if (listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
+      if (!settleV3 && listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
       // Sealed document: all 19 fields, structured + readable.
       const profile: Record<string, string> = { category: CATEGORIES[category] };
       for (const f of FIELDS) profile[f.key] = (values[f.key] ?? "").trim();
@@ -249,12 +251,31 @@ export default function Submit() {
         return;
       }
       setPhase(2);
-      setStatus({ key: "submit.statusListing" });
-      const hash = await writeContractAsync({
-        address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "listIdea",
-        args: [enc.contentHash, hookHash(values.hook ?? ""), uri, category, parseEther(prices.l1), parseEther(prices.l2), parseEther(prices.full)],
-        value: listingFee,
-      });
+      let hash: `0x${string}`;
+      if (settleV3) {
+        // V3: FHE-escrow the 3 level keys at listing (dummy keys for tiers
+        // without media, uniform deposit per contract design).
+        setStatus({ key: "submit.statusEncryptingKeys" });
+        const dummy = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+        const levelKeys: [string, string, string] = [enc.keyB64, l2Bundle?.keyB64 ?? dummy(), l3Bundle?.keyB64 ?? dummy()];
+        const commitments = levelKeys.map((k) =>
+          keccak256(Uint8Array.from(atob(k), (c) => c.charCodeAt(0)))) as [`0x${string}`, `0x${string}`, `0x${string}`];
+        const encKeys = await encryptKeyChunks(levelKeys, V3_ADDRESS, address!);
+        setStatus({ key: "submit.statusListing" });
+        hash = await writeContractAsync({
+          address: V3_ADDRESS, abi: v3Abi, functionName: "listIdea",
+          args: [enc.contentHash, hookHash(values.hook ?? ""), uri, category,
+            [parseUnits(prices.l1, 6), parseUnits(prices.l2, 6), parseUnits(prices.full, 6)],
+            commitments, encKeys.encryptedValues as [`0x${string}`, ...`0x${string}`[]] as never, encKeys.inputProof],
+        });
+      } else {
+        setStatus({ key: "submit.statusListing" });
+        hash = await writeContractAsync({
+          address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "listIdea",
+          args: [enc.contentHash, hookHash(values.hook ?? ""), uri, category, parseEther(prices.l1), parseEther(prices.l2), parseEther(prices.full)],
+          value: listingFee,
+        });
+      }
       setPhase(3);
       setStatus({ key: "submit.statusListed", vars: { hash } });
       try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
@@ -423,7 +444,17 @@ export default function Submit() {
           {step === 4 && (
             <div className="anim-rise">
               <h2 className="text-lg font-extrabold text-white">{t("submit.step4Title")}</h2>
-              <p className="mt-1 text-sm text-slate-400">{t("submit.step4Sub")}</p>
+              <p className="mt-1 text-sm text-slate-400">{t(settleV3 ? "submit.step4SubV3" : "submit.step4Sub")}</p>
+              <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.settleTitle")}</h3>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("submit.settleTitle")}>
+                {([[true, "submit.settleV3", "submit.settleV3Sub"], [false, "submit.settleV2", "submit.settleV2Sub"]] as const).map(([v, lk, sk]) => (
+                  <button key={lk} type="button" role="radio" aria-checked={settleV3 === v} onClick={() => setSettleV3(v)}
+                    className={`rounded-2xl border p-4 text-left transition ${settleV3 === v ? "border-accent/80 bg-accent/[.14]" : "border-white/[.09] bg-ink/50 hover:border-accent/40"}`}>
+                    <span className="block text-sm font-extrabold text-white">{t(lk)}</span>
+                    <span className="mt-1 block text-[12.5px] leading-relaxed text-slate-400">{t(sk)}</span>
+                  </button>
+                ))}
+              </div>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 {([
                   ["l1", t("submit.priceL1Label"), t("submit.priceL1Sub")],
@@ -433,9 +464,9 @@ export default function Submit() {
                   <label key={k} className="block rounded-2xl border border-white/[.09] bg-ink/50 p-4 transition focus-within:border-accent/60">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</span>
                     <span className="mt-2 flex items-baseline gap-1.5">
-                      <input value={prices[k]} placeholder={k === "l1" ? "0.001" : k === "l2" ? "0.01" : "0.5"} onChange={(e) => setPrices({ ...prices, [k]: e.target.value })} inputMode="decimal"
+                      <input value={prices[k]} placeholder={settleV3 ? (k === "l1" ? "1" : k === "l2" ? "5" : "25") : (k === "l1" ? "0.001" : k === "l2" ? "0.01" : "0.5")} onChange={(e) => setPrices({ ...prices, [k]: e.target.value })} inputMode="decimal"
                         className="w-full min-w-0 bg-transparent text-xl font-extrabold text-white outline-none" aria-label={t("submit.priceAria", { label })} />
-                      <span className="shrink-0 text-xs font-bold text-slate-500">tBNB</span>
+                      <span className="shrink-0 text-xs font-bold text-slate-500">{settleV3 ? "cUSDC" : "tBNB"}</span>
                     </span>
                     <span className="mt-1 block text-[12.5px] text-slate-500">{sub}</span>
                   </label>
@@ -443,16 +474,20 @@ export default function Submit() {
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-[12.5px] font-bold text-slate-400">{t("submit.pricePresets")}:</span>
-                {([
+                {(settleV3 ? ([
+                  ["submit.priceStarter", { l1: "1", l2: "5", full: "25" }],
+                  ["submit.priceStandard", { l1: "5", l2: "25", full: "100" }],
+                  ["submit.pricePremium", { l1: "25", l2: "100", full: "500" }],
+                ] as const) : ([
                   ["submit.priceStarter", { l1: "0.001", l2: "0.01", full: "0.1" }],
                   ["submit.priceStandard", { l1: "0.01", l2: "0.05", full: "0.5" }],
                   ["submit.pricePremium", { l1: "0.05", l2: "0.25", full: "2" }],
-                ] as const).map(([labelKey, preset]) => (
+                ] as const)).map(([labelKey, preset]) => (
                   <button key={labelKey} type="button" onClick={() => setPrices({ ...preset })} className="rounded-full border border-white/12 bg-white/[.04] px-3 py-1.5 text-[12.5px] font-bold text-slate-200 transition hover:border-accent/60 hover:text-white">{t(labelKey)}</button>
                 ))}
-                <span className="text-[12.5px] text-slate-500">{t("submit.priceUsdNote")}</span>
+                <span className="text-[12.5px] text-slate-500">{t(settleV3 ? "submit.priceNoteV3" : "submit.priceUsdNote")}</span>
               </div>
-              {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t("submit.pricesInvalid")}</p>}
+              {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t(settleV3 ? "submit.pricesInvalidV3" : "submit.pricesInvalid")}</p>}
 
               {/* full 19-field preview */}
               <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.previewFieldsTitle")}</h3>
@@ -534,7 +569,7 @@ export default function Submit() {
 
               <dl className="mt-5 space-y-2 rounded-2xl border border-white/[.08] bg-ink/50 px-4 py-3.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.feeLabel")}</dt>
-                  <dd className="font-mono font-bold text-white">{listingFee !== undefined ? `${formatEther(listingFee)} tBNB` : t("submit.feeLoading")}</dd></div>
+                  <dd className="font-mono font-bold text-white">{settleV3 ? t("submit.feeNoneV3") : listingFee !== undefined ? `${formatEther(listingFee)} tBNB` : t("submit.feeLoading")}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.encryptionLabel")}</dt><dd className="font-semibold text-white">{t("submit.encryptionValue")}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.onchainLabel")}</dt><dd className="font-semibold text-white">{t("submit.onchainValue")}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-slate-400">{t("submit.sealedLabel")}</dt><dd className="font-semibold text-mint">{t("submit.sealedValue")}</dd></div>
