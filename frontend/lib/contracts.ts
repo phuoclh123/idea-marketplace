@@ -79,7 +79,7 @@ export const auctionAbi = [
 
 // --- V3 confidential settlement (parallel to v2, deployed 23/12/2026) ---
 // IdeaMarketplaceV3: cUSDC (ERC-7984) escrow unlock + FHE-escrowed keys.
-// v2 registry/auction/evidence are untouched; auction settlement stays tBNB.
+// v2 registry/auction/evidence are untouched; auction V3 (below) settles in cUSDC.
 export const V3_ADDRESS = (process.env.NEXT_PUBLIC_V3_ADDRESS ??
   "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709") as `0x${string}`;
 export const CUSDC_ADDRESS = "0xbD875FBC6048461f703691793049Da082CeF9e78" as const;
@@ -142,4 +142,41 @@ export const usdcMockAbi = [
     inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "function", name: "allowance", stateMutability: "view",
     inputs: [{ name: "owner", type: "address" }, { name: "spender", type: "address" }], outputs: [{ type: "uint256" }] },
+] as const;
+
+// --- Auction V3: sealed bids + cUSDC collateral/settlement (23/12/2026) ---
+// ConfidentialAuctionV3 runs parallel to the v2 tBNB auction; v2 evidence
+// (87 ideas / 100 auctions / Auction #100) is untouched. The winning amount
+// is never made publicly decryptable — only winner index, meets-reserve and
+// paid-enough booleans are revealed.
+export const AUCTION_V3_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_V3_ADDRESS ??
+  "0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181") as `0x${string}`;
+
+export const auctionV3Abi = [
+  { type: "function", name: "nextAuctionId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "hasBid", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "collateralClaimed", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "accessLevel", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "keyChunk", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "uint8" }, { type: "uint8" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "getAuction", stateMutability: "view", inputs: [{ type: "uint256" }],
+    outputs: [
+      { name: "seller", type: "address" }, { name: "contentHash", type: "bytes32" },
+      { name: "ciphertextURI", type: "string" }, { name: "category", type: "uint8" },
+      { name: "reserve", type: "uint64" }, { name: "collateral", type: "uint64" },
+      { name: "endTime", type: "uint64" }, { name: "settleDeadline", type: "uint64" },
+      { name: "state", type: "uint8" }, { name: "winner", type: "address" },
+      { name: "bidderCount", type: "uint256" }, { name: "keyCommitments", type: "bytes32[3]" },
+    ] },
+  { type: "function", name: "revealHandles", stateMutability: "view", inputs: [{ type: "uint256" }],
+    outputs: [{ type: "bytes32" }, { type: "bytes32" }, { type: "bytes32" }, { type: "bytes32" }] },
+  { type: "function", name: "placeBid", stateMutability: "nonpayable",
+    inputs: [{ type: "uint256" }, { type: "bytes32" }, { type: "bytes32" }, { type: "bytes" }], outputs: [] },
+  { type: "function", name: "closeAuction", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "revealClose", stateMutability: "nonpayable",
+    inputs: [{ type: "uint256" }, { type: "bytes" }, { type: "bytes" }], outputs: [] },
+  { type: "function", name: "settle", stateMutability: "nonpayable",
+    inputs: [{ type: "uint256" }, { type: "bytes32" }, { type: "bytes" }], outputs: [] },
+  { type: "function", name: "finalizeSettlement", stateMutability: "nonpayable",
+    inputs: [{ type: "uint256" }, { type: "bytes" }, { type: "bytes" }], outputs: [] },
+  { type: "function", name: "refundCollateral", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
 ] as const;

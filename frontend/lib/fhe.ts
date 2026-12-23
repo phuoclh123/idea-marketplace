@@ -106,3 +106,30 @@ export async function encryptKeyChunks(
   });
   return { encryptedValues: result.encryptedValues as `0x${string}`[], inputProof: result.inputProof };
 }
+
+/** Encrypt two euint64 values in one bundle (auction v3 bid + collateral). */
+export async function encryptUint64PairFor(
+  a: bigint, b: bigint, contractAddress: `0x${string}`, userAddress: `0x${string}`,
+) {
+  const sdk = await sdkFor(userAddress);
+  const result = await sdk.encrypt({
+    values: [{ value: a, type: "euint64" }, { value: b, type: "euint64" }],
+    contractAddress, userAddress,
+  });
+  return {
+    encryptedValues: result.encryptedValues as `0x${string}`[],
+    inputProof: result.inputProof,
+  };
+}
+
+/** KMS public decryption of several handles in one proof (auction v3
+ *  winner index + meets-reserve), args ready for FHE.checkSignatures. */
+export async function publicDecryptProofMulti(handles: `0x${string}`[], userAddress: `0x${string}`) {
+  const sdk = await sdkFor(userAddress);
+  const reveal = await sdk.decryption.decryptPublicValues(handles);
+  return {
+    clearValues: reveal.clearValues,
+    abiEncodedCleartexts: reveal.abiEncodedClearValues,
+    decryptionProof: reveal.decryptionProof,
+  };
+}

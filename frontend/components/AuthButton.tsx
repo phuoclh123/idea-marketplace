@@ -107,7 +107,7 @@ function loadProfile(profileKey: string): Profile {
  *  Addresses verified on-chain 20/12/2026: cUSDCMock name "Confidential
  *  USDC (Mock)", 6 decimals, rate 1, underlying USDCMock below; registry
  *  0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43. Real mint -> approve -> wrap
- *  flow; unlock/auction settlement still uses tBNB in this release. */
+ *  flow; V3 unlocks and sealed-bid auctions settle in cUSDC, legacy v2 listings use tBNB. */
 export const CUSDC_MOCK = "0xbD875FBC6048461f703691793049Da082CeF9e78" as const;
 export const USDC_MOCK = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as const;
 const erc20MintAbi = [

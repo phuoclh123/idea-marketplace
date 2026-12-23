@@ -6,6 +6,7 @@ import { Reveal } from "@/components/Motion";
 import PrivacyDiagram from "@/components/PrivacyDiagram";
 import MainnetReadiness from "@/components/MainnetReadiness";
 import V3Panel from "@/components/V3Panel";
+import V3AuctionPanel from "@/components/V3AuctionPanel";
 
 /** Judge tour (V2.5): 60 seconds, no wallet. Four steps over the real
  *  evidence run (idea #87, auction #100): problem, three sealed bids,
@@ -94,6 +95,9 @@ export default function Judge() {
         </Reveal>
         <Reveal className={card}>
           <V3Panel />
+        </Reveal>
+        <Reveal className={card}>
+          <V3AuctionPanel />
         </Reveal>
         <Reveal className={card}>
           <PrivacyDiagram compact />

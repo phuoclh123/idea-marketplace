@@ -1,0 +1,13 @@
+{
+  "chainId": 97,
+  "confidentialAuctionV3": "0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181",
+  "deployTx": "0x29d5fde68fc5b7ce0bdb3668a870f0f1076833cc215547add7c13528366d9d51",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "platform": "0x17530d230CD746CDfb190192D16CCB99dC90d939",
+  "feeBps": 500,
+  "holdbackBps": 2000,
+  "settleWindow": 86400,
+  "revealWindow": 3600,
+  "holdbackWindow": 604800,
+  "disputeWindow": 259200
+}

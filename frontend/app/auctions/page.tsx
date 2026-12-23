@@ -10,6 +10,7 @@ import { AUCTION_ADDRESS, CONTRACTS_DEPLOYED, auctionAbi } from "@/lib/contracts
 import { encryptBidCents } from "@/lib/fhe";
 import { EmptyState, ErrorState, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
+import V3AuctionPanel from "@/components/V3AuctionPanel";
 
 const trimNum = (v: string) => (v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v);
 
@@ -148,6 +149,10 @@ export default function Auctions() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="glass mt-6 rounded-2xl border border-[#6D5BF0]/40 p-5 shadow-card sm:p-7">
+        <V3AuctionPanel />
       </section>
 
       {!CONTRACTS_DEPLOYED ? (

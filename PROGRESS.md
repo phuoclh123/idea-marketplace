@@ -195,3 +195,23 @@ Script `frontend/scripts/settle-auction.mjs` (idempotent), ví phụ trợ lý q
 - Vá: escrow.settleAuction chỉ auction contract; settle KMS checkSignatures on-chain + bind wei = winningCents*weiPerCent (1e10); settle window 7 ngày, quá hạn cancelExpired slash collateral winner cho seller, loser refund; pull-payment fallback; wrapped-key publish on-chain; salted commitment + ECDH buyer wrapping + passphrase recovery (frontend crypto).
 - Test contract 8/8; seed 86 ideas / 99 auctions; evidence auction #99 bid $2,000/$5,000 FHE, close, KMS reveal 500000 cents winner index 1, settle 0x6f171f4d4b8bba3d32ddeec7401fb30d308848e76a53112592a28a33289032ed, refund loser/winner success, access winner = 3. Chi tiết docs/hardening-v2-evidence.json.
 - Giới hạn còn: creator vẫn phải publish wrapped key (threshold/KMS roadmap), tBNB fixed conversion chưa stablecoin, chưa dispute court, MetaMask máy Le/Safari/iOS chưa kiểm chứng, video pitch để sau theo Le.
+
+## 23/12/2026 — Kiểm tra recording workshop Zama 22/12 (09:00 VN, OFFICIAL)
+- StreamYard https://streamyard.com/watch/sFdpYScJDzcK : "Video unavailable — The host has removed the recording" (host đã gỡ recording), không replay/captions/chat.
+- Luma https://luma.com/zama-bnb-workshop : chỉ agenda, không link recording/transcript.
+- Gmail: không email Luma/Zama mới sau email cảm ơn 18:00 22/12 (không link recording); chưa gửi email tới developer@zama.org.
+- X @zama / YouTube Zama: không thấy recording/transcript chính thức buổi 22/12; chỉ bài giới thiệu trước buổi.
+- Kết luận: vẫn chưa có recording/transcript; 4 câu hỏi IDEA (settlement tBNB vs cUSDC, gắn cUSDC escrow, HCU/gas evidence, mainnet readiness) chưa có trả lời chính thức. Email xin recording + 4 câu hỏi soạn sẵn tại ~/workspace/proactivity/zama-workshop-replay-20261222/email-xin-recording-va-cau-hoi-zama.md — CHƯA gửi, chờ Le duyệt nguyên văn (Le quyết tối 22/12 chưa gửi, chờ kiểm tra sáng nay).
+
+## V3 listing + track record — 23/12/2026
+- Submit: toggle settlement V3 cUSDC (mặc định) / V2 tBNB; V3 listIdea thật với 12 FHE key chunks (doc/L2/L3, dummy key tier không media), giá cUSDC 6dp preset 1/5/25, không phí đăng; i18n 4 ngôn ngữ v32.
+- /track-record: 8 tx V3 E2E với block timestamp đọc từ RPC (deploy 2026-12-22 17:31 UTC → finalize 2026-12-23 01:07 UTC), ghi rõ testnet/team-run, không traction.
+- QA: tsc pass, frontend tests 40/40, build pass, screenshot desktop/mobile overflowX=0, step4 toggle kiểm chứng. Chưa test ký ví thật trên Submit V3 (cần ví Le/MetaMask).
+- Push commit 12438d1, live https://idea-marketplace-zama.vercel.app/track-record 200. CI .github/workflows/ci.yml đã tạo qua GitHub web 23/12 (commit 422e795); run đầu đỏ Contracts do xung đột phiên bản @fhevm/sdk, đã bump + push fix (commit a19da70), CI xanh cả Contracts + Frontend: https://github.com/phuoclh123/idea-marketplace/actions/runs/51230451894. Còn: Le thử ký MetaMask Submit V3 máy thật trước khi quay video.
+
+## Auction V3 cUSDC settlement — 23/12/2026
+- ConfidentialAuctionV3 `0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181` deploy BSC testnet tx `0x29d5fde68fc5b7ce0bdb3668a870f0f1076833cc215547add7c13528366d9d51`, song song v2, evidence cũ không đụng.
+- Cơ chế: bid kín + collateral cUSDC kéo ngay khi bid (bid chỉ tính khi collateral về đủ, kiểm tra đồng cấu — whale thiếu collateral không thắng/không phá phiên); đóng phiên chỉ lộ winner index + meets-reserve, giá thắng không bao giờ publicly decryptable; winner trả số tiền mã hoá, contract kiểm tra paid ≥ giá thắng đồng cấu, chia 95/5 + holdback 20%, hoàn tiền thừa/collateral, ACL cấp khoá seller offline; default slash collateral, trả thiếu hoàn đủ + retry, dưới reserve hoàn collateral.
+- E2E thật team-run: auction #1 reserve 10/collateral 2 cUSDC, 3 bid kín (team công bố 20/35/28 để kiểm chứng), winner bidder2, trả 40 mã hoá, finalize tx `0x9fd6da6711cede196946002455f1c8f080fe5f1687bf1f736bbb1de966914192`, state Holdback, access 3, khoá L3 khớp commitment, tài liệu IPFS giải mã đúng, loser bị ACL chặn, collateral hoàn đủ 3 người. Evidence `docs/v3-auction-e2e-evidence.json`, script `frontend/scripts/e2e-auction-v3-cusdc.mjs`.
+- Frontend: V3AuctionPanel trên /auctions + /judge + /evidence (bid/settle/refund thật bằng ví), chữ 4 ngôn ngữ v33, vá chữ cũ "đấu giá vẫn tBNB".
+- QA: contract 58/58 (thêm 6 test auction V3), frontend 40/40, tsc + production build pass. Chưa audit độc lập, chưa user thật — evidence team-run testnet, không phải traction.

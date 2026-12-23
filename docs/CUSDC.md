@@ -23,10 +23,13 @@ Verified on-chain 20/12/2026 against Zama's BSC-testnet deployment
 
 ## Settlement status (honest scope)
 
-Unlock and auction settlement still use tBNB in this release. Switching
-settlement to cUSDC safely requires a v3 contract migration, because the
-current `IdeaRegistry.escrowManager` is set-once: a new escrow cannot grant
-access on the existing registry. The v3 design is:
+Update 23/12/2026: v3 settlement is live in parallel — unlocks on
+IdeaMarketplaceV3 and sealed-bid auctions (collateral + settlement, winning
+amount never revealed) on ConfidentialAuctionV3 settle in cUSDC; legacy v2
+listings/auctions still use tBNB and their evidence is untouched. The v3
+migration was done as parallel contracts because the v2
+`IdeaRegistry.escrowManager` is set-once: a new escrow cannot grant access
+on the existing registry. The v3 design is:
 
 1. Buyer encrypts the unlock price and calls `setOperator(escrow, until)`.
 2. `unlockLevelConfidential` pulls the encrypted amount with
