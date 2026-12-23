@@ -4,7 +4,7 @@
 // openUnlock (encrypted amount) -> KMS public-decrypt -> finalizeUnlock
 // (ACL key grant, seller offline) -> user-decrypt key chunks + document.
 // Every step is a real BSC testnet transaction; nothing here is simulated.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccount, usePublicClient } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
 import { keccak256 } from "viem";
@@ -13,7 +13,7 @@ import { V3_ADDRESS, CUSDC_ADDRESS, USDC_MOCK_ADDRESS, v3Abi, cusdcAbi, usdcMock
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { encryptUint64For, publicDecryptProof, userDecryptHandles } from "@/lib/fhe";
 import { decryptDocument } from "@/lib/crypto";
-import { fetchCiphertextPackage, openMediaBundle, saveBuyerKeys } from "@/lib/keystore";
+import { fetchCiphertextPackage, loadBuyerKeys, openMediaBundle, saveBuyerKeys } from "@/lib/keystore";
 import { formatBytes, type Attachment } from "@/lib/attachments";
 
 const E2E_FINALIZE_TX = "0xe4f9dd6e68505b3e9b243a8f182b6ee16c995d4929ae05d11e2b287ee9e3c344";
@@ -47,6 +47,30 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
     } catch { /* RPC hiccup: panel still renders static evidence */ }
   }, [publicClient, address, IDEA_ID, onAccessChange]);
   useEffect(() => { refresh(); }, [refresh]);
+
+  // F5 / revisit: if this browser already holds the buyer keys from the
+  // purchase, reopen the document + media automatically — no extra click,
+  // no seller online. (First open on a new device still needs one wallet
+  // signature via the decrypt button to user-decrypt the FHE key chunks.)
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (autoOpened.current || !address || (access ?? 0) < 1 || doc) return;
+    const keys = loadBuyerKeys(`v3-${IDEA_ID.toString()}`);
+    if (!keys?.doc) return;
+    autoOpened.current = true;
+    (async () => {
+      try {
+        const idea = await publicClient!.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "getIdea", args: [IDEA_ID] });
+        const pkg = await fetchCiphertextPackage(idea.ciphertextURI);
+        if (!pkg) return;
+        setDoc(await decryptDocument(pkg.pkg.doc.ciphertextB64, pkg.pkg.doc.ivB64, keys.doc!));
+        const opened: Attachment[] = [];
+        if ((access ?? 0) >= 2 && keys.l2) opened.push(...await openMediaBundle(pkg.pkg.media.l2, keys.l2));
+        if ((access ?? 0) >= 3 && keys.l3) opened.push(...await openMediaBundle(pkg.pkg.media.l3, keys.l3));
+        setMedia(opened);
+      } catch { /* saved keys stale: manual decrypt button remains */ }
+    })();
+  }, [access, address, doc, publicClient, IDEA_ID]);
 
   async function waitReceipt(hash: `0x${string}`) {
     const deadline = Date.now() + 180_000;

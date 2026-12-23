@@ -1,7 +1,8 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract } from "wagmi";
+import { useAccount, usePublicClient, useReadContract } from "wagmi";
+import { bscTestnet } from "wagmi/chains";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { formatEther } from "viem";
 import { categoryName } from "@/lib/categories";
@@ -41,7 +42,8 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "getIdea", args: [ideaId],
     query: { enabled: CONTRACTS_DEPLOYED && idValid },
   });
-  const { data: level } = useReadContract({
+  const publicClient = usePublicClient({ chainId: bscTestnet.id });
+  const { data: level, refetch: refetchLevel } = useReadContract({
     address: REGISTRY_ADDRESS, abi: registryAbi, functionName: "accessLevel",
     args: [ideaId, address ?? ZERO],
     query: { enabled: CONTRACTS_DEPLOYED && idValid && isConnected },
@@ -78,10 +80,44 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
   }, [idea, demo, isV3, v3Idea]);
   const myLevel = level ?? 0;
   const seedListing = Boolean(idea && isSeedListing(idea.ciphertextURI));
+  // Demo listings (ids 1-6) carry readable demo content in the bundle, so
+  // payment can open it instantly: escrow records accessLevel on-chain and
+  // this page reveals by that level — F5 re-reads the chain, no seller
+  // online, no key-delivery wait. Pure seed/scale listings have no content
+  // to reveal and legacy real V2 listings need seller key delivery, so
+  // those stay disabled; new real listings are V3 (FHE-escrowed keys).
+  const purchasable = Boolean(demo);
 
-  async function buyFull() { setStatus(t(seedListing ? "keys.seedNotice" : "keys.legacyNotice")); }
+  async function waitReceipt(hash: `0x${string}`) {
+    const deadline = Date.now() + 180_000;
+    for (;;) {
+      try {
+        const r = await publicClient?.getTransactionReceipt({ hash });
+        if (r) { if (r.status !== "success") throw new Error("reverted"); return; }
+      } catch (e) { if (e instanceof Error && e.message === "reverted") throw e; }
+      if (Date.now() > deadline) throw new Error("receipt timeout");
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+  }
 
-  async function unlock(_lvl: 1 | 2) { setStatus(t(seedListing ? "keys.seedNotice" : "keys.legacyNotice")); }
+  async function pay(levelWanted: 1 | 2 | 3) {
+    if (!purchasable || !idea) { setStatus(t(seedListing ? "keys.seedNotice" : "keys.legacyNotice")); return; }
+    if (!isConnected || !address) { setStatus(t("detail.connectToUnlock")); return; }
+    setStatus("");
+    try {
+      const hash = levelWanted === 3
+        ? await writeContractAsync({ address: ESCROW_ADDRESS!, abi: escrowAbi, functionName: "buyFull", args: [ideaId], value: idea.fullPrice }, address)
+        : await writeContractAsync({ address: ESCROW_ADDRESS!, abi: escrowAbi, functionName: "unlockLevel", args: [ideaId, levelWanted], value: levelWanted === 1 ? idea.level1Price : idea.level2Price }, address);
+      await waitReceipt(hash);
+      await refetchLevel();
+      setStatus(t("keys.unlockSuccess", { level: levelWanted, hash }));
+    } catch (e) {
+      const key = walletErrorKey(e);
+      setStatus(key ? t(key) : (e instanceof Error ? e.message.slice(0, 200) : String(e)));
+    }
+  }
+  const buyFull = () => pay(3);
+  const unlock = (lvl: 1 | 2) => pay(lvl);
 
   if (!idValid) return (
     <EmptyState title={t("detail.invalidIdTitle")} body={t("detail.invalidIdBody")}
@@ -217,7 +253,7 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
   const tiers = [
     { lvl: 1 as const, name: t("detail.tier1Name"), price: fmt(Number(formatEther(idea.level1Price))), blurb: t("detail.tier1Blurb"), owned: myLevel >= 1, reveal: demo && myLevel >= 1 ? demo.title : null, opens: t("detail.opensL1") },
     { lvl: 2 as const, name: t("detail.tier2Name"), price: fmt(Number(formatEther(idea.level2Price))), blurb: t("detail.tier2Blurb"), owned: myLevel >= 2, reveal: demo && myLevel >= 2 ? demo.preview : null, tag: t("detail.tagMostPopular"), opens: t("detail.opensL2") },
-    { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: null, tag: t("detail.tagSealedBid"), opens: t("detail.opensL3") },
+    { lvl: 3 as const, name: t("detail.tier3Name"), price: t("detail.reservePrice", { price: trimNum(formatEther(idea.fullPrice)) }), blurb: t("detail.tier3Blurb"), owned: myLevel >= 3, reveal: demo && myLevel >= 3 ? demo.sections.vision : null, tag: t("detail.tagSealedBid"), opens: t("detail.opensL3") },
   ];
 
   const timeline = [
@@ -285,14 +321,16 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
             </p>
             {demo ? (
               <div className="mt-5 space-y-4">
-                {([[t("detail.sectionSituation"), demo.sections.situation], [t("detail.sectionConsequences"), demo.sections.consequences],
-                   [t("detail.sectionRootCause"), demo.sections.rootCause], [t("detail.sectionSolution"), demo.sections.solution],
-                   [t("detail.sectionVision"), demo.sections.vision]] as const).map(([h, body], i) => (
+                {([[t("detail.sectionSituation"), demo.sections.situation, 1], [t("detail.sectionConsequences"), demo.sections.consequences, 1],
+                   [t("detail.sectionRootCause"), demo.sections.rootCause, 2], [t("detail.sectionSolution"), demo.sections.solution, 2],
+                   [t("detail.sectionVision"), demo.sections.vision, 3]] as const).map(([h, body, need], i) => (
                   <div key={h} className="flex gap-3.5">
                     <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[.04] font-mono text-xs font-bold" style={{ color: art.to }}>{i + 1}</span>
                     <div className="min-w-0">
                       <h3 className="text-sm font-bold text-white">{h}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-300">{body}</p>
+                      {myLevel >= need
+                        ? <p className="mt-1 text-sm leading-relaxed text-slate-300">{body}</p>
+                        : <p className="mt-1 text-sm italic leading-relaxed text-slate-500">🔒 {t("keys.lockedUntil", { level: need })}</p>}
                     </div>
                   </div>
                 ))}
@@ -459,7 +497,9 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
           <section id="unlock" className="glass-strong mt-5 scroll-mt-36 rounded-2xl p-5 sm:p-6">
             <h2 className="font-extrabold text-white">{t("detail.chooseLevel")}</h2>
             <p className="mt-1 text-[13px] text-slate-400">{t("detail.chooseLevelSub")}</p>
-            <p className="mt-3 rounded-2xl border border-amber-300/30 bg-amber-400/[.08] px-4 py-3 text-[13px] leading-relaxed text-amber-100" role="alert">{t(seedListing ? "keys.seedNotice" : "keys.legacyNotice")}</p>
+            {purchasable
+              ? <p className="mt-3 rounded-2xl border border-mint/30 bg-mint/[.08] px-4 py-3 text-[13px] leading-relaxed text-emerald-100">{t("keys.instantNotice")}</p>
+              : <p className="mt-3 rounded-2xl border border-amber-300/30 bg-amber-400/[.08] px-4 py-3 text-[13px] leading-relaxed text-amber-100" role="alert">{t(seedListing ? "keys.seedNotice" : "keys.legacyNotice")}</p>}
             <div className="mt-4 space-y-3" role="radiogroup" aria-label={t("detail.revealLevelAria")}>
               {tiers.map((tier) => {
                 const on = selected === tier.lvl;
@@ -489,7 +529,7 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
 
             {selected === 3 ? (
               <div className="mt-5">
-                <button onClick={buyFull} disabled
+                <button onClick={buyFull} disabled={!purchasable || isPending || myLevel >= 3 || !idea.active}
                   className="btn-primary w-full px-6 py-3.5">
                   {myLevel >= 3
                     ? t("detail.alreadyFull")
@@ -505,7 +545,7 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
                 </Link>
               </div>
             ) : (
-              <button onClick={() => unlock(selected)} disabled
+              <button onClick={() => unlock(selected)} disabled={!purchasable || isPending || myLevel >= selected || !idea.active}
                 className="btn-primary mt-5 w-full px-6 py-3.5">
                 {myLevel >= selected
                   ? t("detail.alreadyUnlocked", { lvl: selected })
@@ -521,6 +561,18 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
             </p>
             {status && <p className="mt-3 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
           </section>
+
+          {demo && myLevel >= 1 && (
+            <section className="glass mt-5 rounded-2xl border border-mint/25 p-5 sm:p-6" aria-label={t("keys.unlockedTitle", { level: myLevel })}>
+              <h2 className="font-extrabold text-emerald-200">✓ {t("keys.unlockedTitle", { level: myLevel })}</h2>
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-200">
+                <p><strong className="text-white">{demo.title}</strong></p>
+                <p>{demo.problem}</p>
+                {myLevel >= 2 && <><p>{demo.preview}</p><p>{demo.sections.solution}</p></>}
+                {myLevel >= 3 && <><p>{demo.sections.vision}</p><p>{demo.competitive}</p><p>{demo.commercial}</p></>}
+              </div>
+            </section>
+          )}
 
           {/* seller card */}
           <section className="glass mt-5 rounded-2xl p-5 sm:p-6">

@@ -1,0 +1,19 @@
+{
+  "buyer": "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7",
+  "idea6": {
+    "before": 0,
+    "l1Tx": "0xef4d4730dfb783c4fe94a6f458cf15e1a6541d9836e085279b7e05ab4f6234d1",
+    "l1Status": "success",
+    "levelAfterL1": 1,
+    "l2Tx": "0xda74f12436894b621c5a72a04c9c34202e4ba295997761b7b80d2ba24ed3855c",
+    "l2Status": "success",
+    "levelAfterL2": 2
+  },
+  "l3": {
+    "throwawayIdeaId": "88",
+    "listTx": "0x9bdc4b5cafcaf9b4ddcaf489bc44032fef7e0973c57720857bb54f3e54f046e6",
+    "buyFullTx": "0x0f9220eb3c44b0f7a6fc19de4b3f83c46bd6e1f80726bf33bc798f58558687a1",
+    "status": "success",
+    "levelAfter": 3
+  }
+}
