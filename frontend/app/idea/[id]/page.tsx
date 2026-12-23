@@ -14,18 +14,20 @@ import KeyDeliveryPanel from "@/components/KeyDeliveryPanel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
 import { DemoBadge, EmptyState, ErrorState, PublicScoreBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
-import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, escrowAbi, registryAbi } from "@/lib/contracts";
+import { CONTRACTS_DEPLOYED, ESCROW_ADDRESS, REGISTRY_ADDRESS, V3_ADDRESS, escrowAbi, registryAbi, v3Abi } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const trimNum = (v: string) => (v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v);
 
-export default function IdeaDetail({ params }: { params: Promise<{ id: string }> }) {
+export default function IdeaDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string }> }) {
   const { lang, t } = useLang();
   const { fmt, currency } = useCurrency();
   const locale = lang === "zh" ? "zh-CN" : lang === "fr" ? "fr-FR" : lang === "vi" ? "vi-VN" : "en-US";
   const { id } = use(params);
+  const { v } = use(searchParams);
+  const isV3 = v === "3";
   const idValid = /^\d+$/.test(id) && BigInt(id) > 0n;
   const ideaId = idValid ? BigInt(id) : 0n;
   const { address, isConnected } = useAccount();
@@ -42,9 +44,21 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
     args: [ideaId, address ?? ZERO],
     query: { enabled: CONTRACTS_DEPLOYED && idValid && isConnected },
   });
-  const demo = idValid ? demoById(Number(id)) : undefined;
+  const { data: v3Idea, isLoading: v3Loading } = useReadContract({
+    address: V3_ADDRESS, abi: v3Abi, functionName: "getIdea", args: [ideaId],
+    query: { enabled: CONTRACTS_DEPLOYED && idValid && isV3 },
+  });
+  const demo = !isV3 && idValid ? demoById(Number(id)) : undefined;
   const [publicMeta, setPublicMeta] = useState<PublicMetadata | null>(null);
   useEffect(() => {
+    if (isV3) {
+      if (!v3Idea) return;
+      const pointer = parsePublicPointer(v3Idea.ciphertextURI);
+      if (!pointer) return;
+      let cancelled = false;
+      fetchPublicMetadata(pointer, v3Idea.contentHash).then((meta) => { if (!cancelled && meta) setPublicMeta(meta); });
+      return () => { cancelled = true; };
+    }
     if (!idea || demo) return;
     const pointer = parsePublicPointer(idea.ciphertextURI);
     if (!pointer) return;
@@ -53,7 +67,7 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
       if (!cancelled && meta) setPublicMeta(meta);
     });
     return () => { cancelled = true; };
-  }, [idea, demo]);
+  }, [idea, demo, isV3, v3Idea]);
   const myLevel = level ?? 0;
 
   async function buyFull() {
@@ -87,6 +101,45 @@ export default function IdeaDetail({ params }: { params: Promise<{ id: string }>
     <EmptyState title={t("detail.invalidIdTitle")} body={t("detail.invalidIdBody")}
       action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>} />
   );
+  if (isV3) {
+    if (v3Loading) return <div className="grid gap-6 lg:grid-cols-2" aria-label={t("detail.loadingIdeaAria")}><SkeletonCard /><div className="space-y-4"><div className="skeleton h-10 w-2/3 rounded-2xl" /><div className="skeleton h-24 rounded-2xl" /></div></div>;
+    if (!v3Idea || v3Idea.creator === ZERO) return (
+      <EmptyState title={t("detail.notExistTitle", { id: `V3-${id}` })} body={t("detail.notExistBody")}
+        action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.browseSealed")}</Link>} />
+    );
+    const prices = v3Idea.prices.map((x) => trimNum(String(Number(x) / 1e6)));
+    return (
+      <div className="mx-auto w-full max-w-[900px] min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">V3 · Confidential cUSDC · BSC testnet</span>
+          <StatusBadge status={v3Idea.soldExclusive ? "sold" : v3Idea.active ? "active" : "inactive"} />
+          <span className="text-sm text-[#7E8CA3]">{categoryName(v3Idea.category, lang)} · #V3-{id}</span>
+        </div>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white">{publicMeta?.title ?? t("explore.sealedHook", { id: `V3-${id}` })}</h1>
+        {publicMeta?.hook ? <p className="mt-3 text-base leading-relaxed text-[#A5B1C2]">{publicMeta.hook}</p> : null}
+        {publicMeta?.problem ? <p className="mt-3 text-sm leading-relaxed text-[#A5B1C2]">{publicMeta.problem}</p> : null}
+        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+          {[["Level 1", prices[0]], ["Level 2", prices[1]], ["Full / reserve", prices[2]]].map(([name, price]) => (
+            <div key={name} className="rounded-2xl border border-[#273247] bg-[#141B2B] p-4">
+              <dt className="text-xs uppercase tracking-wider text-[#7E8CA3]">{name}</dt>
+              <dd className="mt-1 text-xl font-extrabold text-white">{price} cUSDC</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-[#A5B1C2]">
+          <span>Seller</span>
+          <Link href={`/seller/${v3Idea.creator}`} className="font-mono text-[#B7A6FF] hover:underline">{shortAddr(v3Idea.creator)}</Link>
+          {v3Idea.createdAt > 0n ? <span>· {new Date(Number(v3Idea.createdAt) * 1000).toLocaleString(locale)}</span> : null}
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-[#7E8CA3]">Keys were FHE-escrowed at listing; settlement is confidential cUSDC (ERC-7984) on BSC testnet — no real funds. Unlock flow: Judge page V3 panel.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/judge" className="btn-primary px-5 py-2.5 text-sm">Open V3 unlock panel</Link>
+          <Link href="/track-record" className="btn-ghost px-5 py-2.5 text-sm">Track record</Link>
+          <Link href="/explore" className="btn-ghost px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>
+        </div>
+      </div>
+    );
+  }
   if (!CONTRACTS_DEPLOYED) return (
     <EmptyState title={t("detail.notDeployedTitle")} body={t("detail.notDeployedBody")}
       action={<Link href="/explore" className="btn-primary px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>} />

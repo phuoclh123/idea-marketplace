@@ -113,7 +113,7 @@ export default function IdeaList({
           <tbody>
             {listings.map((l) => {
               return (
-                <tr key={l.id} onClick={() => router.push(`/idea/${l.id}`)}
+                <tr key={`${l.version ?? "v2"}-${l.id}`} onClick={() => router.push(l.version === "v3" ? `/idea/${l.id}?v=3` : `/idea/${l.id}`)}
                   className="group cursor-pointer border-b border-[#273247]/60 transition last:border-0 hover:bg-[#1A2338]"
                   aria-label={t("card.viewAria", { id: l.id })}>
                   <td className="max-w-[235px] px-4 py-2.5">
@@ -126,11 +126,11 @@ export default function IdeaList({
                       </span>
                       <span className="min-w-0">
                         <span className="flex items-center gap-2">
-                          <Link href={`/idea/${l.id}`} onClick={(e) => e.stopPropagation()}
+                          <Link href={l.version === "v3" ? `/idea/${l.id}?v=3` : `/idea/${l.id}`} onClick={(e) => e.stopPropagation()}
                             className="shrink-0 font-mono text-[13px] font-semibold text-white group-hover:text-[#B7A6FF]">
-                            #{l.id}
+                            {l.version === "v3" ? `#V3-${l.id}` : `#${l.id}`}
                           </Link>
-                          {l.isDemo && <DemoBadge />}
+                          {l.isDemo && <DemoBadge />}{l.version === "v3" && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">V3 cUSDC</span>}
                         </span>
                         <span className="mt-0.5 block truncate text-[13px] leading-snug text-[#A5B1C2]" title={l.hook}>{l.hook}</span>
                         <span className="mt-0.5 block truncate text-[12.5px] font-medium uppercase tracking-wider text-[#7E8CA3] 2xl:hidden">

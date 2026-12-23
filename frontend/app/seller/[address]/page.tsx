@@ -133,7 +133,7 @@ export default function SellerProfile({ params }: { params: Promise<{ address: s
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {mine.map((l) => (
-                <IdeaCard key={l.id} listing={l} />
+                <IdeaCard key={`${l.version ?? "v2"}-${l.id}`} listing={l} />
               ))}
             </div>
           )}

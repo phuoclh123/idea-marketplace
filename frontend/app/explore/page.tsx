@@ -268,7 +268,7 @@ function ExploreInner() {
                   ? t("explore.headerLoading")
                   : rpcError
                     ? t("explore.headerRpcError")
-                    : <>{t("explore.headerLiveA")} <b className="text-white">IdeaRegistry</b> {t("explore.headerLiveB", { count, word: t(count === 1 ? "explore.ideaSingular" : "explore.ideaPlural") })} <span className="font-bold text-amber-300">DEMO</span>{t("explore.headerLiveC")}</>
+                    : <>{t("explore.headerLiveA")} <b className="text-white">IdeaRegistry + V3 cUSDC</b> {t("explore.headerLiveB", { count, word: t(count === 1 ? "explore.ideaSingular" : "explore.ideaPlural") })} <span className="font-bold text-amber-300">DEMO</span>{t("explore.headerLiveC")}</>
                 : t("explore.headerNotDeployed")}
             </p>
           </div>
@@ -286,7 +286,7 @@ function ExploreInner() {
           </div>
           <div className="mt-4 flex snap-x gap-5 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch]">
             {rail.rows.map((l) => (
-              <div key={l.id} className="w-[280px] shrink-0 snap-start sm:w-[320px]">
+              <div key={`${l.version ?? "v2"}-${l.id}`} className="w-[280px] shrink-0 snap-start sm:w-[320px]">
                 <IdeaCard listing={l} compact />
               </div>
             ))}
@@ -393,11 +393,11 @@ function ExploreInner() {
               <IdeaList listings={paged} sort={sort} level={level} onSortColumn={onSortColumn} />
             ) : view === "grid-small" ? (
               <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-4">
-                {paged.map((l) => <IdeaCard key={l.id} listing={l} compact />)}
+                {paged.map((l) => <IdeaCard key={`${l.version ?? "v2"}-${l.id}`} listing={l} compact />)}
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6 2xl:grid-cols-4">
-                {paged.map((l) => <IdeaCard key={l.id} listing={l} />)}
+                {paged.map((l) => <IdeaCard key={`${l.version ?? "v2"}-${l.id}`} listing={l} />)}
               </div>
             )}
           </div>

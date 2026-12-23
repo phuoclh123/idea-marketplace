@@ -6,7 +6,7 @@ import { formatEther } from "viem";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
 import { applyPublicMetadata, demoToListing, type Listing } from "@/lib/listing";
 import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/lib/publicMetadata";
-import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
+import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, registryAbi, v3Abi } from "@/lib/contracts";
 import { shortAddr } from "./ui";
 import { scoreListing } from "@/lib/scoring";
 import { useLang } from "@/lib/i18n";
@@ -51,9 +51,23 @@ export function useListings(limit = 50) {
     query: { enabled: CONTRACTS_DEPLOYED && count > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
   });
 
+  // V3 cUSDC listings (IdeaMarketplaceV3, parallel registry) — merged so
+  // Submit-V3 listings are visible in Explore/seller profile, labelled V3.
+  const { data: v3NextId } = useReadContract({
+    address: V3_ADDRESS, abi: v3Abi, functionName: "nextIdeaId",
+    query: { enabled: CONTRACTS_DEPLOYED, retry: 3, retryDelay: 1500, staleTime: 15_000 },
+  });
+  const v3Count = v3NextId ? Number(v3NextId) - 1 : 0;
+  const { data: v3Ideas } = useReadContracts({
+    contracts: Array.from({ length: Math.min(v3Count, limit) }, (_, i) => ({
+      address: V3_ADDRESS, abi: v3Abi, functionName: "getIdea" as const, args: [BigInt(i + 1)] as const,
+    })),
+    query: { enabled: CONTRACTS_DEPLOYED && v3Count > 0, retry: 3, retryDelay: 1500, placeholderData: keepPreviousData },
+  });
+
   // Opt-in public Level-1 metadata for real listings, discovered from the
   // on-chain URI fragment and hash-verified before display/scoring.
-  const [publicMeta, setPublicMeta] = useState<Record<number, PublicMetadata>>({});
+  const [publicMeta, setPublicMeta] = useState<Record<string, PublicMetadata>>({});
   useEffect(() => {
     if (!ideas) return;
     let cancelled = false;
@@ -64,18 +78,33 @@ export function useListings(limit = 50) {
       const pointer = parsePublicPointer(idea.ciphertextURI);
       if (!pointer) return;
       jobs.push(fetchPublicMetadata(pointer, idea.contentHash).then((meta) => {
-        if (!cancelled && meta) setPublicMeta((prev) => (prev[i + 1] ? prev : { ...prev, [i + 1]: meta }));
+        if (!cancelled && meta) setPublicMeta((prev) => (prev[`v2-${i + 1}`] ? prev : { ...prev, [`v2-${i + 1}`]: meta }));
       }));
     });
     void Promise.allSettled(jobs);
     return () => { cancelled = true; };
   }, [ideas]);
+  useEffect(() => {
+    if (!v3Ideas) return;
+    let cancelled = false;
+    const jobs: Promise<void>[] = [];
+    v3Ideas.forEach((r, i) => {
+      const idea = r.result as unknown as { contentHash?: string; ciphertextURI?: string } | undefined;
+      if (!idea) return;
+      const pointer = parsePublicPointer(idea.ciphertextURI);
+      if (!pointer) return;
+      jobs.push(fetchPublicMetadata(pointer, idea.contentHash).then((meta) => {
+        if (!cancelled && meta) setPublicMeta((prev) => (prev[`v3-${i + 1}`] ? prev : { ...prev, [`v3-${i + 1}`]: meta }));
+      }));
+    });
+    void Promise.allSettled(jobs);
+    return () => { cancelled = true; };
+  }, [v3Ideas]);
 
   const listings: Listing[] = useMemo(() => {
     if (!CONTRACTS_DEPLOYED) return DEMO_IDEAS.map(demoToListing);
-    if (!ideas) return [];
     const out: Listing[] = [];
-    ideas.forEach((r, i) => {
+    (ideas ?? []).forEach((r, i) => {
       const idea = r.result as unknown as
         | {
             creator: string;
@@ -97,6 +126,7 @@ export function useListings(limit = 50) {
       const full = formatEther(idea.fullPrice);
       const base: Listing = {
         id: i + 1,
+        version: "v2" as const,
         categoryIndex: idea.category,
         hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
         isDemo: Boolean(demo),
@@ -123,16 +153,45 @@ export function useListings(limit = 50) {
         },
       };
       const scored = { ...base, publicScore: scoreListing(base).overall };
-      const meta = publicMeta[i + 1];
+      const meta = publicMeta[`v2-${i + 1}`];
       out.push(meta ? applyPublicMetadata(scored, meta) : scored);
     });
-    return out;
+    // V3 listings first (newest registry), prices are cUSDC 6dp on testnet.
+    const v3Out: Listing[] = [];
+    (v3Ideas ?? []).forEach((r, i) => {
+      const idea = r.result as unknown as {
+        creator: string; category: number; prices: readonly bigint[];
+        createdAt: bigint; active: boolean; soldExclusive: boolean;
+      } | undefined;
+      if (!idea || idea.creator === ZERO) return;
+      const p = idea.prices.map((x) => Number(x) / 1e6);
+      const base: Listing = {
+        id: i + 1, version: "v3", categoryIndex: idea.category,
+        hook: t("explore.sealedHook", { id: `V3-${i + 1}` }),
+        isDemo: false, publicScore: null,
+        sellerLabel: shortAddr(idea.creator), sellerAddress: idea.creator,
+        deals: null,
+        status: idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive",
+        createdAt: Number(idea.createdAt),
+        price: { l1: p[0] ?? 0, l2: p[1] ?? 0, full: p[2] ?? 0 },
+        priceLabel: {
+          l1: `${trimNum(String(p[0] ?? 0))} cUSDC`,
+          l2: `${trimNum(String(p[1] ?? 0))} cUSDC`,
+          full: `${trimNum(String(p[2] ?? 0))} cUSDC`,
+        },
+      };
+      const scored = { ...base, publicScore: scoreListing(base).overall };
+      const meta = publicMeta[`v3-${i + 1}`];
+      v3Out.push(meta ? applyPublicMetadata(scored, meta) : scored);
+    });
+    return [...v3Out.reverse(), ...out];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ideas, lang, publicMeta]);
+  }, [ideas, v3Ideas, lang, publicMeta]);
 
   return {
     listings,
-    count,
+    count: count + v3Count,
+    v3Count,
     loading: CONTRACTS_DEPLOYED && (loadingCount || (count > 0 && loadingIdeas)),
     rpcError: CONTRACTS_DEPLOYED && (countError || ideasError),
     refetch: refetchCount,

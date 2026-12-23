@@ -5,10 +5,13 @@
 // Testnet only, team-run wallets: proves mechanics, not traction.
 import { useLang } from "@/lib/i18n";
 import rows from "@/lib/trackRecord.json";
+import { useListings } from "@/components/useListings";
+import Link from "next/link";
 
 const LABELS: Record<string, string> = {
   "V3 contract deployed": "IdeaMarketplaceV3 deployed (BSC testnet)",
   listIdeaV3: "Seller lists idea #1 — keys FHE-escrowed at listing",
+  listIdeaV3User: "Real user lists a V3 idea via Submit UI (MetaMask, BSC testnet)",
   mintUsdcMock: "Buyer mints mock USDC (free testnet faucet token)",
   approveWrap: "Buyer approves cUSDC wrapper",
   wrapCusdc: "Buyer shields 100 cUSDC (ERC-7984 wrap)",
@@ -19,6 +22,8 @@ const LABELS: Record<string, string> = {
 
 export default function TrackRecord() {
   const { t } = useLang();
+  const { listings } = useListings(200);
+  const v3 = listings.filter((l) => l.version === "v3");
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
       <section className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 sm:px-8">
@@ -55,6 +60,23 @@ export default function TrackRecord() {
             ))}
           </tbody>
         </table>
+      </section>
+      <section className="mt-6 rounded-2xl border border-[#273247] bg-[#141B2B] p-4 sm:p-6">
+        <h2 className="text-lg font-semibold text-white">Live V3 listings · cUSDC · BSC testnet</h2>
+        <p className="mt-1 text-sm text-[#A5B1C2]">Read live from IdeaMarketplaceV3 on-chain state. Testnet only, no real funds.</p>
+        {v3.length === 0 ? <p className="mt-4 text-sm text-[#7E8CA3]">Loading on-chain V3 listings…</p> : (
+          <ul className="mt-4 divide-y divide-[#273247]">
+            {v3.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
+                <Link href={`/idea/${l.id}?v=3`} className="font-semibold text-white hover:text-[#B7A6FF]">#V3-{l.id} · {l.title ?? l.hook}</Link>
+                <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">V3 cUSDC</span>
+                <span className="text-[#A5B1C2]">{l.priceLabel.l1} / {l.priceLabel.l2} / {l.priceLabel.full}</span>
+                <Link href={`/seller/${l.sellerAddress}`} className="font-mono text-[12.5px] text-[#B7A6FF] hover:underline">{l.sellerLabel}</Link>
+                {l.createdAt ? <span className="text-[#7E8CA3]">{new Date(l.createdAt * 1000).toISOString().replace("T", " ").slice(0, 16)} UTC</span> : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

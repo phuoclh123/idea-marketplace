@@ -2,7 +2,7 @@
 import Link from "next/link";
 import CategoryArt from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
-import type { Listing } from "@/lib/listing";
+import { listingHref, type Listing } from "@/lib/listing";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import BookmarkButton from "./BookmarkButton";
@@ -18,7 +18,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
   const { fmt } = useCurrency();
 
   const meta = [
-    `#${listing.id}`,
+    listing.version === "v3" ? `#V3-${listing.id} · cUSDC testnet` : `#${listing.id}`,
     listing.complexity
       ? `${t("card.complexity")}: ${t(`complexity.${listing.complexity.toLowerCase()}`)}`
       : null,
@@ -29,7 +29,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B] transition duration-200 hover:-translate-y-0.5 hover:border-[#344158]">
       <Link
-        href={`/idea/${listing.id}`}
+        href={listingHref(listing)}
         className="relative block shrink-0"
         aria-label={t("card.viewAria", { id: listing.id })}
       >
@@ -53,15 +53,18 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
           <span className="shrink-0">
             <StatusBadge status={listing.status} />
           </span>
+          {listing.version === "v3" && (
+            <span className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-[12.5px] font-semibold uppercase tracking-wider text-emerald-300">V3 · cUSDC</span>
+          )}
           {!compact && listing.dealType && (
             <span className="shrink-0 rounded-full border border-[#7C5CFF]/40 bg-[#7C5CFF]/10 px-2 py-0.5 text-[12.5px] font-semibold uppercase tracking-wider text-[#B7A6FF]">
               {t(`deal.${listing.dealType}`)}
             </span>
           )}
-          <BookmarkButton id={listing.id} className="ml-auto !h-8 !w-8 shrink-0 !border-[#273247] text-base" />
+          <BookmarkButton id={listing.version === "v3" ? 100000 + listing.id : listing.id} className="ml-auto !h-8 !w-8 shrink-0 !border-[#273247] text-base" />
         </div>
 
-        <Link href={`/idea/${listing.id}`} className="mt-3 block min-w-0">
+        <Link href={listingHref(listing)} className="mt-3 block min-w-0">
           <h3
             className={
               compact
@@ -163,7 +166,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
 
           <div className="mt-3.5 flex gap-2">
             <Link
-              href={`/idea/${listing.id}`}
+              href={listingHref(listing)}
               className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-2xl border border-[#344158] px-3 text-sm font-semibold text-white transition duration-200 hover:border-[#46587A] hover:bg-[#1A2338]"
             >
               <span className="truncate">{t("card.viewIdea")}</span>

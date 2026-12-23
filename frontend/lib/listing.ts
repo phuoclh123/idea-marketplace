@@ -8,6 +8,8 @@ import type { PublicMetadata } from "./publicMetadata";
  *  when contracts are not deployed) so filters/sort work on real numbers only. */
 export type Listing = {
   id: number;
+  /** Registry generation: v2 tBNB IdeaRegistry or v3 cUSDC IdeaMarketplaceV3. */
+  version?: "v2" | "v3";
   categoryIndex: number;
   hook: string;
   isDemo: boolean;
@@ -83,3 +85,6 @@ export function applyPublicMetadata(base: Listing, meta: PublicMetadata): Listin
   };
   return { ...merged, publicScore: scoreListing(merged).overall };
 }
+
+export const listingKey = (l: Listing) => `${l.version ?? "v2"}-${l.id}`;
+export const listingHref = (l: Listing) => l.version === "v3" ? `/idea/${l.id}?v=3` : `/idea/${l.id}`;

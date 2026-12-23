@@ -174,11 +174,11 @@ export default function Home() {
           <div className="mt-6"><IdeaList listings={featured} sort={featSort} level={featLevel} onSortColumn={onFeatSortColumn} /></div>
         ) : view === "grid-small" ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-3 xl:grid-cols-4">
-            {featured.map((l) => <IdeaCard key={l.id} listing={l} compact />)}
+            {featured.map((l) => <IdeaCard key={`${l.version ?? "v2"}-${l.id}`} listing={l} compact />)}
           </div>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6 2xl:grid-cols-4">
-            {featured.map((l) => <IdeaCard key={l.id} listing={l} />)}
+            {featured.map((l) => <IdeaCard key={`${l.version ?? "v2"}-${l.id}`} listing={l} />)}
           </div>
         )}
       </Reveal>
