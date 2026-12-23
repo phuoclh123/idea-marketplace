@@ -5,6 +5,7 @@ import { EVIDENCE } from "@/lib/evidence";
 import { Reveal } from "@/components/Motion";
 import PrivacyDiagram from "@/components/PrivacyDiagram";
 import MainnetReadiness from "@/components/MainnetReadiness";
+import V3Panel from "@/components/V3Panel";
 
 /** Judge tour (V2.5): 60 seconds, no wallet. Four steps over the real
  *  evidence run (idea #87, auction #100): problem, three sealed bids,
@@ -90,6 +91,9 @@ export default function Judge() {
           <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">
             {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
           </p>
+        </Reveal>
+        <Reveal className={card}>
+          <V3Panel />
         </Reveal>
         <Reveal className={card}>
           <PrivacyDiagram compact />

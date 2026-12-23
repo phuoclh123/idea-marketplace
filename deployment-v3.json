@@ -1,0 +1,12 @@
+{
+  "chainId": 97,
+  "marketplaceV3": "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709",
+  "deployTx": "0xed35b000d8672ed55dfe39f3118bd55a7544d3847b1401800ab51657c5601246",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "platform": "0x17530d230CD746CDfb190192D16CCB99dC90d939",
+  "feeBps": 500,
+  "holdbackBps": 2000,
+  "revealWindow": 3600,
+  "holdbackWindow": 604800,
+  "disputeWindow": 259200
+}

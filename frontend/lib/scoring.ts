@@ -281,7 +281,11 @@ export function scoreListing(l: Listing): IdeaScore {
   if (l.dealType === "auction") risks.push("Auction deal: price discovery depends on bidder liquidity");
   if (l.dealType === "exclusive") risks.push("Exclusive deal: value rests on a single buyer; verify rights transfer terms");
   if (l.status !== "active") risks.push(`Listing status is ${l.status}, not active`);
-  risks.push("Rule-based public-data score only: sealed details are unverified until revealed and may not match public fields");
+  // Kept out of `risks` so the 5-item cap below can never slice the honesty
+  // disclaimer away on exactly the riskiest listings (demo + High + early +
+  // auction/exclusive + inactive would otherwise push it past the cap).
+  const scoreDisclaimer =
+    "Rule-based public-data score only: sealed details are unverified until revealed and may not match public fields";
 
   // --- next steps -------------------------------------------------------------------------
   const nextSteps: string[] = [];
@@ -298,7 +302,7 @@ export function scoreListing(l: Listing): IdeaScore {
     criteria,
     strengths: strengths.slice(0, 5),
     weaknesses: weaknesses.slice(0, 5),
-    risks: risks.slice(0, 5),
+    risks: [...risks.slice(0, 4), scoreDisclaimer],
     missing,
     nextSteps: nextSteps.slice(0, 5),
     coverage: { scored: scored.length, total: criteria.length },

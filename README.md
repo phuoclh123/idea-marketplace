@@ -1,5 +1,7 @@
 # IDEA MARKETPLACE
 
+[![CI](https://github.com/phuoclh123/idea-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/phuoclh123/idea-marketplace/actions/workflows/ci.yml)
+
 **Confidential finance for idea and IP assets on BNB Chain — sealed-bid FHE auctions, escrow settlement, and progressive paid disclosure.**
 
 Built for the BNB Privacy Hackathon, Zama track (Zama Developer Program Season 6: confidential onchain finance on BNB Chain).
@@ -77,7 +79,7 @@ End-to-end run recorded 17/12/2026 on the superseded v1 contracts (same flow; cu
   - Bidder 1, encrypted bid of $2,000 via `@zama-fhe/sdk` `bscTestnet` preset: `0xccc1c9ff4646c8aaf9e6ab99b85de6c26f15b957423c2572c2092245722042cb`
   - Bidder 2, encrypted bid of $5,000: `0x2b8b249c2d5155c13afea30dc65de77d4df47fd431f2a141e180dcae2dafdcb1`
 
-  Both bids succeeded on testnet; neither bid amount is readable on-chain. The full lifecycle has since been proven on the current v2 contracts: evidence auction #99 closed with a KMS-verified reveal ($5,000 winner, losing bid never revealed), settled through escrow, and refunded the loser's collateral — tx hashes in [`docs/DEMO.md`](./docs/DEMO.md) and `docs/hardening-v2-evidence.json`. The local contract test suite passes 8/8 on the FHEVM local mock stack, including the three-bid $2,000/$5,000/$10,000 scenario, duplicate-bid and below-reserve rejection, and the 95/5 split.
+  Both bids succeeded on testnet; neither bid amount is readable on-chain. The full lifecycle has since been proven on the current v2 contracts: evidence auction #99 closed with a KMS-verified reveal ($5,000 winner, losing bid never revealed), settled through escrow, and refunded the loser's collateral — tx hashes in [`docs/DEMO.md`](./docs/DEMO.md) and `docs/hardening-v2-evidence.json`. The local contract test suite passes 52/52 on the FHEVM local mock stack (44 v2 + 8 v3), plus 40 frontend logic tests, run in CI on every push.
 
 ## How it works
 
@@ -103,7 +105,7 @@ See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the four security layer
 ```bash
 cd contracts
 npm install
-npm test        # 8/8 unit tests on the local FHEVM mock stack
+npm test        # 52/52 contract tests on the local FHEVM mock stack
 npm run compile
 ```
 
@@ -144,9 +146,9 @@ Routes: Home, Explore (reads listings from `IdeaRegistry`), Submit Idea (client-
 ## Honest limitations (MVP status)
 
 - **Settlement is KMS-verified on-chain (v2).** `settle()` verifies Zama KMS signatures via `FHE.checkSignatures` and binds payment to the winning bid (`msg.value == winningCents * weiPerCent`). Winner must settle within 7 days or anyone can cancel: losers refund, winner collateral slashes to seller. Live evidence: `docs/hardening-v2-evidence.json`.
-- **Ciphertext storage:** package v3 (no keys inside) uploads to IPFS via Pinata, configured on production since 21/12/2026 (Lighthouse supported as a second provider; server-only secret, wallet-signed uploads); the seller's local vault remains only as a labelled fallback if the provider is unreachable. Per-buyer wrapped-key delivery (ECDH P-256 + HKDF + AES-256-GCM, blob on-chain) and passphrase recovery backup are live; the seller must be online to deliver until threshold/KMS automated release ships.
-- **Payments are native tBNB, not a confidential token.** Bid *amounts* are FHE-encrypted, but unlock/settlement payments and collateral are public native-token transfers. Zama's official cUSDCMock (ERC-7984) mint + shield already works in the account menu (see `docs/CUSDC.md`); confidential-stablecoin settlement is the planned v3 step and is not yet live.
-- **Full lifecycle proven on testnet (v2):** 86 ideas / 99 auctions seeded, evidence auction #99 closed, KMS-revealed ($5,000 winner), settled and collateral refunded — tx hashes in `docs/hardening-v2-evidence.json`. Contract tests 8/8.
+- **Ciphertext storage:** package v3 (no keys inside) uploads to IPFS via Pinata, configured on production since 21/12/2026 (Lighthouse supported as a second provider; server-only secret, wallet-signed uploads); the seller's local vault remains only as a labelled fallback if the provider is unreachable. Per-buyer wrapped-key delivery (ECDH P-256 + HKDF + AES-256-GCM, blob on-chain) and passphrase recovery backup are live; on v2 listings the seller must be online to deliver; on v3 listings keys are escrowed under FHE at list time and delivered by ACL grant with the seller offline.
+- **Two settlement rails, honestly labelled.** Sealed-bid auctions (v2) settle in native tBNB — bid amounts are FHE-encrypted, settlement/collateral are public. Unlocks on the parallel v3 contract (`0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709`) settle in confidential cUSDC (ERC-7984) with FHE-escrowed keys and a 20% seller-share holdback; real E2E 23/12/2026 in `docs/v3-e2e-evidence.json`, live panel on `/judge` and `/evidence`. Tier prices are public, so cUSDC hides balances/transferred amounts, not the listed price.
+- **Full lifecycle proven on testnet (v2):** 86 ideas / 99 auctions seeded, evidence auction #99 closed, KMS-revealed ($5,000 winner), settled and collateral refunded — tx hashes in `docs/hardening-v2-evidence.json`. Contract tests 52/52, frontend logic tests 40/40, CI on every push.
 - **Legal IP:** payment grants access and commercial rights under the deal terms recorded by the parties; the platform does not claim automatic global IP title transfer.
 - Testnet only. No mainnet deployment, no real-money flow.
 
@@ -157,8 +159,8 @@ USD scenarios, HCU estimate) and the full mainnet-readiness roadmap:
 `docs/MAINNET_READINESS.md`, also on the Trust and Judge pages.
 
 1. IPFS ciphertext pinning in production — live on Pinata since 21/12/2026; next dual-pin (second provider / Filecoin).
-2. Confidential-token settlement (v3, cUSDC ERC-7984) so payment amounts are encrypted too — mint + shield already live, settlement not yet.
-3. Threshold/KMS automated key release (seller-online wrapped delivery is live).
+2. Confidential-token settlement (v3, cUSDC ERC-7984) — live in parallel for unlocks since 23/12/2026; next: migrate auction settlement from tBNB to cUSDC.
+3. Threshold/KMS automated key release for v2 listings (v3 FHE key escrow already delivers seller-offline).
 4. Dispute & escrow-hold terms, then independent audit + bug bounty on v3.
 5. BSC mainnet launch when Zama Protocol is live on BSC mainnet.
 6. Private deal room (encrypted negotiation), licensing tiers, idea bounties, idea journal, royalty marketplace, corporate subscriptions, agent API — **planned, not yet implemented**.

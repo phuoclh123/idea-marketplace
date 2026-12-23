@@ -76,3 +76,64 @@ export const auctionAbi = [
       { name: "cancelled", type: "bool" }, { name: "closedAt", type: "uint64" },
     ] }] },
 ] as const;
+
+// --- V3 confidential settlement (parallel to v2, deployed 23/12/2026) ---
+// IdeaMarketplaceV3: cUSDC (ERC-7984) escrow unlock + FHE-escrowed keys.
+// v2 registry/auction/evidence are untouched; auction settlement stays tBNB.
+export const V3_ADDRESS = (process.env.NEXT_PUBLIC_V3_ADDRESS ??
+  "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709") as `0x${string}`;
+export const CUSDC_ADDRESS = "0xbD875FBC6048461f703691793049Da082CeF9e78" as const;
+export const USDC_MOCK_ADDRESS = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as const;
+
+export const v3Abi = [
+  { type: "function", name: "nextIdeaId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "nextEscrowId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "accessLevel", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "keyChunk", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "uint8" }, { type: "uint8" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "getIdea", stateMutability: "view", inputs: [{ type: "uint256" }],
+    outputs: [{ type: "tuple", components: [
+      { name: "creator", type: "address" }, { name: "contentHash", type: "bytes32" },
+      { name: "hookHash", type: "bytes32" }, { name: "ciphertextURI", type: "string" },
+      { name: "category", type: "uint8" }, { name: "prices", type: "uint64[3]" },
+      { name: "keyCommitments", type: "bytes32[3]" }, { name: "createdAt", type: "uint64" },
+      { name: "active", type: "bool" }, { name: "soldExclusive", type: "bool" },
+    ] }] },
+  { type: "function", name: "getEscrow", stateMutability: "view", inputs: [{ type: "uint256" }],
+    outputs: [
+      { name: "buyer", type: "address" }, { name: "seller", type: "address" },
+      { name: "ideaId", type: "uint256" }, { name: "level", type: "uint8" },
+      { name: "price", type: "uint64" }, { name: "holdbackAmount", type: "uint64" },
+      { name: "state", type: "uint8" }, { name: "revealDeadline", type: "uint64" },
+      { name: "holdbackReleaseAt", type: "uint64" }, { name: "disputeDeadline", type: "uint64" },
+      { name: "encPaid", type: "bytes32" }, { name: "encPaidEnough", type: "bytes32" },
+    ] },
+  { type: "function", name: "openUnlock", stateMutability: "nonpayable",
+    inputs: [{ name: "ideaId", type: "uint256" }, { name: "level", type: "uint8" },
+      { name: "encAmount", type: "bytes32" }, { name: "inputProof", type: "bytes" }],
+    outputs: [{ type: "uint256" }] },
+  { type: "function", name: "finalizeUnlock", stateMutability: "nonpayable",
+    inputs: [{ name: "escrowId", type: "uint256" }, { name: "abiEncodedCleartexts", type: "bytes" },
+      { name: "decryptionProof", type: "bytes" }], outputs: [] },
+  { type: "function", name: "pendingEscrowOf", stateMutability: "view",
+    inputs: [{ type: "bytes32" }], outputs: [{ type: "uint256" }] },
+] as const;
+
+export const cusdcAbi = [
+  { type: "function", name: "wrap", stateMutability: "nonpayable",
+    inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "setOperator", stateMutability: "nonpayable",
+    inputs: [{ name: "operator", type: "address" }, { name: "until", type: "uint48" }], outputs: [] },
+  { type: "function", name: "isOperator", stateMutability: "view",
+    inputs: [{ name: "holder", type: "address" }, { name: "operator", type: "address" }], outputs: [{ type: "bool" }] },
+] as const;
+
+export const usdcMockAbi = [
+  { type: "function", name: "mint", stateMutability: "nonpayable",
+    inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
+  { type: "function", name: "approve", stateMutability: "nonpayable",
+    inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "balanceOf", stateMutability: "view",
+    inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "allowance", stateMutability: "view",
+    inputs: [{ name: "owner", type: "address" }, { name: "spender", type: "address" }], outputs: [{ type: "uint256" }] },
+] as const;

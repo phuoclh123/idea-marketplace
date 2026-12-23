@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { EVIDENCE } from "@/lib/evidence";
 import MarketStory from "@/components/MarketStory";
+import V3Panel from "@/components/V3Panel";
 import { Reveal } from "@/components/Motion";
 
 /** FHE demo evidence (V2.3): one seller, three sealed bids, winner reveal,
@@ -59,6 +60,7 @@ export default function Evidence() {
         </Reveal>
 
         <div className="space-y-6">
+          <Reveal delay={60} className="rounded-2xl border border-[#6D5BF0]/40 bg-[#141B2B] p-6 sm:p-8"><V3Panel /></Reveal>
           <Reveal delay={90} className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
             <h2 className="text-xl font-semibold tracking-tight text-white">{t("evidence.financeTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("evidence.financeBody")}</p>
