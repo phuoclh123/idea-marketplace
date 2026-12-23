@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@fhevm/hardhat-plugin-v3": "0.14.2",
-    "@fhevm/sdk": "^0.13.9",
+    "@fhevm/sdk": "^0.14.10",
     "@fhevm/solidity": "0.14.9",
     "@nomicfoundation/hardhat-ignition-viem": "^3.0.0",
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
