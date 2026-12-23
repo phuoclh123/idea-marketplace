@@ -85,7 +85,7 @@ export default function Submit() {
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [images, setImages] = useState<Attachment[]>([]);
   const [publishPublic, setPublishPublic] = useState(false);
-  const [settleV3, setSettleV3] = useState(true);
+  const [settleV3] = useState(true); // V3 only: paid = open immediately, seller offline
   const [publicKeywords, setPublicKeywords] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -447,8 +447,8 @@ export default function Submit() {
               <p className="mt-1 text-sm text-slate-400">{t(settleV3 ? "submit.step4SubV3" : "submit.step4Sub")}</p>
               <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.settleTitle")}</h3>
               <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("submit.settleTitle")}>
-                {([[true, "submit.settleV3", "submit.settleV3Sub"], [false, "submit.settleV2", "submit.settleV2Sub"]] as const).map(([v, lk, sk]) => (
-                  <button key={lk} type="button" role="radio" aria-checked={settleV3 === v} onClick={() => setSettleV3(v)}
+                {([[true, "submit.settleV3", "submit.settleV3Sub"]] as const).map(([v, lk, sk]) => (
+                  <button key={lk} type="button" role="radio" aria-checked={settleV3 === v} onClick={() => {}}
                     className={`rounded-2xl border p-4 text-left transition ${settleV3 === v ? "border-accent/80 bg-accent/[.14]" : "border-white/[.09] bg-ink/50 hover:border-accent/40"}`}>
                     <span className="block text-sm font-extrabold text-white">{t(lk)}</span>
                     <span className="mt-1 block text-[12.5px] leading-relaxed text-slate-400">{t(sk)}</span>

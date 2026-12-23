@@ -5,6 +5,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
 import { applyPublicMetadata, demoToListing, type Listing } from "@/lib/listing";
+import { isSeedListing } from "@/lib/seedListing";
 import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/lib/publicMetadata";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, registryAbi, v3Abi } from "@/lib/contracts";
 import { shortAddr } from "./ui";
@@ -129,7 +130,7 @@ export function useListings(limit = 50) {
         version: "v2" as const,
         categoryIndex: idea.category,
         hook: demo ? demo.hook : t("explore.sealedHook", { id: i + 1 }),
-        isDemo: Boolean(demo),
+        isDemo: Boolean(demo) || isSeedListing(idea.ciphertextURI),
         publicScore: null,
         sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
         sellerAddress: idea.creator,

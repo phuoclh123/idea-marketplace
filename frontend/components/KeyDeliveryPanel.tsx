@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { REGISTRY_ADDRESS, registryAbi } from "@/lib/contracts";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { unwrapPayloadForBuyer, wrapPayloadForBuyer } from "@/lib/crypto";
+import { isSeedListing } from "@/lib/seedListing";
 import {
   exportKeystoreBackup, fetchCiphertextPackage, importKeystoreBackup, keystoreCounts,
   loadBuyerKeyPair, loadBuyerKeys, loadOrCreateBuyerKeyPair, loadSellerKeys, makeKeyRequest,
@@ -34,18 +35,19 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
   const [keyState, setKeyState] = useState<"unknown" | "waiting" | "ready" | "done">("unknown");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const seed = isSeedListing(ciphertextURI);
   useEffect(() => { setCounts(keystoreCounts()); }, []);
   useEffect(() => {
-    if (isSeller || myLevel === 0 || !address) return;
+    if (seed || isSeller || myLevel === 0 || !address) return;
     let alive = true;
     loadOrCreateBuyerKeyPair().then((pair) => {
       if (alive) setRequestCode(makeKeyRequest(ideaId, address, pair.publicJwk));
     }).catch(() => {});
     return () => { alive = false; };
-  }, [ideaId, myLevel, isSeller, address]);
+  }, [seed, ideaId, myLevel, isSeller, address]);
 
   useEffect(() => {
-    if (isSeller || myLevel === 0 || !address || !publicClient) return;
+    if (seed || isSeller || myLevel === 0 || !address || !publicClient) return;
     let alive = true;
     const check = async () => {
       const local = loadBuyerKeys(ideaId);
@@ -61,9 +63,9 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
     void check();
     const id = setInterval(check, 20_000);
     return () => { alive = false; clearInterval(id); };
-  }, [ideaId, myLevel, isSeller, address, publicClient]);
+  }, [seed, ideaId, myLevel, isSeller, address, publicClient]);
 
-  if (!isSeller && myLevel === 0) return null;
+  if (!seed && !isSeller && myLevel === 0) return null;
 
   async function copyRequest() {
     try { await navigator.clipboard.writeText(requestCode); setCopied(true); setTimeout(() => setCopied(false), 2000); }
@@ -113,9 +115,10 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
       if (!keys || (!keys.doc && !keys.l2 && !keys.l3)) { setStatus(t("keys.noSellerKeys")); return; }
       // Only the paid levels' keys leave the seller browser, wrapped.
       const payload: KeyBundle = {};
+      if (level >= 1 && keys.doc) { payload.doc = keys.doc; payload.saltB64 = keys.saltB64; }
       if (level >= 2 && keys.l2) payload.l2 = keys.l2;
       if (level >= 3 && keys.l3) payload.l3 = keys.l3;
-      if (level >= 3 && keys.doc) { payload.doc = keys.doc; payload.saltB64 = keys.saltB64; }
+      if (!payload.doc && !payload.l2 && !payload.l3) { setStatus(t("keys.noSellerKeys")); return; }
       const blob = await wrapPayloadForBuyer(JSON.stringify(payload), req.publicJwk);
       const hash = await write({
         address: REGISTRY_ADDRESS!, abi: registryAbi, functionName: "publishWrappedKey",
@@ -159,7 +162,8 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         {ciphertextURI.startsWith("ipfs://") ? t("keys.storageIpfs", { uri: ciphertextURI }) : t("keys.storageLocal", { uri: ciphertextURI })}
       </p>
 
-      {!isSeller && myLevel > 0 && (
+      {seed && <p className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-400/[.08] px-4 py-3 text-[13px] leading-relaxed text-amber-100" role="alert">{t("keys.seedNotice")}</p>}
+      {!seed && !isSeller && myLevel > 0 && (
         <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
           <h3 className="text-sm font-extrabold text-white">{t("keys.buyerTitle", { level: myLevel })}</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-slate-400">{t("keys.buyerStep1")}<br />{t("keys.buyerStep2")}</p>
@@ -187,7 +191,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         </div>
       )}
 
-      {isSeller && (
+      {!seed && isSeller && (
         <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
           <h3 className="text-sm font-extrabold text-white">{t("keys.sellerTitle")}</h3>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.sellerSub")}</p>
@@ -201,7 +205,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
         </div>
       )}
 
-      <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
+      {!seed && <div className="mt-5 rounded-2xl border border-white/[.08] bg-ink/50 p-4">
         <h3 className="text-sm font-extrabold text-white">{t("keys.recoveryTitle")}</h3>
         <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{t("keys.recoverySub")}</p>
         <p className="mt-2 text-[12.5px] font-semibold text-slate-300">{t("keys.counts", { seller: counts.seller, buyer: counts.buyer })}</p>
@@ -214,7 +218,7 @@ export default function KeyDeliveryPanel({ ideaId, contentHash, ciphertextURI, m
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-label={t("keys.import")}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ""; }} />
         </div>
-      </div>
+      </div>}
 
       {status && <p className="mt-4 break-all rounded-2xl border border-white/10 bg-ink/60 px-3.5 py-2.5 text-[13px] text-slate-200" role="status">{status}</p>}
     </section>
