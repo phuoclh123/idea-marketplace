@@ -11,6 +11,7 @@ import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/
 import ScorePanel from "@/components/ScorePanel";
 import AttachmentGallery from "@/components/AttachmentGallery";
 import KeyDeliveryPanel from "@/components/KeyDeliveryPanel";
+import V3Panel from "@/components/V3Panel";
 import CategoryArt, { categoryArt } from "@/components/CategoryArt";
 import IdeaCard from "@/components/IdeaCard";
 import { DemoBadge, EmptyState, ErrorState, PublicScoreBar, SellerAvatar, SkeletonCard, StatusBadge, shortAddr } from "@/components/ui";
@@ -48,6 +49,12 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
     address: V3_ADDRESS, abi: v3Abi, functionName: "getIdea", args: [ideaId],
     query: { enabled: CONTRACTS_DEPLOYED && idValid && isV3 },
   });
+  const { data: v3Level } = useReadContract({
+    address: V3_ADDRESS, abi: v3Abi, functionName: "accessLevel",
+    args: [ideaId, address ?? ZERO],
+    query: { enabled: CONTRACTS_DEPLOYED && idValid && isV3 && isConnected },
+  });
+  const [v3LevelOverride, setV3LevelOverride] = useState<number | null>(null);
   const demo = !isV3 && idValid ? demoById(Number(id)) : undefined;
   const [publicMeta, setPublicMeta] = useState<PublicMetadata | null>(null);
   useEffect(() => {
@@ -131,9 +138,14 @@ export default function IdeaDetail({ params, searchParams }: { params: Promise<{
           <Link href={`/seller/${v3Idea.creator}`} className="font-mono text-[#B7A6FF] hover:underline">{shortAddr(v3Idea.creator)}</Link>
           {v3Idea.createdAt > 0n ? <span>· {new Date(Number(v3Idea.createdAt) * 1000).toLocaleString(locale)}</span> : null}
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-[#7E8CA3]">Keys were FHE-escrowed at listing; settlement is confidential cUSDC (ERC-7984) on BSC testnet — no real funds. Unlock flow: Judge page V3 panel.</p>
+        <p className="mt-4 text-sm leading-relaxed text-[#7E8CA3]">Keys were FHE-escrowed at listing; settlement is confidential cUSDC (ERC-7984) on BSC testnet — no real funds. Sealed images/files open by level: image #1 at Level 2, the rest at Level 3.</p>
+        <AttachmentGallery ideaId={`v3-${id}`} contentHash={v3Idea.contentHash} ciphertextURI={v3Idea.ciphertextURI}
+          myLevel={v3LevelOverride ?? v3Level ?? 0}
+          isSeller={Boolean(address && address.toLowerCase() === v3Idea.creator.toLowerCase())} />
+        <section className="glass mt-6 rounded-2xl p-6 sm:p-7">
+          <V3Panel ideaId={ideaId} onAccessChange={setV3LevelOverride} />
+        </section>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/judge" className="btn-primary px-5 py-2.5 text-sm">Open V3 unlock panel</Link>
           <Link href="/track-record" className="btn-ghost px-5 py-2.5 text-sm">Track record</Link>
           <Link href="/explore" className="btn-ghost px-5 py-2.5 text-sm">{t("detail.backToExplore")}</Link>
         </div>

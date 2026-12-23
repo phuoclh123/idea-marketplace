@@ -152,8 +152,18 @@ against the code in this repository. It deliberately does not claim more.
   media bundles, no keys inside) is pinned to IPFS via Pinata (configured
   on production since 21/12/2026), so a buyer on another machine fetches
   the bundles by CID; the seller's browser local vault is only a labelled
-  fallback if the provider is unreachable. Remaining limits: the ~3.2 MB
-  sealed-media cap, a single pinning account as a durability single point
-  of failure until dual-pinning ships, and the seller must still come
-  online once to deliver wrapped keys checked against the on-chain access
-  record.
+  fallback if the provider is unreachable. On v3 listings the document,
+  Level-2 media and Level-3 media keys are FHE-escrowed at listing and
+  ACL-granted by the contract at finalize, so the seller never comes
+  online to deliver keys (legacy v2 listings still use wrapped-key
+  delivery). Remaining limits: the ~3.2 MB sealed-media cap and a single
+  pinning account as a durability single point of failure until
+  dual-pinning ships.
+- Proven end-to-end on BSC testnet 23/12/2026 (team-run): V3 listing #3
+  with 5 real PNG images + PDF/TXT/CSV files pinned to IPFS
+  (`ipfs://bafkreigsm3qc3bghqjfbbsogi2uqmeacowsrpixmduex7g6yjlrp2viupi`);
+  buyer bought Level 2 (5 cUSDC) and opened image #1 only with Level 3
+  ACL-blocked, then Level 3 (25 cUSDC) and opened all 7 remaining items,
+  sha256 of every decrypted attachment matching the original —
+  `docs/v3-attachments-evidence.json`, rerun
+  `frontend/scripts/e2e-v3-attachments.mjs`.

@@ -23,7 +23,18 @@ export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"
 export const FILE_EXTS = ["pdf", "txt", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "json", "zip"];
 
 export const levelOfImage = (index: number): 2 | 3 => (index === 0 ? 2 : 3);
-export const storedBytes = (a: Attachment) => Math.ceil((a.dataB64.length * 3) / 4);
+
+/** Split attachments into the sealed per-level bundles: image #1 -> L2,
+ *  images #2-5 + all files -> L3. Single source of truth for submit + tests. */
+export function splitAttachments(images: Attachment[], files: Attachment[]) {
+  return {
+    l2: images.length ? [images[0]] : [],
+    l3: [...images.slice(1), ...files],
+    manifest: { images: images.length, files: files.length },
+  };
+}
+export const storedBytes = (a: Attachment) =>
+  Math.floor((a.dataB64.length * 3) / 4) - (a.dataB64.endsWith("==") ? 2 : a.dataB64.endsWith("=") ? 1 : 0);
 export const totalStored = (list: Attachment[]) => list.reduce((s, a) => s + storedBytes(a), 0);
 export const formatBytes = (n: number) =>
   n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;

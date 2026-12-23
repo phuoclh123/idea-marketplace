@@ -1,0 +1,359 @@
+{
+  "date": "2026-12-23T08:44:39.821Z",
+  "chainId": 97,
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "sellerPlatform": "0x17530d230CD746CDfb190192D16CCB99dC90d939",
+  "buyers": [
+    "0x339b628c7C445B034DA81796eE9663C05208B5f4",
+    "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+    "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7",
+    "0x022d55F42915eF780848160f9DDb8E1095D0F897",
+    "0x8080AB6E8400EC601c903d2C60a75963830e2cba",
+    "0xBC456f32661BCfd64120cB539f108774603e9cA5"
+  ],
+  "teamRun": true,
+  "note": "Team-run BSC testnet branch evidence, not traction. Parallel TEST instances of the same V3 bytecode with minimum windows (production: reveal 1h/holdback 7d/dispute 3d/settle 1d) so timeout branches run live. Amounts disclosed by team for verification; on-chain reveals are only the booleans/index stated per scenario.",
+  "scenarios": {
+    "marketplaceTestInstance": {
+      "contract": "0xe4973f9a30bbaa774204d5d2d2052747d4cbcf28",
+      "txs": {
+        "deploy": "0xbbd9cd19e128ea307bd8dde835a53aa6d72d569c7db581bdc4bdbb4e26b54ace",
+        "mint-339b62": "0x2a32551536531c042ceb909e82821faf7388dd5af13b1d883050bf5f3680f7a2",
+        "approve-339b62": "0xd6e2b10436edb3a6e72f81688badfb51946f9f2de44b4619aef659084b4383b0",
+        "wrap-339b62": "0xe34957684418fc401d029f761d42a443eb0ca14f35d90ba20de05085e25041e6",
+        "operator-339b62": "0x6ebf642767bf38c4b394858e56aa326b2b8ed226781fe1be787dedad27466d73",
+        "mint-59F54c": "0x08d44aa1f7a20b763b67eda173c169e0bd146fe7ae64841c300cf736504eca6d",
+        "approve-59F54c": "0xd923264e3356ddcffa6696f3370bc19d5138b180952b1c7257dd60e3c7e3b46e",
+        "wrap-59F54c": "0xf08b420028ea5cd2852c4d79df0d9e0ae976af04edd8d30f37f1545567c23d5b",
+        "operator-59F54c": "0xad8e83b187a654c517280182ace58e917e9a670d7842e71a95442752b25058f1",
+        "mint-935225": "0xccd7c3136246a7eb3ec9b7ec3bf877198e7c62a278389a45852ef7b83dbba45b",
+        "approve-935225": "0x0c5a2ed8c9346a78532e85bdb995c080e45a067837a1d33ba2022b70b88a7f7a",
+        "wrap-935225": "0x11e74544eb5fadc8920293452e47b039a6792ae1b4d0c07bbc7e9f8c893558b3",
+        "operator-935225": "0x441cf57834dbccad624efe4a33ea058c91b424252de8e2c509a383f6bbc24366",
+        "mint-022d55": "0x6292655f887bfe837cc94e25571d865bfed30b1dfc25de78b370ef83dc188916",
+        "approve-022d55": "0x8abcc6be39357e3159b765099b240427dd78e4c23420b9a1d7917c6d9b23b87b",
+        "wrap-022d55": "0x6e0c3428aab9897cd81916099f2af074506e7fadaf774e08738605263bc7a71b",
+        "operator-022d55": "0xa2d6b3ac7dae00d2c345c8610f8b84e8a814c35f222a04149f68362a94b53212",
+        "mint-8080AB": "0xd9e24edf51cd417370c8c4f3260ee9610bfb4984f837395c05fa592a1cb643d9",
+        "approve-8080AB": "0x38bb362d9c9e8f5d6fc3db59597e491b8ab6f19277a2c272ccf4a4096ba9db96",
+        "wrap-8080AB": "0x23a2786bd2a1533ced006f8deb4650f4313586b8db801dff5c989777d5f415d1",
+        "operator-8080AB": "0xcf27393be7f14483ea342fcff5f66a843ac4f69ab22523050592d146ab8ac940",
+        "mint-BC456f": "0x9b6f26019bb68fce5862c64e316dc3c232e99740795e47e3a80d43badf906a2d",
+        "approve-BC456f": "0x5913fcc96e8160c9215015cada7c29194e95bc185b74033806dbc4f0165150ae",
+        "wrap-BC456f": "0x6dfaf12285fee8ea1f8d317d16d902f74e2678a515617ed66550c4b4bcbb8dac",
+        "operator-BC456f": "0xd00bc9e2d3f0bbb1212f2498d64beade530058a273d7d91782c1de037513ff3c"
+      },
+      "windows": {
+        "revealSec": 180,
+        "holdbackSec": 150,
+        "disputeSec": 60,
+        "feeBps": 500,
+        "holdbackBps": 2000
+      }
+    },
+    "auctionTestInstance": {
+      "contract": "0xad64058e33c2a537d59c697b4cb8234d0cd61770",
+      "txs": {
+        "deploy": "0xf36c7de091d21c785f4238cd5543d19de4e0733d0884a09ff27cf348d8c80b93",
+        "operator-339b62": "0xc38f25305d9c0ecc7dc5f156d26f4fb6640b0fc043c7410f62d4ab6c1efa43b2",
+        "operator-59F54c": "0xd6e807a652479d8788169437117543703cae2a706c7f68c4c682a3c34e6d73cd",
+        "operator-935225": "0x6a6ac383eef166189198c9eac3affc7f618682bd71027f42c81753f1eafe5445",
+        "operator-022d55": "0x97f0d41f579bdd082198ae1c50e6ed4553b11093f03d9e97c8adaaffda55f779",
+        "operator-8080AB": "0x586cb97f93937cfb44ebc234d79e93309cc9addb3baca371754690e6505e1cb5",
+        "operator-BC456f": "0xb1896a22a86a9ca7ac1fe047e8ef09039c1b2957e50167aaebff11f4a38648ca"
+      },
+      "windows": {
+        "settleSec": 180,
+        "revealSec": 60,
+        "holdbackSec": 150,
+        "disputeSec": 60,
+        "durationSec": 90
+      }
+    },
+    "mktSetup": {
+      "pricesCusdc": [
+        1,
+        5,
+        25
+      ],
+      "txs": {
+        "listIdea": "0xc7c9f86a8af16ad1a222832eac1dc007c4184a02433cba8d5523ef6e7bb8691b"
+      },
+      "ideaId": "1",
+      "ideaA": "1"
+    },
+    "mktDisputeResolveBuyer": {
+      "buyer": "0x339b628c7C445B034DA81796eE9663C05208B5f4",
+      "level": 2,
+      "priceCusdc": 5,
+      "txs": {
+        "openUnlock": "0x04ff73d8d222a02cf6686a4e552368ac360ba98b2885b8f08cfda1e6a84ef942",
+        "finalizeUnlock": "0xf1308e764532e19fe3681bdccef39bb7f0906f0a9d98f41b05c56b17ac922bd0",
+        "disputeHoldback": "0xf124d7f10f09fcf90bbecb89a08a24ba55e52526733689afec9afb8e1ba8b711",
+        "resolveDisputeRefundBuyer": "0xa98bf661d6a37061727fd16a20de775bedab044aaef31960ae34e422cbeb238b"
+      },
+      "paidEnough": true,
+      "stateHoldback": true,
+      "holdbackBaseUnits": "950000",
+      "stateDisputed": true,
+      "stateDisputeRefunded": true
+    },
+    "mktDisputeResolveSeller": {
+      "buyer": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+      "level": 2,
+      "priceCusdc": 5,
+      "txs": {
+        "openUnlock": "0x0297f10945c850e2fcc4ea3b9a52834ccac64ccffd18aba08246cc117dcf712a",
+        "finalizeUnlock": "0xeee244cc4beb8669d895f6083e1cad42d7ad1ea07a178b4b496588c7a6137f26",
+        "disputeHoldback": "0xef1c3f8f8c101072f25f69c36bf62539f93e513c121500951c5eed996bff0fcd",
+        "resolveDisputePaySeller": "0x0fc2d638b6872f16b4d5abba5f27cd95416bdb4bc6ee268505c876911f8744c7"
+      },
+      "stateHoldback": true,
+      "stateCompleted": true
+    },
+    "mktDisputeTimeout": {
+      "buyer": "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7",
+      "level": 2,
+      "priceCusdc": 5,
+      "txs": {
+        "openUnlock": "0xfb5c67a44cfa3d9225fbc072ef820be8e663ea82203eb0a1cefbf070a30f3009",
+        "finalizeUnlock": "0x0021d1262ee7f8a6cc482e3951edfed7f0c50f7b0060bdabe06e8a25c57c8b3c",
+        "disputeHoldback": "0x1ce01119854d5addf55d5e99a3d53da9db6e8c5f2951788c5b1f45174e9a7e32",
+        "claimDisputeTimeout": "0xaa90a8cdfcc93b391441def4ae4376af3c05b72be9968e9170771885f83de6c6"
+      },
+      "escrowId": "3",
+      "disputeDeadline": 1798016151,
+      "stateDisputeRefunded": true
+    },
+    "mktHoldbackRelease": {
+      "buyer": "0x022d55F42915eF780848160f9DDb8E1095D0F897",
+      "level": 2,
+      "priceCusdc": 5,
+      "txs": {
+        "openUnlock": "0xe10ef64bc2be78a52b9093332047bc72197d5a946199b2490291d710d181f297",
+        "finalizeUnlock": "0xdb00b09df35dbad95b09c5fc9afbe404584cb8046c2eab7373dc5bb4a6114b32",
+        "earlyReleaseHoldback": "0xe7b1cdc0abb890483a39f34cfe10b22c685bbff85845da2d828c96bc580c14eb",
+        "doubleFinalize": "0x371fe22fd2c7e1c0a103b1a5683ec76a59f667fb453dc0d97ca7c5e9fd3d7a98",
+        "releaseHoldback": "0x9e99033d558e8bbfb00258f9214832ddb99fbf490bbd9174cc2a4855d8f1a280"
+      },
+      "stateHoldback": true,
+      "holdbackReleaseAt": 1798016256,
+      "earlyReleaseHoldbackRevertedOnChain": true,
+      "doubleFinalizeRevertedOnChain": true,
+      "stateCompleted": true
+    },
+    "mktRevealTimeout": {
+      "buyer": "0x8080AB6E8400EC601c903d2C60a75963830e2cba",
+      "level": 1,
+      "priceCusdc": 1,
+      "txs": {
+        "openUnlock": "0x9bd3416c17028a02e36375eddd0e517ef3214e87383ecc105be4aafa71bb561b",
+        "refundOnRevealTimeout": "0x78247da393614e8b7ded7af720e6e088816a3eaaac42d01a295aff9a357650d2"
+      },
+      "revealDeadline": 1798016302,
+      "stateRefunded": true,
+      "accessStill0": true
+    },
+    "mktShortPayRetry": {
+      "buyer": "0xBC456f32661BCfd64120cB539f108774603e9cA5",
+      "level": 2,
+      "priceCusdc": 5,
+      "shortPayCusdc": 1,
+      "txs": {
+        "openUnlockShort": "0xa1dbe1c4dade88ed2991f6b010c206c73377b1417f1e248929acb4ce6f3faa89",
+        "finalizeShort": "0x607956ba9b2ff1b808b0a58de407f0e008c4a7be163b2c90fd44b60e51c76b91",
+        "openUnlockRetry": "0x1668875d825c64bb77c5dbeacd756045ac8157ba1afad45abbe59381a21de784",
+        "finalizeRetry": "0x8b50df82473f1c5fb9fe001f560c0ade5ce5bb52a27efcb75d4f486974ca962a"
+      },
+      "paidEnoughFalse": true,
+      "stateRefunded": true,
+      "retryPaidEnough": true,
+      "retryStateHoldback": true,
+      "accessLevel2": true
+    },
+    "mktExclusiveRace": {
+      "buyers": [
+        "0x339b628c7C445B034DA81796eE9663C05208B5f4",
+        "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD"
+      ],
+      "level": 3,
+      "priceCusdc": 25,
+      "txs": {
+        "listIdea": "0x5c46f099e873aca1c7390640e07369edf0e2aa95ce7eaa7acf01a11fa0837980",
+        "openUnlockBuyerA": "0xb8457310969cfaefce043a96a17d488e8cff234db76ee93f32fe682691f1b5fb",
+        "openUnlockBuyerB": "0x55755a7f9b732d41740bb467825c960c2922e127eafd57f84d0545f7adfaf6aa",
+        "finalizeBuyerA": "0x5272647d385b3ae0a9ec9386fbeeee6bac33499f062d7483f5fc8bfba0f1940c",
+        "finalizeBuyerB": "0x28b208ddbd4a2afa9be1ffbd1e289a866ef592a42c35a39b488f341b03902cf5"
+      },
+      "ideaId": "2",
+      "winnerHoldback": true,
+      "loserPaidEnoughButRefunded": true,
+      "winnerAccess3": true,
+      "loserAccess0": true,
+      "soldExclusive": true
+    },
+    "aucBelowReserve": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "bidsCusdc": [
+        5,
+        8
+      ],
+      "txs": {
+        "createAuction": "0x389a2fc367f38dfbc4d8adfb46645f76a8faa108718aa37a6c5bac447ed0c791",
+        "bid5": "0x466d21eabf60e6df280b8b2f38b8e2ae2b4b01221ae5b0ad4a197ff5f9f11ba7",
+        "bid8": "0x1e2e18fa031fe398645b81c752752669e2d76385412ff71198318a93949d837c",
+        "closeAuction": "0x89d8f8e84d7c224e8bd5c682c675e7035010601313179cf7a6c6331268be17ba",
+        "revealClose": "0x8a6cb05006df034a9fc13a8793ff602a64cf2a28c7f5246a79fd0ed84d1035c6",
+        "refundCollateralBidder1": "0x4cf7f323e1a342a576484a4791d2de3086bba34f7aadec1595cebd4748cc2b84",
+        "refundCollateralBidder2": "0xfdd4df69f3ad7c64c2eae894226ad33afef49edbd0e40eb1c3e8c40d72de6c14",
+        "doubleRefundCollateral": "0xe13bbbba1e97b594389ea0bc2c138817e4422275a47f5dfa41b6ed9aaa126d44"
+      },
+      "auctionId": "1",
+      "endTime": 1798016416,
+      "winnerIndex": 1,
+      "meetsReserve": false,
+      "winner": "0x0000000000000000000000000000000000000000",
+      "settleDeadline": 0,
+      "meetsReserveFalse": true,
+      "stateBelowReserve": true,
+      "doubleRefundCollateralRevertedOnChain": true
+    },
+    "aucWhaleShortRetryDispute": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "whaleBidCusdc": 100,
+      "whaleCollateralCusdc": 0.5,
+      "honestBidCusdc": 20,
+      "txs": {
+        "createAuction": "0x5455865b9db4740ceadf6a474663f7cf37efa3d9362617fd9965aa3da73d1358",
+        "whaleBidUnderCollateralised": "0x2c796f71f459c15926549fa07f3b9f7507fbb486f6a69378fd4a7d7b3d5d4c1f",
+        "honestBid20": "0xe3f0ed3057284f96d7418b8e622dd39ee74e54920b8c66616a1ab7930d9b5a19",
+        "closeAuction": "0x5cc6a75f9b97249695e2bef4f903cc1ac22872402bc69a4a95f04c120b6fed58",
+        "revealClose": "0x189255481760f459082c73d7cec622b67862f2f3018ccd2caef45810ac6e1f90",
+        "settleShort10": "0xa501f38c01a6db04ed254dddb1f7bdbf89c82c9c58fd9da5f0ae22181070dbe3",
+        "finalizeShort": "0xc634d3047a2a93ea83ecc90c360439f3746248cd82e34ba4415d42272148d464",
+        "settleRetry20": "0x9d7ff14ff703ed3e8fd6283161906cc94f0a09b21e441c81dda475b37de8f72e",
+        "finalizeRetry": "0xbec60f4b048da14ab60c55d359c23d7267967567c71d3ccaf3a8062efa7faf88",
+        "disputeHoldback": "0x2f6c71b6ad43c67bd10a287bad596a9c86dd7bb94793012e0b437e845fb5526c",
+        "resolveDisputeRefundWinner": "0xc444c1cec8135cb85b9313a29ee3384936e0c79e93dcf313a3c6c3d1d6fa970f",
+        "refundWhaleExactCollateral": "0xabea7f584f48eb46bd102fa757228e9861bd8db2bf87ad762a28db12ce17f20d",
+        "refundWinnerCollateral": "0x5470d57870d90dcf5d66f8f5096175678969de870a6d79f6d3ee3574c735f948"
+      },
+      "auctionId": "2",
+      "endTime": 1798016428,
+      "winnerIndex": 1,
+      "meetsReserve": true,
+      "winner": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+      "settleDeadline": 1798016641,
+      "honestBidderWonNotWhale": true,
+      "shortPaidEnoughFalse": true,
+      "backToAwaitingSettlement": true,
+      "retryPaidEnough": true,
+      "stateHoldback": true,
+      "winnerAccess3": true,
+      "stateDisputed": true,
+      "stateCompleted": true
+    },
+    "aucWinnerDefaultSlash": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "bidsCusdc": [
+        15,
+        12
+      ],
+      "txs": {
+        "createAuction": "0xc578d4d960890fdc48283978dc9e6dd6770e65a40db0e4b11445b0b7e2b0e1bc",
+        "bid15Winner": "0xa7d581cd387633fd1c060a46c060d1385872bb18f5e8c1472fb7ad33284f7e67",
+        "bid12Loser": "0xb80d2dcf789f7b6a8eb81c9ba96c0a1ffeb4d0a3aab025bc3847c98c75ca65b3",
+        "closeAuction": "0x4027b30b9819f4da114b8ae6494a3e9c352566e622a3e7e8a274dc3a44538ae9",
+        "revealClose": "0x6a76c77f2bfcd04af28d023fcb25f5186220d3716cc8d6d01872e0df87a60d2b",
+        "cancelExpiredSlash": "0x98b487d10f9d82e2f67d67e1e2daa205766bbde74389666060450385413f7aa1",
+        "refundLoserCollateral": "0xa357415fb544141a9378810a6dca33b5e3eda9c4547bbb555a1fb11935985d61",
+        "winnerRefundAfterSlash": "0x0cf341ce87798c90f154ec62e7f217fe6144ce9302f5d3c91d239a18b2caf237"
+      },
+      "auctionId": "3",
+      "endTime": 1798016446,
+      "winnerIndex": 0,
+      "meetsReserve": true,
+      "winner": "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7",
+      "settleDeadline": 1798016853,
+      "winnerIsBidder3": true,
+      "stateCancelled": true,
+      "winnerCollateralClaimedSlashed": true,
+      "winnerRefundAfterSlashRevertedOnChain": true
+    },
+    "aucPaymentTimeoutHoldbackRelease": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "bidCusdc": 15,
+      "txs": {
+        "createAuction": "0x1e99c751e6341f7b6950d8d051d0baf123f681d6f491f1512aa381ebbfd37a82",
+        "bid15": "0xaf81d03da7ba7cbf770a07b5b4b9a6ae8c136c4dee44f8f7e992c6762f689bf3",
+        "closeAuction": "0x981c9059b2fd386b4d8cd60ab80cf782c84b0df5aff35acbe8990ace2cba33cb",
+        "revealClose": "0x30aba09d4b026baee260228eef085baa869c9c72a9560873f952f54a531e367a",
+        "settleNoFinalize": "0x9b0c8f11016821d5db923db4ea795be70c8a33064860bc11c00ec338b21970cb",
+        "refundPaymentTimeout": "0x64248a2c3539480f6dac53266a1a4e0616bc56d73560aaabeb11cbc28fcf2044",
+        "settleRetry": "0xea6ff965521691c25ac33b1c5254e83ecac04c7e107d430c2bea7ddef974f09a",
+        "finalizeRetry": "0x3211354998ee612a15d2f193ebd75b1bf73849b4350ae6c16f44568173e49027",
+        "refundCollateral": "0x8aa7838170d2cee0ba91e8fe92ab8fe3a68058cd49ef5cb418fe99762da1ea90",
+        "releaseHoldback": "0xe947adb32caea42d61c3f8d8376a5b9c26e70c8b8a68be2d206c9d85898d69c6"
+      },
+      "auctionId": "4",
+      "endTime": 1798016458,
+      "winnerIndex": 0,
+      "meetsReserve": true,
+      "winner": "0x8080AB6E8400EC601c903d2C60a75963830e2cba",
+      "settleDeadline": 1798016706,
+      "winnerIsBidder5": true,
+      "paymentDeadline": 1798016591,
+      "backToAwaitingSettlement": true,
+      "stateHoldback": true,
+      "holdbackReleaseAt": 1798016762,
+      "stateCompleted": true
+    },
+    "aucDisputeTimeout": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "bidCusdc": 15,
+      "txs": {
+        "createAuction": "0x906c4e5e1fcce0c85586b6046f8babf1b4de3bb04a84ddfd1c66b036784df031",
+        "bid15": "0x46c0159bc26df13e4a3dd2813296168a448eccbff6844bdce240551a5a0206a9",
+        "closeAuction": "0x83e8e204eeb9813d06a771047b8f3acbbfa2c09b996808c966a7b0ed8a226c6d",
+        "revealClose": "0xd813f93ce444fd3f3e652feabae247ae1353815fa1dcd4b033a3e9e0df74ac83",
+        "settle": "0xee68761e5c9e41d2e4de89a967da0691f0003a70bb43caf7e5b735aa29982f8e",
+        "finalizeSettlement": "0x52e521360acf63664947fc1d55732d053db7c4d7346c452877b136d56669d26e",
+        "disputeHoldback": "0xb7651a6a8eaf077e57d36b55906dc4d32c2d3639ff12b2798e159d8cb051db93",
+        "refundCollateral": "0x0a013de0f21e2ea12d6c8ce9107ad84bdf7c701262cd855f8f93dc63baf11b42",
+        "claimDisputeTimeout": "0xf9bceedfe08f5a6a92ec404163037f77729dd59e13a23c1e91e3782273b486ea"
+      },
+      "auctionId": "5",
+      "endTime": 1798016469,
+      "winnerIndex": 0,
+      "meetsReserve": true,
+      "winner": "0xBC456f32661BCfd64120cB539f108774603e9cA5",
+      "settleDeadline": 1798016816,
+      "winnerIsBidder6": true,
+      "stateHoldback": true,
+      "disputeDeadline": 1798016713,
+      "stateCompleted": true
+    },
+    "aucZeroBid": {
+      "reserveCusdc": 10,
+      "collateralCusdc": 2,
+      "bidsCusdc": [],
+      "txs": {
+        "createAuction": "0xc036ca071445e2dd757290488193685bfca30f87c7051bd8f375e763a908b557",
+        "closeAuction": "0x3a74cdb4fb82c763a8621a2b29f6d622d17eaac51c3aab04de0ace7161dc95e7"
+      },
+      "auctionId": "6",
+      "endTime": 1798016481,
+      "zeroBidBelowReserve": true,
+      "stateBelowReserve": true
+    }
+  },
+  "gasTbnbSoFar": "0.0074352786",
+  "finishedAt": "2026-12-23T09:08:05.790Z",
+  "gasTbnb": "0.0074352786",
+  "allBranchesPass": true
+}

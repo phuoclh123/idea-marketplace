@@ -14,7 +14,7 @@ import { SellerAvatar, shortAddr } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import MediaUploader from "@/components/MediaUploader";
 import AuthButton from "@/components/AuthButton";
-import { MAX_TOTAL_STORED, formatBytes, totalStored, type Attachment } from "@/lib/attachments";
+import { MAX_TOTAL_STORED, formatBytes, splitAttachments, totalStored, type Attachment } from "@/lib/attachments";
 import { buildPublicMetadata, storePublicMetadata, withPublicPointer } from "@/lib/publicMetadata";
 
 /**
@@ -200,9 +200,9 @@ export default function Submit() {
       const enc = await encryptDocument(document);
       // Sealed media: image #1 -> Level 2 bundle; images #2-5 + files ->
       // Level 3 bundle. Each bundle has its own AES-256-GCM key.
-      const l2Bundle = images.length ? await encryptDocument(JSON.stringify([images[0]])) : null;
-      const l3Items = [...images.slice(1), ...files];
-      const l3Bundle = l3Items.length ? await encryptDocument(JSON.stringify(l3Items)) : null;
+      const split = splitAttachments(images, files);
+      const l2Bundle = split.l2.length ? await encryptDocument(JSON.stringify(split.l2)) : null;
+      const l3Bundle = split.l3.length ? await encryptDocument(JSON.stringify(split.l3)) : null;
       // Ciphertext package v3 contains NO keys. Keys go to the seller
       // keystore (separate localStorage namespace, recovery-exportable);
       // the package goes to IPFS via the signed upload API when storage is
@@ -228,7 +228,7 @@ export default function Submit() {
         v: 3,
         contentHash: enc.contentHash,
         manifest: {
-          images: images.length, files: files.length,
+          ...split.manifest,
           ...(publicPointer ? { publicMetadataUri: publicPointer.uri, publicMetadataSha256: publicPointer.sha256 } : {}),
         },
         doc: { ciphertextB64: enc.ciphertextB64, ivB64: enc.ivB64, saltB64: enc.saltB64 },

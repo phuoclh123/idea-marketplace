@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-23T13:45:46.378Z",
+  "chainId": 97,
+  "v3": "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "seller": "0x17530d230CD746CDfb190192D16CCB99dC90d939",
+  "buyer": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+  "txs": {
+    "listIdeaV3": "0x2631ea6d98b715628268a004b6090ddaf2db43ae569009ab6912dcba40674a0a",
+    "mintUsdcMock": "0xc407622e5ec45e35c6373f0957df187a1f96086bf2e1ab356156219a2a30306a",
+    "approveWrap": "0x3c95bbfcc391cb3aad051648bb216949813d3e3dbae6f538bb7863604e29c2a6",
+    "wrapCusdc": "0xae50c6aee679d0d7a5c9e9a530706aab2f5336531aab9750eee1acdf866598e4",
+    "setOperator": "0xf321285a66a89316ba8c1f334cb13a18ccfa500fe2971d4a76dcf65d4bb9832d",
+    "openUnlockL2": "0x330de60e1611a8773c31aadf6ef34b11617bbf1375749d656173224a50f699d2",
+    "finalizeUnlockL2": "0x228cb193471835c805b43906b97e40ad48b32c8e8bf171dd6d0e24f35f2d02c4",
+    "openUnlockL3": "0xc6c06ba3a751607e6b43f89ecdd5f9b0a1cd14e296009e2c1c5aecc08d588c4d",
+    "finalizeUnlockL3": "0x97ffe7d1bb22bfa25476bcb3b5e66457d343c9dc7996f026e2189277da1a0546"
+  },
+  "attachments": [
+    {
+      "name": "concept-1.png",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 8451,
+      "sha256": "82ace2707b8c804d00e2f40a8619d1c3b20e93e61837007b8a2961a7db585815",
+      "level": 2
+    },
+    {
+      "name": "concept-2.png",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 8447,
+      "sha256": "4ed76015bdf3b5ebcb51bfd453f591589b8faf00f62371156ab657985bb77454",
+      "level": 3
+    },
+    {
+      "name": "concept-3.png",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 8451,
+      "sha256": "0d203c4f2b94eacc7ad0cb57e4284fb0f190a681acab17455f680ee8cc117c3e",
+      "level": 3
+    },
+    {
+      "name": "concept-4.png",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 8471,
+      "sha256": "0b4452ebf0052659bfff5081b6f4f147e64d91e374b307de4c63813e825f1a10",
+      "level": 3
+    },
+    {
+      "name": "concept-5.png",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 8488,
+      "sha256": "14dd613bad8ba2fcf1e59d3e4e273d371c0008327ad868bf5f2a92f1a1f0fb1d",
+      "level": 3
+    },
+    {
+      "name": "plan.pdf",
+      "kind": "file",
+      "mime": "application/pdf",
+      "size": 114,
+      "sha256": "bd70f39df759e75cb66d759da1cb54a264a0fb76e39b41753590b1c708b0f707",
+      "level": 3
+    },
+    {
+      "name": "notes.txt",
+      "kind": "file",
+      "mime": "text/plain",
+      "size": 58,
+      "sha256": "ce7364d6e3d99cf7f7888c5142f2fddf93648cd75e7c926bcdcb0a9869317e54",
+      "level": 3
+    },
+    {
+      "name": "budget.csv",
+      "kind": "file",
+      "mime": "text/csv",
+      "size": 35,
+      "sha256": "92653c203c9391a35326115ec27e10d21eafa70cec6b020dec5f5ff379a3e4d0",
+      "level": 3
+    }
+  ],
+  "manifest": {
+    "images": 5,
+    "files": 3
+  },
+  "ciphertextURI": "ipfs://bafkreigsm3qc3bghqjfbbsogi2uqmeacowsrpixmduex7g6yjlrp2viupi",
+  "contentHash": "0x70245b0dfb4af0de7edfa2fa92720a918ae678abe4a29ccca356cd66b4b99ec8",
+  "packageSha256": "d266e02d84c7824a10c9c646a906100275a517a2ec1d097f9bd84ae2fd55147a",
+  "pricesCusdc": [
+    "1",
+    "5",
+    "25"
+  ],
+  "ideaId": "3",
+  "gateway": "https://gateway.pinata.cloud/ipfs/",
+  "ipfsFetchSha256Match": true,
+  "escrowL2": "2",
+  "accessAfterL2": 2,
+  "keyL2CommitmentMatch": true,
+  "l2Opened": [
+    "concept-1.png"
+  ],
+  "l2ImageSha256Match": true,
+  "level3BlockedAtL2": true,
+  "escrowL3": "3",
+  "accessAfterL3": 3,
+  "keyL3CommitmentMatch": true,
+  "l3Opened": [
+    "concept-2.png",
+    "concept-3.png",
+    "concept-4.png",
+    "concept-5.png",
+    "plan.pdf",
+    "notes.txt",
+    "budget.csv"
+  ],
+  "l3AllSha256Match": true,
+  "documentDecryptMatch": true,
+  "gasTbnb": "0.0007608886"
+}

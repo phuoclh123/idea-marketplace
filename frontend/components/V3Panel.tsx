@@ -13,13 +13,16 @@ import { V3_ADDRESS, CUSDC_ADDRESS, USDC_MOCK_ADDRESS, v3Abi, cusdcAbi, usdcMock
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { encryptUint64For, publicDecryptProof, userDecryptHandles } from "@/lib/fhe";
 import { decryptDocument } from "@/lib/crypto";
-import { fetchCiphertextPackage } from "@/lib/keystore";
+import { fetchCiphertextPackage, openMediaBundle, saveBuyerKeys } from "@/lib/keystore";
+import { formatBytes, type Attachment } from "@/lib/attachments";
 
-const IDEA_ID = 1n;
 const E2E_FINALIZE_TX = "0xe4f9dd6e68505b3e9b243a8f182b6ee16c995d4929ae05d11e2b287ee9e3c344";
 const fmt = (base: bigint) => (Number(base) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 6 });
 
-export default function V3Panel() {
+export default function V3Panel({ ideaId = 1n, onAccessChange }: {
+  ideaId?: bigint; onAccessChange?: (level: number) => void;
+} = {}) {
+  const IDEA_ID = ideaId;
   const { t } = useLang();
   const { address } = useAccount();
   const publicClient = usePublicClient({ chainId: bscTestnet.id });
@@ -30,6 +33,7 @@ export default function V3Panel() {
   const [error, setError] = useState("");
   const [doneLevel, setDoneLevel] = useState<number | null>(null);
   const [doc, setDoc] = useState("");
+  const [media, setMedia] = useState<Attachment[]>([]);
 
   const refresh = useCallback(async () => {
     if (!publicClient) return;
@@ -38,10 +42,10 @@ export default function V3Panel() {
       setPrices([...idea.prices]);
       if (address) {
         const lvl = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "accessLevel", args: [IDEA_ID, address] });
-        setAccess(Number(lvl));
+        setAccess(Number(lvl)); onAccessChange?.(Number(lvl));
       } else setAccess(null);
     } catch { /* RPC hiccup: panel still renders static evidence */ }
-  }, [publicClient, address]);
+  }, [publicClient, address, IDEA_ID, onAccessChange]);
   useEffect(() => { refresh(); }, [refresh]);
 
   async function waitReceipt(hash: `0x${string}`) {
@@ -61,27 +65,45 @@ export default function V3Panel() {
     }
   }
 
+  async function decryptLevelKey(level: number, commitments: readonly `0x${string}`[]) {
+    const handles: `0x${string}`[] = [];
+    for (let i = 0; i < 4; i++) {
+      handles.push(await publicClient!.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "keyChunk", args: [IDEA_ID, level, i] }));
+    }
+    const words = await userDecryptHandles(handles, V3_ADDRESS, address!);
+    const keyBytes = new Uint8Array(32);
+    words.forEach((w, i) => {
+      const hex = w.toString(16).padStart(16, "0");
+      for (let j = 0; j < 8; j++) keyBytes[i * 8 + j] = parseInt(hex.slice(j * 2, j * 2 + 2), 16);
+    });
+    if (keccak256(keyBytes).toLowerCase() !== commitments[level - 1].toLowerCase())
+      throw new Error(`level ${level} key commitment mismatch`);
+    return btoa(String.fromCharCode(...keyBytes));
+  }
+
   async function decryptMyDocument() {
     if (!address || !publicClient) return;
     setBusy(t("v3.stepKeys")); setError("");
     try {
       const idea = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "getIdea", args: [IDEA_ID] });
-      const handles: `0x${string}`[] = [];
-      for (let i = 0; i < 4; i++) {
-        handles.push(await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "keyChunk", args: [IDEA_ID, 1, i] }));
-      }
-      const words = await userDecryptHandles(handles, V3_ADDRESS, address);
-      const keyBytes = new Uint8Array(32);
-      words.forEach((w, i) => {
-        const hex = w.toString(16).padStart(16, "0");
-        for (let j = 0; j < 8; j++) keyBytes[i * 8 + j] = parseInt(hex.slice(j * 2, j * 2 + 2), 16);
-      });
-      if (keccak256(keyBytes).toLowerCase() !== idea.keyCommitments[0].toLowerCase())
-        throw new Error("key commitment mismatch");
-      const keyB64 = btoa(String.fromCharCode(...keyBytes));
+      const lvl = Number(await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "accessLevel", args: [IDEA_ID, address] }));
+      if (lvl < 1) throw new Error("no access level yet");
+      // Key mapping (submit): L1 = document key, L2 = media image #1 key,
+      // L3 = media images #2-5 + files key. Decrypt only granted levels;
+      // higher chunks stay ACL-blocked by the contract/relayer.
+      const keys: { doc?: string; l2?: string; l3?: string } = {};
+      keys.doc = await decryptLevelKey(1, idea.keyCommitments);
+      if (lvl >= 2) keys.l2 = await decryptLevelKey(2, idea.keyCommitments);
+      if (lvl >= 3) keys.l3 = await decryptLevelKey(3, idea.keyCommitments);
+      saveBuyerKeys(`v3-${IDEA_ID.toString()}`, keys);
       const pkg = await fetchCiphertextPackage(idea.ciphertextURI);
       if (!pkg) throw new Error("ciphertext package not reachable");
-      setDoc(await decryptDocument(pkg.pkg.doc.ciphertextB64, pkg.pkg.doc.ivB64, keyB64));
+      setDoc(await decryptDocument(pkg.pkg.doc.ciphertextB64, pkg.pkg.doc.ivB64, keys.doc));
+      const opened: Attachment[] = [];
+      if (lvl >= 2) opened.push(...await openMediaBundle(pkg.pkg.media.l2, keys.l2));
+      if (lvl >= 3) opened.push(...await openMediaBundle(pkg.pkg.media.l3, keys.l3));
+      setMedia(opened);
+      onAccessChange?.(lvl);
     } catch (e) {
       const key = walletErrorKey(e);
       setError(t("v3.error", { msg: key ? t(key) : (e instanceof Error ? e.message.slice(0, 160) : "") }));
@@ -164,6 +186,29 @@ export default function V3Panel() {
         <div className="mt-5 rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-4">
           <p className="font-semibold text-emerald-200">{t("v3.docTitle")}</p>
           <p className="mt-1 break-words text-sm leading-relaxed text-[#A5B1C2]">{doc}</p>
+        </div>
+      )}
+      {media.length > 0 && (
+        <div className="mt-5">
+          <p className="font-semibold text-emerald-200">{t("media.detailTitle")} · {media.length}</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {media.filter((a) => a.kind === "image").map((a) => (
+              <figure key={a.id} className="overflow-hidden rounded-2xl border border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`data:${a.mime};base64,${a.dataB64}`} alt={a.name} className="h-40 w-full object-cover" />
+                <figcaption className="truncate px-3 py-2 text-[12.5px] text-[#A5B1C2]" title={a.name}>{a.name} · {formatBytes(a.size)}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="mt-3 space-y-2">
+            {media.filter((a) => a.kind === "file").map((a) => (
+              <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#111827] px-3.5 py-3">
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-100" title={a.name}>{a.name}</span>
+                <span className="font-mono text-[12.5px] text-slate-500">{formatBytes(a.size)}</span>
+                <a href={`data:${a.mime};base64,${a.dataB64}`} download={a.name} className="btn-ghost shrink-0 px-3.5 py-2 text-[12.5px]">{t("media.download")}</a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">{t("v3.limits")}</p>
