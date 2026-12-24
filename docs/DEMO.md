@@ -1,5 +1,7 @@
 # IDEA MARKETPLACE — Demo Guide
 
+> **Status 24/12/2026:** Demo current V3 first (cUSDC, seller offline, sealed winning amount); V2 Auction #100 is historical evidence. Video 3 phút chưa quay, thread X đầy đủ chưa đăng, HackQuest chưa nộp; hạn 06:59 16/01/2027 VN.
+
 Step-by-step demo of the confidential-finance core — FHE sealed-bid auction, escrow settlement, progressive paid disclosure — on BSC testnet (chain ID 97), plus the 3-minute pitch video script.
 
 ## Recorded evidence run — 1 seller, 3 sealed bids (BSC testnet)

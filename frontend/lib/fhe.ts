@@ -59,11 +59,34 @@ export async function encryptUint64For(
   return { encryptedValue: result.encryptedValues[0] as `0x${string}`, inputProof: result.inputProof };
 }
 
+// Relayer readiness: a fresh ciphertext can take a while to propagate to
+// the gateway chain; decryptPublicValues then fails with 503
+// readiness_check_timed_out ("Ciphertext not ready for decryption").
+// Retry with backoff instead of surfacing a dead-end error mid-purchase —
+// the escrow stays pending on-chain and finalize succeeds once ready.
+async function decryptPublicWithRetry(
+  sdk: Awaited<ReturnType<typeof sdkFor>>, handles: `0x${string}`[],
+) {
+  let last: unknown;
+  for (let attempt = 1; attempt <= 12; attempt++) {
+    try {
+      return await sdk.decryption.decryptPublicValues(handles);
+    } catch (e) {
+      last = e;
+      const msg = e instanceof Error ? e.message : String(e);
+      const transient = /503|readiness|not ready|timed?_?out|gateway|fetch|network/i.test(msg);
+      if (!transient || attempt === 12) throw e;
+      await new Promise((r) => setTimeout(r, Math.min(30_000, 5_000 * attempt)));
+    }
+  }
+  throw last;
+}
+
 /** KMS public decryption of a made-publicly-decryptable handle, returning
  *  the exact args FHE.checkSignatures expects on-chain. */
 export async function publicDecryptProof(handle: `0x${string}`, userAddress: `0x${string}`) {
   const sdk = await sdkFor(userAddress);
-  const reveal = await sdk.decryption.decryptPublicValues([handle]);
+  const reveal = await decryptPublicWithRetry(sdk, [handle]);
   return {
     clearValue: reveal.clearValues[handle],
     abiEncodedCleartexts: reveal.abiEncodedClearValues,
@@ -126,7 +149,7 @@ export async function encryptUint64PairFor(
  *  winner index + meets-reserve), args ready for FHE.checkSignatures. */
 export async function publicDecryptProofMulti(handles: `0x${string}`[], userAddress: `0x${string}`) {
   const sdk = await sdkFor(userAddress);
-  const reveal = await sdk.decryption.decryptPublicValues(handles);
+  const reveal = await decryptPublicWithRetry(sdk, handles);
   return {
     clearValues: reveal.clearValues,
     abiEncodedCleartexts: reveal.abiEncodedClearValues,

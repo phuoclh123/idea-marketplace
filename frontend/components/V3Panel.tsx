@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccount, usePublicClient } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
-import { keccak256 } from "viem";
+import { encodeAbiParameters, keccak256 } from "viem";
 import { useLang } from "@/lib/i18n";
 import { V3_ADDRESS, CUSDC_ADDRESS, USDC_MOCK_ADDRESS, v3Abi, cusdcAbi, usdcMockAbi } from "@/lib/contracts";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
@@ -34,6 +34,10 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
   const [doneLevel, setDoneLevel] = useState<number | null>(null);
   const [doc, setDoc] = useState("");
   const [media, setMedia] = useState<Attachment[]>([]);
+  // Paid escrow waiting on the Zama relayer reveal (e.g. relayer 503
+  // readiness): money is in escrow, buyer must be able to resume
+  // finalize or refund after the deadline instead of hitting PendingExists.
+  const [pending, setPending] = useState<{ id: bigint; level: number; deadline: number } | null>(null);
 
   const refresh = useCallback(async () => {
     if (!publicClient) return;
@@ -43,7 +47,19 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
       if (address) {
         const lvl = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "accessLevel", args: [IDEA_ID, address] });
         setAccess(Number(lvl)); onAccessChange?.(Number(lvl));
-      } else setAccess(null);
+        let found: { id: bigint; level: number; deadline: number } | null = null;
+        for (const level of [1, 2, 3]) {
+          const key = keccak256(encodeAbiParameters(
+            [{ type: "address" }, { type: "uint256" }, { type: "uint8" }], [address, IDEA_ID, level]));
+          const id = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "pendingEscrowOf", args: [key] });
+          if (id !== 0n) {
+            const esc = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "getEscrow", args: [id] });
+            found = { id, level, deadline: Number(esc[7]) };
+            break;
+          }
+        }
+        setPending(found);
+      } else { setAccess(null); setPending(null); }
     } catch { /* RPC hiccup: panel still renders static evidence */ }
   }, [publicClient, address, IDEA_ID, onAccessChange]);
   useEffect(() => { refresh(); }, [refresh]);
@@ -134,6 +150,34 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
     } finally { setBusy(""); }
   }
 
+  async function resumePending() {
+    if (!address || !publicClient || !pending) return;
+    setError(""); setBusy(t("v3.stepFinalize"));
+    try {
+      const esc = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "getEscrow", args: [pending.id] });
+      const proof = await publicDecryptProof(esc[11], address);
+      await waitReceipt(await write({ address: V3_ADDRESS, abi: v3Abi, functionName: "finalizeUnlock", args: [pending.id, proof.abiEncodedCleartexts, proof.decryptionProof] }, address));
+      if (!proof.clearValue) throw new Error("paid-enough=false — refunded in full on-chain, top up and buy again");
+      setDoneLevel(pending.level); setPending(null);
+      await refresh(); await decryptMyDocument();
+    } catch (e) {
+      const key = walletErrorKey(e);
+      setError(t("v3.error", { msg: key ? t(key) : (e instanceof Error ? e.message.slice(0, 160) : "") }));
+    } finally { setBusy(""); }
+  }
+
+  async function refundPending() {
+    if (!address || !pending) return;
+    setError(""); setBusy(t("v3.refund"));
+    try {
+      await waitReceipt(await write({ address: V3_ADDRESS, abi: v3Abi, functionName: "refundOnRevealTimeout", args: [pending.id] }, address));
+      setPending(null); await refresh();
+    } catch (e) {
+      const key = walletErrorKey(e);
+      setError(t("v3.error", { msg: key ? t(key) : (e instanceof Error ? e.message.slice(0, 160) : "") }));
+    } finally { setBusy(""); }
+  }
+
   async function buy(level: number) {
     if (!address || !publicClient || !prices) return;
     setError(""); setDoneLevel(null);
@@ -146,10 +190,15 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
       const allowance = await publicClient.readContract({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "allowance", args: [address, CUSDC_ADDRESS] });
       if (allowance < amount) await waitReceipt(await write({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "approve", args: [CUSDC_ADDRESS, amount] }, address));
       await waitReceipt(await write({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "wrap", args: [address, amount] }, address));
-      // 2) Short operator grant so the escrow can pull the encrypted amount.
-      setBusy(t("v3.stepOperator"));
-      const until = Math.floor(Date.now() / 1000) + 3600;
-      await waitReceipt(await write({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "setOperator", args: [V3_ADDRESS, until] }, address));
+      // 2) Operator grant so the escrow can pull the encrypted amount.
+      // Skip the extra signature while a previous grant is still valid;
+      // an expired grant is the NotOperator revert buyers used to hit.
+      const isOp = await publicClient.readContract({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "isOperator", args: [address, V3_ADDRESS] }).catch(() => false);
+      if (!isOp) {
+        setBusy(t("v3.stepOperator"));
+        const until = Math.floor(Date.now() / 1000) + 7200;
+        await waitReceipt(await write({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "setOperator", args: [V3_ADDRESS, until] }, address));
+      }
       // 3) Open escrow with the amount encrypted for the v3 contract.
       setBusy(t("v3.stepOpen"));
       const escrowId = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "nextEscrowId", args: [] });
@@ -158,10 +207,14 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
       // 4) KMS reveal of the paid-enough boolean + finalize (ACL key grant).
       setBusy(t("v3.stepFinalize"));
       const esc = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "getEscrow", args: [escrowId] });
+      setPending({ id: escrowId, level, deadline: Number(esc[7]) });
+      setPending({ id: escrowId, level, deadline: Number(esc[7]) });
       const proof = await publicDecryptProof(esc[11], address);
-      if (!proof.clearValue) throw new Error("paid-enough=false (insufficient cUSDC)");
+      // Always finalize on-chain: a short payment is refunded in full by
+      // the contract and the buyer may retry — never leave it stuck pending.
       await waitReceipt(await write({ address: V3_ADDRESS, abi: v3Abi, functionName: "finalizeUnlock", args: [escrowId, proof.abiEncodedCleartexts, proof.decryptionProof] }, address));
-      setDoneLevel(level);
+      if (!proof.clearValue) throw new Error("paid-enough=false — refunded in full on-chain, top up and buy again");
+      setDoneLevel(level); setPending(null);
       await refresh();
       await decryptMyDocument();
     } catch (e) {
@@ -188,7 +241,7 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
             <div key={level} className="rounded-2xl border border-[#344158] bg-[#111827] px-4 py-4">
               <p className="text-sm font-semibold text-white">{t("v3.level", { n: level })}</p>
               <p className="mt-1 font-mono text-lg text-[#B7A6FF]">{prices ? t("v3.price", { p: fmt(prices[level - 1]) }) : "…"}</p>
-              <button type="button" disabled={Boolean(busy) || !prices || (access ?? 0) >= level}
+              <button type="button" disabled={Boolean(busy) || !prices || (access ?? 0) >= level || pending?.level === level}
                 onClick={() => buy(level)}
                 className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-4 text-sm font-semibold text-white transition hover:from-[#8B6CFF] hover:to-[#22A8C9] disabled:opacity-50">
                 {(access ?? 0) >= level ? t("v3.already") : t("v3.buy")}
@@ -202,6 +255,17 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
           className="mt-4 inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition hover:border-[#46587A] hover:bg-[#1A2338] disabled:opacity-50">
           {t("v3.decrypt")}
         </button>
+      )}
+      {pending && (
+        <div role="status" className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/[.06] px-4 py-3">
+          <p className="text-sm leading-relaxed text-amber-200">{t("v3.pending", { id: pending.id.toString(), n: pending.level, time: new Date(pending.deadline * 1000).toLocaleString() })}</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" disabled={Boolean(busy)} onClick={resumePending}
+              className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-6 text-sm font-semibold text-white disabled:opacity-50">{t("v3.resume")}</button>
+            <button type="button" disabled={Boolean(busy) || Date.now() / 1000 <= pending.deadline} onClick={refundPending}
+              className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white disabled:opacity-50">{t("v3.refund")}</button>
+          </div>
+        </div>
       )}
       {busy && <p role="status" className="mt-4 text-sm font-semibold text-[#B7A6FF]">{busy}</p>}
       {doneLevel !== null && <p role="status" className="mt-4 text-sm font-semibold text-emerald-300">✓ {t("v3.done", { n: doneLevel })}</p>}

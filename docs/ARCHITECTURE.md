@@ -1,5 +1,7 @@
 # IDEA MARKETPLACE — Architecture
 
+> **Status 24/12/2026:** Current flow is V3 — cUSDC unlock/auction settlement, FHE-escrowed keys, seller offline, winning amount sealed. V2/ECDH wrapped-key sections below are legacy/history unless labelled current. Real users/revenue: 0.
+
 Confidential finance for idea/IP assets on BNB Chain: FHE sealed-bid auctions, escrow settlement, and progressive paid disclosure. This document describes the system as built and deployed on BSC testnet (chain ID 97), including its current limitations. Contract addresses and evidence transactions are in the [README](../README.md) and [`deployment.json`](../deployment.json).
 
 ## Design principles

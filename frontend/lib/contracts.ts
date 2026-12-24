@@ -120,6 +120,8 @@ export const v3Abi = [
   { type: "function", name: "finalizeUnlock", stateMutability: "nonpayable",
     inputs: [{ name: "escrowId", type: "uint256" }, { name: "abiEncodedCleartexts", type: "bytes" },
       { name: "decryptionProof", type: "bytes" }], outputs: [] },
+  { type: "function", name: "refundOnRevealTimeout", stateMutability: "nonpayable",
+    inputs: [{ name: "escrowId", type: "uint256" }], outputs: [] },
   { type: "function", name: "pendingEscrowOf", stateMutability: "view",
     inputs: [{ type: "bytes32" }], outputs: [{ type: "uint256" }] },
 ] as const;

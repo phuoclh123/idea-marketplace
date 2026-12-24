@@ -1,5 +1,7 @@
 # IDEA MARKETPLACE — Security Transparency (V2.2)
 
+> **Status 24/12/2026:** Current V3 = FHE-escrowed keys + ACL after cUSDC payment, seller offline. ECDH wrapped-key delivery described below is legacy V2. No independent audit/mainnet/real users yet.
+
 This document describes what the current testnet MVP actually does, verified
 against the code in this repository. It deliberately does not claim more.
 

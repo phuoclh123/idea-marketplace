@@ -1,6 +1,6 @@
 # Mainnet readiness — measured FHE cost & roadmap
 
-Status 20/12/2026: BSC testnet only (chain 97). This document separates
+Status 24/12/2026: BSC testnet only (chain 97). Current flow is V3 (cUSDC unlock/auction settlement, FHE-escrowed keys, seller offline, winning amount sealed); gas table below is historical V2 measured gas, not a V3/mainnet price promise. Real users/revenue: 0. This document separates
 what is **measured**, what is **estimated**, and what is **roadmap**, so a
 judge can check every number.
 
@@ -54,22 +54,22 @@ testnet receipts do not meter HCU.
    `GET /api/ciphertext` → `{"configured":true,"provider":"pinata-ipfs"}`.
    Dual-pin (second provider/Filecoin) follows so one pinning account is
    not a durability single point of failure.
-2. **Confidential-stablecoin settlement (v3)** — migrate escrow from tBNB
-   to cUSDC (ERC-7984, design in `docs/CUSDC.md`) so payment amounts are
-   encrypted too, not only bids. Mint + shield of Zama's official
-   cUSDCMock already works in the account menu; settlement does not use
-   it yet and the UI says so.
-3. **Automated key release** — threshold/KMS release gated on the
-   on-chain access record, removing the seller-online wrapped-key step
-   that the MVP requires.
-4. **Dispute & escrow-hold terms** — hold periods, evidence submission
-   against the salted hash commitment, defined refund path, before any
-   real funds are accepted. Today: KMS-verified settlement bound to the
-   winning bid, 7-day settle window, loser refund + winner-collateral
-   slash on expiry; no automated dispute court.
+2. **Confidential-stablecoin settlement (V3) — DONE on testnet**
+   (23/12/2026): unlocks and sealed-bid auctions settle in cUSDC
+   (ERC-7984); winning amount never publicly decrypted. See
+   `docs/V3_CONFIDENTIAL_SETTLEMENT.md` and evidence JSONs.
+3. **Seller-offline key delivery — DONE in V3** via FHE-escrowed keys +
+   ACL grants at payment. Production custody/threshold hardening remains
+   roadmap.
+4. **Dispute & escrow-hold terms** — V3 has 20% seller-share holdback,
+   dispute freeze/timeout, reveal/payment timeout refunds, short-pay
+   retry and winner-default slash, branch-tested on testnet
+   (`docs/v3-branch-evidence.json`, short-window parallel instances;
+   7-day production holdback not yet elapsed in real time). Licence
+   evidence/legal dispute process remains production work.
 5. **Independent security audit + bug bounty** on the v3 contracts.
-   Current assurance: 8/8 contract tests, Sourcify exact-match
-   verification of all three v2 contracts on chain 97.
+   Current assurance: contract/frontend tests + CI + team-run evidence;
+   Sourcify exact-match for V2 contracts. No independent audit yet.
 6. **BSC mainnet launch** when Zama Protocol is live on BSC mainnet
    (announced as forthcoming at verification time), re-measuring the
    cost table on mainnet receipts including coprocessor/KMS fees.

@@ -113,10 +113,15 @@ export default function V3AuctionPanel() {
     }
     await waitReceipt(await write(
       { address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "wrap", args: [address, amount] }, address));
-    setBusy(t("auctionV3.stepOperator"));
-    const until = Math.floor(Date.now() / 1000) + 7200;
-    await waitReceipt(await write(
-      { address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "setOperator", args: [AUCTION_V3_ADDRESS, until] }, address));
+    const isOp = await publicClient.readContract({
+      address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "isOperator", args: [address, AUCTION_V3_ADDRESS],
+    }).catch(() => false);
+    if (!isOp) {
+      setBusy(t("auctionV3.stepOperator"));
+      const until = Math.floor(Date.now() / 1000) + 7200;
+      await waitReceipt(await write(
+        { address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "setOperator", args: [AUCTION_V3_ADDRESS, until] }, address));
+    }
   }
 
   function fail(e: unknown) {

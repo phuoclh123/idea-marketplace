@@ -1,5 +1,7 @@
 # Confidential USDC (cUSDCMock, ERC-7984) — BSC testnet
 
+> **Status 24/12/2026:** cUSDC settlement is live in V3 for unlocks and auctions on BSC testnet (mock token). Design notes below are history where they say not yet live.
+
 Verified on-chain 20/12/2026 against Zama's BSC-testnet deployment
 (announced in Zama's multichain BNB Chain post, 15/12/2026):
 

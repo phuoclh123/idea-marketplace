@@ -23,6 +23,9 @@ export const v31 = {
     "v3.error": "Stopped: {msg} Nothing was charged beyond the step shown; you can retry.",
     "v3.already": "You already hold this level — decrypt the document below.",
     "v3.decrypt": "Decrypt my document",
+        "v3.pending": "Escrow #{id} (level {n}) is paid and waiting for the Zama relayer to reveal the paid-enough proof. Your money is in escrow, not lost — continue finalizing, or refund in full after {time}.",
+    "v3.resume": "Continue finalizing",
+    "v3.refund": "Refund in full",
     "v3.limits": "Honest limits: prices are public; auction settlement is still tBNB; ACL grants cannot be revoked, so disputes recover the holdback, not the full price; no independent audit yet.",
   },
   fr: {
@@ -47,6 +50,9 @@ export const v31 = {
     "v3.error": "Arrêt : {msg} Rien n'a été débité au-delà de l'étape affichée ; réessayez.",
     "v3.already": "Vous détenez déjà ce niveau — déchiffrez le document ci-dessous.",
     "v3.decrypt": "Déchiffrer mon document",
+        "v3.pending": "Le séquestre n°{id} (niveau {n}) est payé et attend la preuve du relayer Zama. Votre argent est en séquestre, pas perdu — continuez la finalisation, ou remboursement intégral après {time}.",
+    "v3.resume": "Continuer la finalisation",
+    "v3.refund": "Remboursement intégral",
     "v3.limits": "Limites honnêtes : prix publics ; enchères toujours en tBNB ; les droits ACL sont irrévocables, un litige ne récupère que la retenue ; pas encore d'audit indépendant.",
   },
   zh: {
@@ -71,6 +77,9 @@ export const v31 = {
     "v3.error": "已停止：{msg} 除所示步骤外未扣款，可重试。",
     "v3.already": "你已持有该级别——在下方解密文档。",
     "v3.decrypt": "解密我的文档",
+        "v3.pending": "托管 #{id}（第 {n} 级）已付款，正在等待 Zama relayer 揭示“已付足”证明。资金在托管中并未丢失——可继续 finalize，或在 {time} 后全额退款。",
+    "v3.resume": "继续 finalize",
+    "v3.refund": "全额退款",
     "v3.limits": "诚实限制：价格公开；拍卖结算仍为 tBNB；ACL 授权不可撤销，争议只能追回质保金而非全价；尚无独立审计。",
   },
   vi: {
@@ -95,6 +104,9 @@ export const v31 = {
     "v3.error": "Dừng: {msg} Chưa trừ gì ngoài bước đang hiện; thử lại được.",
     "v3.already": "Bạn đã có cấp này — giải mã tài liệu ở dưới.",
     "v3.decrypt": "Giải mã tài liệu của tôi",
+        "v3.pending": "Escrow #{id} (cấp {n}) đã trả tiền, đang chờ relayer Zama lộ bằng chứng đã trả đủ. Tiền nằm trong escrow, không mất — bấm tiếp tục finalize, hoặc hoàn đủ sau {time}.",
+    "v3.resume": "Tiếp tục finalize",
+    "v3.refund": "Hoàn tiền đủ",
     "v3.limits": "Giới hạn nói thẳng: giá công khai; đấu giá vẫn tBNB; quyền ACL không thu hồi được nên tranh chấp chỉ lấy lại phần giữ bảo hành, không phải toàn bộ giá; chưa audit độc lập.",
   },
 } as const;

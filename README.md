@@ -85,7 +85,8 @@ End-to-end run recorded 17/12/2026 on the superseded v1 contracts (same flow; cu
 
 ```
 Seller browser ──AES-256-GCM──▶ ciphertext package v3 (no keys) ──signed upload──▶ IPFS/Pinata (local-vault fallback)
-Seller keystore ──ECDH wrap paid levels──▶ wrapped blob on-chain ──▶ buyer unwraps locally
+Current V3: seller escrows keys under FHE at listing ──▶ cUSDC payment ──▶ ACL grant, buyer opens immediately (seller offline)
+Legacy V2: seller ECDH-wrapped paid levels after payment (seller online) — historical only
       │
       └─ keccak256 commitment + safe metadata ──▶ IdeaRegistry (BSC testnet)
 Buyer ──pay Level 1/2──▶ EscrowManager ──95/5 split──▶ seller / platform

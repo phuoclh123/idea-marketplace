@@ -245,9 +245,17 @@ export default function Submit() {
         const stored = await storeCiphertextPackage(pkg, sign);
         uri = publicPointer ? withPublicPointer(stored.uri, publicPointer.uri, publicPointer.sha256) : stored.uri;
         setStatus({ key: stored.provider === "ipfs" ? "keys.storageIpfs" : "keys.storageLocal", vars: { uri } });
-      } catch {
+      } catch (e) {
         setPhase(0);
-        setStatus({ key: "media.errTotal", vars: { max: formatBytes(MAX_TOTAL_STORED) } });
+        // Only a storage-quota failure is a size problem; signing/upload
+        // errors must say what actually happened, not "attachments too big".
+        const msg = e instanceof Error ? e.message : String(e);
+        if (/quota|exceeded|too large|413/i.test(msg)) {
+          setStatus({ key: "media.errTotal", vars: { max: formatBytes(MAX_TOTAL_STORED) } });
+        } else {
+          const k = walletErrorKey(e);
+          setStatus(k ? { key: k } : { raw: msg.slice(0, 200) });
+        }
         return;
       }
       setPhase(2);

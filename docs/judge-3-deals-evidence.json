@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-24T12:52:04.920Z",
+  "chainId": 97,
+  "teamRun": true,
+  "note": "Team-run BSC testnet judge test, not traction/users. Images are script-generated PNGs; files are sample PDF/TXT/CSV.",
+  "v3": "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709",
+  "auctionV3": "0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "seller": "0x17530d230CD746CDfb190192D16CCB99dC90d939",
+  "deals": [
+    {
+      "deal": 1,
+      "title": "[JUDGE TEST] Cozy cafe loyalty game for indie coffee shops",
+      "category": "Gaming & Entertainment",
+      "buyer": "0x339b628c7C445B034DA81796eE9663C05208B5f4",
+      "pricesCusdc": [
+        "1",
+        "5",
+        "25"
+      ],
+      "txs": {
+        "listIdeaV3": "0xfb4ea4c69050f650268812fbc8e62d87796f0570fb5f607d95a37efc7501d8be",
+        "buyerMintUsdcMock": "0x8a1f24b7f21d7937a0f8db59d483b02d808168260c040c4d7e07b00a71591379",
+        "buyerApproveWrap": "0xf2c16a2a508a04f78d66443a3858feebf7f54cbefe25acdc08b97e089d1a7a07",
+        "buyerWrapCusdc": "0xcb7818dcea52b290e052a5045a13e28ce1743893de3dc8dde93828f52b2be32d",
+        "buyerSetOperatorV3": "0xc889dd3843bee9b764e81dd18851715febce259efdb361305817844446a64b2b",
+        "buyerSetOperatorAuction": "0x7e6ab6b1737be032826f727f803fe31aa26a87bc4a12cb33a54b09eeb9c37d0a",
+        "openUnlockL1": "0x5bfd75c89ff16dcf91ad2b3a2563b8cda910dada006bb1384d633d7fb5bdc34b",
+        "refundExpiredL1": "0x453ad0f4ea995885513b3984d760d81e61a32b4881a808273ed9649ad0fa3e91",
+        "resumeL1Mint": "0x33fbcd563dfaa5e8b2d4b6c56cf7870f018ce77776cbc4edbee7cc4f6be3cadb",
+        "resumeL1Approve": "0x85256daf678b0409fb6effcaaf5aa5055dec32778ec7fcc8dca3f1dc0b5ef5a5",
+        "resumeL1Wrap": "0x671d7bf59b600d92fc1bae7f7db2d6bd5b31ba17c6400af1f46d25465b71c430",
+        "resumeL1SetOperator": "0xe9e04af805ce762090c5343e0a50609115a39c7a8aa5bf71bffb24ba912dd914",
+        "openUnlockL1Resume": "0x4ef9914960c0a726cc2f2dbe067b7eb9b05024483c6ec20388c1623a0420d17b"
+      },
+      "checks": {
+        "ipfsFetchSha256Match": true
+      },
+      "attachments": [
+        {
+          "name": "deal1-concept-1.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17287,
+          "sha256": "6db120ab1ff3b1c01c7455797f4166b7ac4ee871673bbb0a1beb12a0dc719a89",
+          "level": 2
+        },
+        {
+          "name": "deal1-concept-2.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17225,
+          "sha256": "52eff9a38b76c4851d50585d0c2119d585ab15778efa2576d7e9f8c4ea61dc97",
+          "level": 3
+        },
+        {
+          "name": "deal1-concept-3.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17158,
+          "sha256": "6658889af409171270a4fb50b057d01d1d272ae8c3a60d166e665fb8b658bf26",
+          "level": 3
+        },
+        {
+          "name": "deal1-concept-4.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17230,
+          "sha256": "c627a25bd7e653172f0ec63939080cdc812a08203066a322686f1eddb7de23e0",
+          "level": 3
+        },
+        {
+          "name": "deal1-concept-5.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17349,
+          "sha256": "0de3e3364136eb6e8b7e638e424a845a068f77e108e3bc8a4407187aedff6ba0",
+          "level": 3
+        },
+        {
+          "name": "deal1-plan.pdf",
+          "kind": "file",
+          "mime": "application/pdf",
+          "size": 128,
+          "sha256": "a085d7c24120f98d6add944e07b56abd6f0aee17a54f8caf6d30869dba8adb7c",
+          "level": 3
+        },
+        {
+          "name": "deal1-notes.txt",
+          "kind": "file",
+          "mime": "text/plain",
+          "size": 117,
+          "sha256": "72978b957de3114e5b027275d2faf78b2211e2a9a53b26b741e4959d3bd9920f",
+          "level": 3
+        },
+        {
+          "name": "deal1-budget.csv",
+          "kind": "file",
+          "mime": "text/csv",
+          "size": 39,
+          "sha256": "e664925ec466d530eb816bc162df333da6f54e9626e637941e91aaf7789e5e22",
+          "level": 3
+        }
+      ],
+      "manifest": {
+        "images": 5,
+        "files": 3
+      },
+      "contentHash": "0xbce0c9bdc8b3e1c4c49c720c1b940e7f25c0238675cb7c37f5e816c3c9b158ca",
+      "publicMetadataURI": "ipfs://bafkreihaz25ym4lthevtwzvtijzsaeeqbaqwu35njlscepf6ys5pfbfbsa",
+      "ciphertextURI": "ipfs://bafkreibcdpuo6sdm77o6h6r7td4ghdzio7glydgspjfz3vt4wxlhztpek4#public=ipfs%3A%2F%2Fbafkreihaz25ym4lthevtwzvtijzsaeeqbaqwu35njlscepf6ys5pfbfbsa&pmh=e0cebb867173392b3b66b3427320109008216a6fad4ae4223cbec4baf284a190",
+      "packageSha256": "221be8ef486cffdde3fa3f98f8638f2877ccbc0cd27a4b9dd67cb5d67ccde457",
+      "ideaId": "5",
+      "link": "https://idea-marketplace-zama.vercel.app/idea/5?v=3",
+      "gateway": "https://gateway.pinata.cloud/ipfs/",
+      "escrows": {
+        "l1": "8"
+      }
+    },
+    {
+      "deal": 2,
+      "title": "[JUDGE TEST] Prompt-free idea sketch board for non-technical founders",
+      "category": "AI & Emerging Technology",
+      "buyer": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+      "pricesCusdc": [
+        "0.5",
+        "3",
+        "15"
+      ],
+      "txs": {
+        "listIdeaV3": "0x136d0e0a14298f95bac68bffe261c845bb2e581cd7c0160aac25696c86ce6c1a",
+        "buyerMintUsdcMock": "0xe14be0e1e1320f448c3be9f2253c861e2c8a516f9dbe03f9f3cd4ea7c2c3e4b8",
+        "buyerApproveWrap": "0x0a20edfcbbd182996843036524e3ef18968098a0189db467b992ada6f8078730",
+        "buyerWrapCusdc": "0x7c8ec6274ab6d2b09e616603b8a68d3c9eeae2abaf144473b294918e09673b9c",
+        "buyerSetOperatorV3": "0xc3ec39746b4b1049278b0714665b640eacf639aaa28aab581b0037f7e648300d",
+        "buyerSetOperatorAuction": "0xa5bb6b043f3989f5716e48dce49b9aa2ab06b1ba35c79edf03cd8f00deff6ccd",
+        "openUnlockL1": "0xe52e927bd1d18b3d054306107ece1e06a2741523d7eb5c7dabb7203de319fd15"
+      },
+      "checks": {
+        "note": "L1 opened on-chain; finalize pending Zama relayer readiness (503)"
+      },
+      "attachments": [
+        {
+          "name": "deal2-concept-1.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17233,
+          "sha256": "ab501af6c96e779f1a01ca41de7f0a61b4ad49ec2ccbfc06815f82dda70c1499",
+          "level": 2
+        },
+        {
+          "name": "deal2-concept-2.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17212,
+          "sha256": "8d031d726e7accb8aedf0ad88e42160b9aa311d0648599e7c0089eea00eca61e",
+          "level": 3
+        },
+        {
+          "name": "deal2-concept-3.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17298,
+          "sha256": "bee018df499f4f40febcf078c7120511e2751a87d39d47fce0dfa73ce377897b",
+          "level": 3
+        },
+        {
+          "name": "deal2-concept-4.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17265,
+          "sha256": "b063ee1928edb2bace2193c146e40ec20a5cd023ab50f9eb48ecc8713ee0accf",
+          "level": 3
+        },
+        {
+          "name": "deal2-concept-5.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17180,
+          "sha256": "678b8612081e611fc7d7c74e24bcbe610f051cebd4075d29eb2aa8930061e448",
+          "level": 3
+        },
+        {
+          "name": "deal2-plan.pdf",
+          "kind": "file",
+          "mime": "application/pdf",
+          "size": 139,
+          "sha256": "71c79184f94f5f78ad67cc40a2a1ba757d3487c8e377325a1c4181934c71640d",
+          "level": 3
+        },
+        {
+          "name": "deal2-notes.txt",
+          "kind": "file",
+          "mime": "text/plain",
+          "size": 128,
+          "sha256": "1b7b66c03af2874889cf5e32b0f10efdbc01074c899f0fc3b380595c7d963823",
+          "level": 3
+        },
+        {
+          "name": "deal2-budget.csv",
+          "kind": "file",
+          "mime": "text/csv",
+          "size": 39,
+          "sha256": "e664925ec466d530eb816bc162df333da6f54e9626e637941e91aaf7789e5e22",
+          "level": 3
+        }
+      ],
+      "manifest": {
+        "images": 5,
+        "files": 3
+      },
+      "contentHash": "0x092cce0d70ad54c8f2a5e8ac4f64f8177f53b5a64b94637ed022c1a4fd4b3545",
+      "publicMetadataURI": "ipfs://bafkreidblqjskwermnxhwsqsdl6ti5seto6mnlgicfqxtm5tszti5ng5ma",
+      "ciphertextURI": "ipfs://bafkreiamseklcuvbe5xyffjyhzlts7bktlecmatglyqmgegkjm5daw54qi#public=ipfs%3A%2F%2Fbafkreidblqjskwermnxhwsqsdl6ti5seto6mnlgicfqxtm5tszti5ng5ma&pmh=615c13255891636e7b4a121afd3476449bbcc6acc8116179b3b396668eb4dd60",
+      "packageSha256": "0c9114b152a1276f8295383e57397c2a9ac82602665e20c310ca4b3a305bbc82",
+      "ideaId": "6",
+      "link": "https://idea-marketplace-zama.vercel.app/idea/6?v=3",
+      "escrows": {
+        "l1": "6"
+      },
+      "pendingReveal": true,
+      "pass": false
+    },
+    {
+      "deal": 3,
+      "title": "[JUDGE TEST] Sealed supplier quotes for small game studios",
+      "category": "Cybersecurity & Privacy",
+      "buyer": "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7",
+      "pricesCusdc": [
+        "2",
+        "10",
+        "40"
+      ],
+      "txs": {
+        "listIdeaV3": "0x25438954dd5b787aa9c96ec7ee4672171c25e8f7c88f184eda5f5c29a44ba8db",
+        "buyerMintUsdcMock": "0x2d900eba116e13087090b6c9af62ceaa427e80633e18d6729d1e67b4ba1ac4bb",
+        "buyerApproveWrap": "0xc0602245cd906d25a6d84d4db132899ae4d4db6f285de40dfc184632f7223577",
+        "buyerWrapCusdc": "0xe21ea71a17fbfe830cf442c42645f43893f69df60e29be6c309f816d88995fc7",
+        "buyerSetOperatorV3": "0x31013925a5cc19e13552e7c9a0f7e7b272a642a684cc1dbf95767f5080059ea8",
+        "buyerSetOperatorAuction": "0xb5671810cfb62749b4da250c98d1a31df34f0bb6f57a9ff99779d2bcf365eefb",
+        "openUnlockL1": "0x162cf5f5b7e37892d30291043d7fb40b2d56d5bf8fa93ffc48bb253280913c2c"
+      },
+      "checks": {
+        "note": "L1 opened on-chain; finalize pending Zama relayer readiness (503)"
+      },
+      "attachments": [
+        {
+          "name": "deal3-concept-1.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17174,
+          "sha256": "a255233e07c6f313202f7f6bc026b7d2a21f49828276d63730ad16f71a7f43b8",
+          "level": 2
+        },
+        {
+          "name": "deal3-concept-2.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17275,
+          "sha256": "1fcc68d6e5594a9e6c34d8939bff830c0add1a4648ad59c5848eb8a63621dae2",
+          "level": 3
+        },
+        {
+          "name": "deal3-concept-3.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17271,
+          "sha256": "6f31e77b2e53e1bb7737a68f1206a53c1bc9abe8403e5e8312aa47da470bdeff",
+          "level": 3
+        },
+        {
+          "name": "deal3-concept-4.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17144,
+          "sha256": "6ab182832d8ae76e251e6e4b5774212fb98a147a5520921ca2667f2cb0ce217c",
+          "level": 3
+        },
+        {
+          "name": "deal3-concept-5.png",
+          "kind": "image",
+          "mime": "image/png",
+          "size": 17203,
+          "sha256": "75e5eec3519b2b901214464cf7bdb4b7bdafcd3e76b02e874856c56071a4bda4",
+          "level": 3
+        },
+        {
+          "name": "deal3-plan.pdf",
+          "kind": "file",
+          "mime": "application/pdf",
+          "size": 128,
+          "sha256": "0cabe20ca035cf11497e3f4a2904189d37297f4d255d5a42345db1b621a5ab1c",
+          "level": 3
+        },
+        {
+          "name": "deal3-notes.txt",
+          "kind": "file",
+          "mime": "text/plain",
+          "size": 117,
+          "sha256": "8829719b20d4a15ba83bc32800773c87b984146c1ce3b28aa987689a34ace069",
+          "level": 3
+        },
+        {
+          "name": "deal3-budget.csv",
+          "kind": "file",
+          "mime": "text/csv",
+          "size": 39,
+          "sha256": "e664925ec466d530eb816bc162df333da6f54e9626e637941e91aaf7789e5e22",
+          "level": 3
+        }
+      ],
+      "manifest": {
+        "images": 5,
+        "files": 3
+      },
+      "contentHash": "0xd90e44ebc7442807e55ced261e97edeb2bbc9fd68f0b18882af7ffa875407e7c",
+      "publicMetadataURI": "ipfs://bafkreiarrbjlomzbqx756k7rtqxbhhhl5eo3el7vb4tjkfityqf7qqwc5e",
+      "ciphertextURI": "ipfs://bafkreic6rfuctnkqokl24jbp6g3c7jqcubrwpfccynsalab7ybzhpbrwfa#public=ipfs%3A%2F%2Fbafkreiarrbjlomzbqx756k7rtqxbhhhl5eo3el7vb4tjkfityqf7qqwc5e&pmh=118852b7332185ffdf2bf19c2e139cebe91db22ff50f26951513c40bf842c2e9",
+      "packageSha256": "5e896829b5507297ae242ff1b62fa602a063679442c36405803fc07277863628",
+      "ideaId": "7",
+      "link": "https://idea-marketplace-zama.vercel.app/idea/7?v=3",
+      "escrows": {
+        "l1": "7"
+      },
+      "pendingReveal": true,
+      "pass": false
+    }
+  ],
+  "auction": null,
+  "gasTbnb": "0.0006741866",
+  "resumeDate": "2026-12-24T15:41:59.472Z",
+  "resumeGasTbnb": "0.0001322498",
+  "resumeAttempt": {
+    "date": "2026-12-24T15:53:27.779536+00:00",
+    "result": "BLOCKED_EXTERNAL_RELAYER",
+    "detail": "Deal1 escrow 8 reopened on-chain after refunding expired escrow 5; revealL1 503 readiness_check_timed_out on 6 attempts. Handles from escrows 5/6 (~3h old) also 503, so BSC testnet ciphertexts are not propagating to Zama gateway chain. Status page showed no incident (checked via search 24/12). Not a pass.",
+    "escrow8RevealDeadline": "2026-12-24T16:41:56Z",
+    "resumeCommand": "cd ~/workspace/idea-marketplace/frontend && node scripts/resume-judge-all.mjs",
+    "smoothFlowPatches": [
+      "frontend/lib/fhe.ts: decryptPublicValues retry with backoff on 503 readiness (12 attempts)",
+      "V3Panel/V3AuctionPanel: skip setOperator signature while grant valid, grant 2h",
+      "V3Panel: always finalizeUnlock (short payment refunded on-chain, retryable)",
+      "submit: signing/upload errors no longer misreported as attachment-size error",
+      "scripts/resume-judge-all.mjs: operator refresh, expired-escrow refund+reopen, L1/L2/L3 hash verify, auction 3 bids settle+refunds"
+    ],
+    "qa": "tsc PASS, frontend tests 45/45 PASS, production build PASS; patches NOT deployed to Vercel yet"
+  },
+  "pass": false
+}
