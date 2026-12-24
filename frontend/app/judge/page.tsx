@@ -32,7 +32,17 @@ export default function Judge() {
         </div>
       </Reveal>
 
-      <div className="mt-6 space-y-6">
+      <section className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-white">{t("p0.tryTitle")}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("p0.tryBody")}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("p0.classReal")}</p>
+      </section>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <Reveal className={card}><V3AuctionPanel /></Reveal>
+        <Reveal className={card}><V3Panel /></Reveal>
+      </div>
+      <h2 className="mt-10 text-2xl font-semibold tracking-tight text-white">{t("p0.history")}</h2>
+      <div className="mt-4 space-y-6">
         <Reveal className={card}>
           <p className={eyebrow}>{t("judge.s1Time")}</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t("judge.s1Title")}</h2>
@@ -56,8 +66,8 @@ export default function Judge() {
             {bids.map((b) => (
               <div key={b.name} className={`rounded-2xl border px-4 py-5 ${b.winner ? "border-emerald-400/40 bg-emerald-400/[.06]" : "border-[#344158] bg-[#111827]"}`}>
                 <p className="text-sm font-semibold text-white">{b.name}</p>
-                <p className={`mt-2 font-mono text-xl ${b.winner ? "text-emerald-300" : "text-[#7E8CA3]"}`}>
-                  {b.winner ? "$5,000" : "••••••"}
+                <p className="mt-2 font-mono text-xl text-[#7E8CA3]">
+                  {"••••••"}
                 </p>
                 <p className="mt-1 text-xs text-[#A5B1C2]">{b.winner ? t("judge.winner") : t("judge.sealed")}</p>
                 <a href={`https://testnet.bscscan.com/tx/${b.hash}`} target="_blank" rel="noreferrer"
@@ -92,12 +102,6 @@ export default function Judge() {
           <p className="mt-5 text-xs leading-relaxed text-[#7E8CA3]">
             {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
           </p>
-        </Reveal>
-        <Reveal className={card}>
-          <V3Panel />
-        </Reveal>
-        <Reveal className={card}>
-          <V3AuctionPanel />
         </Reveal>
         <Reveal className={card}>
           <PrivacyDiagram compact />

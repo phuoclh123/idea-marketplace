@@ -38,7 +38,23 @@ export default function Evidence() {
         </div>
       </Reveal>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.15fr_.85fr]">
+      <section className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-5 sm:p-6" aria-label={t("p0.classTitle")}>
+        <h2 className="text-lg font-semibold text-white">{t("p0.classTitle")}</h2>
+        <ul className="mt-3 grid gap-3 text-sm leading-relaxed text-[#A5B1C2] md:grid-cols-3">
+          <li><b className="text-emerald-200">V3</b> · {t("p0.classV3")}</li>
+          <li><b className="text-white">V2</b> · {t("p0.classV2")}</li>
+          <li><b className="text-white">0</b> · {t("p0.classReal")}</li>
+        </ul>
+      </section>
+
+      <h2 className="mt-8 text-2xl font-semibold tracking-tight text-white">{t("p0.v3First")}</h2>
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
+        <Reveal className="rounded-2xl border border-[#6D5BF0]/40 bg-[#141B2B] p-6 sm:p-8"><V3AuctionPanel /></Reveal>
+        <Reveal delay={60} className="rounded-2xl border border-[#6D5BF0]/40 bg-[#141B2B] p-6 sm:p-8"><V3Panel /></Reveal>
+      </div>
+
+      <h2 className="mt-10 text-2xl font-semibold tracking-tight text-white">{t("p0.history")}</h2>
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[1.15fr_.85fr]">
         <Reveal className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
           <ol className="relative space-y-6 before:absolute before:bottom-2 before:left-[21px] before:top-2 before:w-px before:bg-[#273247]">
             {steps.map((s, i) => (
@@ -61,8 +77,6 @@ export default function Evidence() {
         </Reveal>
 
         <div className="space-y-6">
-          <Reveal delay={60} className="rounded-2xl border border-[#6D5BF0]/40 bg-[#141B2B] p-6 sm:p-8"><V3Panel /></Reveal>
-          <Reveal delay={75} className="rounded-2xl border border-[#6D5BF0]/40 bg-[#141B2B] p-6 sm:p-8"><V3AuctionPanel /></Reveal>
           <Reveal delay={90} className="rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
             <h2 className="text-xl font-semibold tracking-tight text-white">{t("evidence.financeTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("evidence.financeBody")}</p>

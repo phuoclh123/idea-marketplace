@@ -84,7 +84,7 @@ On-chain prices are seller-set amounts in wei; the dollar figures are product de
 1. Seller calls `createAuction(ideaId, duration, collateral, reserveCents)` — only the idea's creator, only while the idea is active. Reserve is public; bids are not.
 2. Each bidder encrypts a bid (USD cents) with the Zama SDK and calls `placeBid` with exactly the required collateral. Duplicate bids and late bids revert.
 3. The contract homomorphically maintains the encrypted highest bid and winner index. Nobody can read the current leader or price — including the seller — so there is no sniping signal and no valuation leakage.
-4. After `endTime`, anyone can call `closeAuction`; only winner index + winning amount become publicly decryptable via the Zama relayer/KMS.
+4. After `endTime`, anyone can call `closeAuction`; current V3: only winner index + meets-reserve/paid-enough booleans become public; winning amount stays sealed (historical V2 revealed it).
 5. The revealed winner calls `settle(auctionId, winnerIndex, winningCents)` with payment; below-reserve or non-winner settlement reverts. Funds route through `EscrowManager` (95/5) and the idea is marked exclusively sold.
 6. After settlement, every bidder (winner included) reclaims collateral via `refundCollateral`.
 
@@ -96,8 +96,8 @@ Proven on BSC testnet on the current v2 contracts: evidence auction #99 ran the 
 
 | Threat | Mitigation in current build | Residual risk |
 |---|---|---|
-| Buyer reads the idea without paying | Client-side AES-256-GCM; plaintext never on-chain; access levels granted only by `EscrowManager` after exact payment | Ciphertext on IPFS when configured (local-vault fallback labelled); seller must be online to deliver wrapped keys until threshold release ships |
-| Bid leakage / valuation scraping | Bids are `euint64` end-to-end; homomorphic comparison; events carry no amounts; only winner + winning amount revealed at close | Bidder addresses and timing are public; payment/collateral amounts in tBNB are public |
+| Buyer reads the idea without paying | Client-side AES-256-GCM; plaintext never on-chain; access levels granted only by `EscrowManager` after exact payment | Ciphertext on IPFS when configured (local-vault fallback labelled); current V3: FHE-escrowed keys + ACL grant, seller offline; legacy V2 required seller-online delivery |
+| Bid leakage / valuation scraping | Bids are `euint64` end-to-end; homomorphic comparison; events carry no amounts; current V3: only winner + booleans revealed; all amounts sealed | Bidder addresses and timing are public; current V3 collateral/settlement amounts are cUSDC-encrypted; reserve/tier prices and participation metadata are public |
 | Seller shill-bidding or leader probing | Seller cannot decrypt the encrypted leader; one bid per address; collateral required per bid | Sybil bidders with multiple funded wallets are not prevented (collateral raises cost only) |
 | Winner refuses to pay | Collateral deposit; exclusive sale recorded only on settlement; 7-day settle window, then anyone can cancel with the KMS proof — losers refund, winner collateral slashes to seller | Seller still waits out the settle window before the slash path opens |
 | Settlement manipulation | `settle` verifies Zama KMS signatures on-chain (`FHE.checkSignatures`), requires caller == revealed winner and `msg.value == winningCents * weiPerCent`, single settlement | Payment is tBNB at a fixed testnet conversion, not a confidential token yet |

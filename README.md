@@ -8,7 +8,7 @@ Built for the BNB Privacy Hackathon, Zama track (Zama Developer Program Season 6
 
 *Ideas are everywhere. Execution is cheap. The right idea, in the right hands, is priceless.*
 
-**Confidential finance, not just a marketplace:** sealed-bid price discovery without leaking valuations, private capital allocation into IP assets, and confidential licensing settled through escrow — the private-placement / sealed-tender pattern applied to ideas. Live demo: https://idea-marketplace-zama.vercel.app · Verifiable 3-bid evidence run (1 seller, 3 sealed FHE bids, winner reveal, settle, refunds — every step a real BSC testnet tx): https://idea-marketplace-zama.vercel.app/evidence
+**Confidential finance, not just a marketplace:** sealed-bid price discovery without leaking valuations, private capital allocation into IP assets, and confidential licensing settled through escrow — the private-placement / sealed-tender pattern applied to ideas. Live demo: https://idea-marketplace-zama.vercel.app · Current V3 evidence first (completed 3-bid cUSDC auction, winning amount sealed, seller offline; historical V2 below): https://idea-marketplace-zama.vercel.app/evidence
 
 > **This is a marketplace where people can trade intellectual property without exposing the information that gives it value.**
 
@@ -23,12 +23,12 @@ IDEA MARKETPLACE is currently in its testnet release phase. The segments below r
 ## Why a seller can list here
 
 - The document is AES-256-GCM encrypted in the seller's browser; only a salted hash commitment and safe metadata go on-chain.
-- Buyers cannot copy the core before paying: each level opens only after on-chain payment, keys are ECDH-wrapped per buyer.
-- Current scope: the seller must come online once to deliver wrapped keys (threshold/KMS auto-release is roadmap); IP dispute resolution is not yet automated. See Trust & Security / `docs/SECURITY_TRANSPARENCY.md`.
+- Buyers cannot copy the core before paying: each level opens only after on-chain payment. Current V3 keys are escrowed under FHE at listing time and ACL-granted to the buyer.
+- Current V3 scope: payment opens content immediately with the seller offline; unlocks and auctions settle in cUSDC with holdback/dispute paths. Legacy V2 required seller-online wrapped-key delivery and revealed its winning amount. Real users/revenue: 0; evidence is team-run testnet, and 87 ideas / 100 auctions are historical V2 seed/evidence, not traction. See Trust & Security / `docs/SECURITY_TRANSPARENCY.md`.
 
 ## One connected flow (marketplace + auction, not separate modules)
 
-Explore (safe teasers) → idea dossier (paid Level 1/2 unlocks) → sealed-bid FHE auction (valuations never revealed) → escrow settlement + Level 3 unlock via wrapped-key delivery. The marketplace creates the supply of IP assets and the buyers; the auction allocates commercialisation rights under private valuations. Verifiable run: https://idea-marketplace-zama.vercel.app/evidence
+Explore (safe teasers) → idea dossier (paid Level 1/2 unlocks) → sealed-bid FHE auction (valuations never revealed) → cUSDC escrow settlement + immediate Level 3 unlock via FHE-escrowed keys. The marketplace creates the supply of IP assets and the buyers; the auction allocates commercialisation rights under private valuations. Verifiable run: https://idea-marketplace-zama.vercel.app/evidence
 
 ## Public-data score (rule-based, not AI)
 
@@ -40,8 +40,8 @@ An idea is the one asset you cannot show to a buyer before selling it: the momen
 
 IDEA MARKETPLACE treats an idea as a financial asset and keeps its price discovery confidential:
 
-1. **Sealed-bid auction with real FHE (Zama Protocol).** Bids are encrypted client-side as `euint64` values (USD cents) and compared homomorphically on-chain (`FHE.gt` + `FHE.select`). The contract tracks only an encrypted highest bid and an encrypted winner index. No bid value ever appears in plaintext on-chain, in events, or in storage. At close, only the winning amount and winner index become publicly decryptable; losing bids are never revealed.
-2. **Escrow settlement.** The winner pays through `EscrowManager`, which splits proceeds 95% seller / 5% platform and marks the idea exclusively sold. Losing bidders reclaim their collateral.
+1. **Sealed-bid auction with real FHE (Zama Protocol).** Bids are encrypted client-side as `euint64` values (USD cents) and compared homomorphically on-chain (`FHE.gt` + `FHE.select`). The contract tracks only an encrypted highest bid and an encrypted winner index. No bid value ever appears in plaintext on-chain, in events, or in storage. In current V3, only winner index plus meets-reserve/paid-enough booleans become public; winning and losing amounts are never publicly decrypted. Historical V2 revealed its winning amount.
+2. **Escrow settlement.** Current V3 winner pays an encrypted cUSDC amount; the contract verifies paid ≥ winning bid under FHE, splits 95/5 with holdback, refunds excess/collateral and ACL-grants keys. Legacy V2 used `EscrowManager`/tBNB.
 3. **Progressive paid disclosure (Level 0–3).** Buyers pay small amounts to unlock deeper layers before committing to a full acquisition, so neither side has to trust the other with the whole asset up front:
    - **Level 0 (free):** category, safe teaser hook, format, seller reputation. No core mechanism.
    - **Level 1 (design target ~$0.10):** full title, problem statement, detailed hook.

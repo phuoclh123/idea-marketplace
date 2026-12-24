@@ -38,7 +38,7 @@ against the code in this repository. It deliberately does not claim more.
 - **Recovery**: the whole keystore (seller keys + buyer keys + buyer ECDH
   keypair) exports as one passphrase-wrapped backup
   (PBKDF2-SHA256 310k -> AES-256-GCM) and imports on a new device.
-- Honest limits: the seller must come online once to deliver wrapped keys
+- Honest limits: current V3 seller-offline FHE-escrowed key delivery; legacy V2 required seller-online wrapped-key delivery
   (automated threshold/KMS release is roadmap); losing device + backup
   still loses keys; a single Pinata account is a durability single point
   of failure until dual-pinning ships. We do not claim production custody.

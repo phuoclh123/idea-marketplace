@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { AUCTION_ADDRESS, ESCROW_ADDRESS, REGISTRY_ADDRESS } from "@/lib/contracts";
+import { AUCTION_ADDRESS, AUCTION_V3_ADDRESS, CUSDC_ADDRESS, ESCROW_ADDRESS, REGISTRY_ADDRESS, V3_ADDRESS } from "@/lib/contracts";
 import { useLang } from "@/lib/i18n";
 
 export default function Footer() {
@@ -35,7 +35,7 @@ export default function Footer() {
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-fg3">{t("footer.onchainTitle")}</h3>
           <ul className="mt-4 space-y-2.5 font-mono text-[13px] text-fg3">
-            {([["IdeaRegistry", REGISTRY_ADDRESS], ["EscrowManager", ESCROW_ADDRESS], ["ConfidentialAuction", AUCTION_ADDRESS]] as const).map(([name, addr]) => (
+            {([["IdeaMarketplaceV3 (current)", V3_ADDRESS], ["ConfidentialAuctionV3 (current)", AUCTION_V3_ADDRESS], ["cUSDC", CUSDC_ADDRESS], ["IdeaRegistry (legacy V2)", REGISTRY_ADDRESS], ["EscrowManager (legacy V2)", ESCROW_ADDRESS], ["ConfidentialAuction (legacy V2)", AUCTION_ADDRESS]] as const).map(([name, addr]) => (
               <li key={name} className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-sans text-fg2">{name}</span>
                 {addr
