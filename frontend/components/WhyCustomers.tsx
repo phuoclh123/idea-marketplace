@@ -100,6 +100,7 @@ export default function WhyCustomers({
               <div key={labelKey} className="text-center">
                 <p className="text-xl font-bold leading-none text-white">{value === null || value === undefined ? "…" : value}</p>
                 <p className="mt-1 whitespace-nowrap text-[12.5px] text-[#A5B1C2]">{t(labelKey)}</p>
+                <p className="mt-0.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-amber-300">{t("p0.seedLabel")}</p>
               </div>
             ))}
             {statsError && onRetryStats && (

@@ -32,7 +32,7 @@ export const v33 = {
     "auctionV3.doneSettle": "Settled in cUSDC. Keys ACL-granted to your wallet.",
     "auctionV3.doneRefund": "Collateral refunded in cUSDC.",
     "auctionV3.error": "Could not complete: {msg}",
-    "auctionV3.noAuction": "No V3 auction yet — the first evidence auction is being run.",
+    "auctionV3.noAuction": "No live V3 auction on-chain yet — completed team-run evidence is on the Evidence page.",
   },
   fr: {
     "auth.cusdcHint": "Stablecoin confidentiel officiel de Zama sur BSC testnet. Mint 100 USDCMock de test et shield en cUSDC au solde chiffré. Déblocages V3 et enchères scellées règlent en cUSDC ; les anciennes annonces v2 restent en tBNB.",

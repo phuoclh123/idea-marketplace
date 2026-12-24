@@ -12,7 +12,7 @@ import {
   auctionV3Abi, cusdcAbi, usdcMockAbi,
 } from "@/lib/contracts";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
-import { encryptUint64For, encryptUint64PairFor, publicDecryptProof } from "@/lib/fhe";
+import { encryptUint64For, encryptUint64PairFor, publicDecryptProof, publicDecryptProofMulti } from "@/lib/fhe";
 
 const EVIDENCE_FINALIZE_TX = process.env.NEXT_PUBLIC_AUCTION_V3_EVIDENCE_TX ??
   "0x9fd6da6711cede196946002455f1c8f080fe5f1687bf1f736bbb1de966914192";
@@ -24,6 +24,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 type AuctionView = {
   seller: string; reserve: bigint; collateral: bigint; endTime: bigint;
   state: number; winner: string; bidderCount: bigint;
+  holdbackReleaseAt: bigint; disputeDeadline: bigint; paymentDeadline: bigint; closeRevealDeadline: bigint; settleDeadline: bigint;
 };
 
 export default function V3AuctionPanel() {
@@ -40,6 +41,7 @@ export default function V3AuctionPanel() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [loadState, setLoadState] = useState<"loading"|"ready"|"empty"|"error">("loading");
 
   const refresh = useCallback(async () => {
     if (!publicClient) return;
@@ -47,16 +49,21 @@ export default function V3AuctionPanel() {
       const next = await publicClient.readContract({
         address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "nextAuctionId", args: [],
       });
-      if (next <= 1n) { setAuctionId(null); setAuction(null); return; }
+      if (next <= 1n) { setAuctionId(null); setAuction(null); setLoadState("empty"); return; }
       const id = next - 1n;
       const a = await publicClient.readContract({
         address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "getAuction", args: [id],
       });
-      setAuctionId(id);
+      setAuctionId(id); setLoadState("ready");
       setAuction({
         seller: a[0], reserve: a[4], collateral: a[5], endTime: a[6],
-        state: Number(a[8]), winner: a[9], bidderCount: a[10],
+        state: Number(a[8]), winner: a[9], bidderCount: a[10], settleDeadline: a[7],
+        holdbackReleaseAt: 0n, disputeDeadline: 0n, paymentDeadline: 0n, closeRevealDeadline: 0n,
       });
+      try {
+        const d = await publicClient.readContract({ address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "deadlines", args: [id] });
+        setAuction((prev)=>prev?{...prev,holdbackReleaseAt:d[0],disputeDeadline:d[1],paymentDeadline:d[2],closeRevealDeadline:d[3]}:prev);
+      } catch { /* older deployed contract: dispute buttons stay hidden */ }
       if (address) {
         setMyBid(await publicClient.readContract({
           address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "hasBid", args: [id, address],
@@ -65,7 +72,7 @@ export default function V3AuctionPanel() {
           address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "collateralClaimed", args: [id, address],
         }));
       } else { setMyBid(false); setClaimed(false); }
-    } catch { /* RPC hiccup: keep last view */ }
+    } catch { setLoadState((s)=>s==="ready"?"ready":"error"); }
   }, [publicClient, address]);
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -86,10 +93,10 @@ export default function V3AuctionPanel() {
     }
   }
 
-  async function fundAndOperator() {
+  async function fundAndOperator(needBase = 0n) {
     if (!address || !publicClient) return;
     setBusy(t("auctionV3.stepShield"));
-    const amount = 100_000_000n;
+    const amount = needBase > 100_000_000n ? needBase : 100_000_000n;
     const bal = await publicClient.readContract({
       address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "balanceOf", args: [address],
     });
@@ -123,7 +130,7 @@ export default function V3AuctionPanel() {
     if (!Number.isFinite(bid) || bid <= 0) return;
     setError(""); setDone("");
     try {
-      await fundAndOperator();
+      await fundAndOperator(auction.collateral);
       setBusy(t("auctionV3.stepBid"));
       const enc = await encryptUint64PairFor(BigInt(bid), auction.collateral, AUCTION_V3_ADDRESS, address);
       await waitReceipt(await write({
@@ -141,7 +148,7 @@ export default function V3AuctionPanel() {
     if (!Number.isFinite(pay) || pay <= 0) return;
     setError(""); setDone("");
     try {
-      await fundAndOperator();
+      await fundAndOperator(BigInt(pay));
       setBusy(t("auctionV3.stepSettle"));
       const enc = await encryptUint64For(BigInt(pay), AUCTION_V3_ADDRESS, address);
       await waitReceipt(await write({
@@ -153,12 +160,13 @@ export default function V3AuctionPanel() {
         address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "revealHandles", args: [auctionId],
       });
       const proof = await publicDecryptProof(handles[2], address);
-      if (!proof.clearValue) throw new Error("paid-enough=false (amount below your winning bid)");
+      // Always finalize on-chain: short payment is refunded in full by the
+      // contract and the winner may retry — never leave it stuck pending.
       await waitReceipt(await write({
         address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "finalizeSettlement",
         args: [auctionId, proof.abiEncodedCleartexts, proof.decryptionProof],
       }, address));
-      setDone(t("auctionV3.doneSettle"));
+      setDone(proof.clearValue ? t("auctionV3.doneSettle") : "Paid below your winning bid — refunded in full on-chain. Top up and settle again before the deadline.");
       await refresh();
     } catch (e) { fail(e); } finally { setBusy(""); }
   }
@@ -176,6 +184,24 @@ export default function V3AuctionPanel() {
     } catch (e) { fail(e); } finally { setBusy(""); }
   }
 
+  async function simple(fn: "closeAuction"|"expireUnrevealedClose"|"cancelExpired"|"refundPaymentTimeout"|"disputeHoldback"|"releaseHoldback"|"claimDisputeTimeout", label: string) {
+    if (!address || auctionId === null) return;
+    setError(""); setDone("");
+    try { setBusy(label);
+      await waitReceipt(await write({ address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: fn, args: [auctionId] }, address));
+      setDone(label + " ✓"); await refresh();
+    } catch (e) { fail(e); } finally { setBusy(""); }
+  }
+  async function revealClose() {
+    if (!address || !publicClient || auctionId === null) return;
+    setError(""); setDone("");
+    try { setBusy("Revealing winner/reserve…");
+      const h = await publicClient.readContract({ address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "revealHandles", args: [auctionId] });
+      const proof = await publicDecryptProofMulti([h[0], h[1]], address);
+      await waitReceipt(await write({ address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "revealClose", args: [auctionId, proof.abiEncodedCleartexts, proof.decryptionProof] }, address));
+      setDone("Winner revealed (amount stays sealed) ✓"); await refresh();
+    } catch (e) { fail(e); } finally { setBusy(""); }
+  }
   const nowSec = Math.floor(Date.now() / 1000);
   const isOpen = auction !== null && auction.state === 1 && Number(auction.endTime) > nowSec;
   const isWinner = Boolean(address && auction && auction.winner.toLowerCase() === address.toLowerCase());
@@ -199,9 +225,11 @@ export default function V3AuctionPanel() {
       </div>
 
       {auction === null || auctionId === null ? (
-        <p className="mt-4 rounded-2xl border border-[#344158] bg-[#111827] px-4 py-3 text-sm text-[#A5B1C2]">
-          {t("auctionV3.noAuction")}
-        </p>
+        <div className="mt-4 rounded-2xl border border-[#344158] bg-[#111827] px-4 py-3 text-sm text-[#A5B1C2]" role="status">
+          <p>{loadState==="loading"?t("p0.loading"):loadState==="error"?t("p0.rpcError"):loadState==="empty"?t("p0.empty"):t("p0.completed")}</p>
+          <p className="mt-2">{t("p0.completed")}</p>
+          {loadState==="error" && <button type="button" onClick={()=>{setLoadState("loading");refresh();}} className="mt-3 h-11 rounded-2xl border border-[#46587A] px-5 font-semibold text-white">{t("p0.retry")}</button>}
+        </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold text-slate-200">
           <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">{t("auctionV3.latest", { id: auctionId.toString() })}</span>
@@ -254,6 +282,14 @@ export default function V3AuctionPanel() {
               </button>
             </div>
           )}
+          {auction && auction.state===1 && Number(auction.endTime)<=nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("closeAuction","Close auction")} className="h-11 rounded-2xl border border-[#46587A] px-5 text-sm font-semibold text-white disabled:opacity-50">Close auction</button>}
+          {auction && auction.state===2 && <button type="button" disabled={Boolean(busy)} onClick={revealClose} className="h-11 rounded-2xl border border-[#46587A] px-5 text-sm font-semibold text-white disabled:opacity-50">Reveal winner (amount sealed)</button>}
+          {auction && auction.state===2 && auction.closeRevealDeadline>0n && Number(auction.closeRevealDeadline)<nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("expireUnrevealedClose","Expire unrevealed — refund collateral")} className="h-11 rounded-2xl border border-amber-400/50 px-5 text-sm font-semibold text-amber-200 disabled:opacity-50">Expire unrevealed · refund collateral</button>}
+          {auction && (auction.state===3||auction.state===4) && Number(auction.settleDeadline)<nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("cancelExpired","Cancel expired — slash winner collateral")} className="h-11 rounded-2xl border border-amber-400/50 px-5 text-sm font-semibold text-amber-200 disabled:opacity-50">Cancel expired · slash collateral</button>}
+          {auction && auction.state===4 && auction.paymentDeadline>0n && Number(auction.paymentDeadline)<nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("refundPaymentTimeout","Refund payment timeout")} className="h-11 rounded-2xl border border-[#46587A] px-5 text-sm font-semibold text-white disabled:opacity-50">Refund stuck payment</button>}
+          {auction && auction.state===5 && isWinner && Number(auction.holdbackReleaseAt)>nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("disputeHoldback","Dispute holdback")} className="h-11 rounded-2xl border border-rose-400/50 px-5 text-sm font-semibold text-rose-200 disabled:opacity-50">Dispute holdback</button>}
+          {auction && auction.state===5 && auction.holdbackReleaseAt>0n && Number(auction.holdbackReleaseAt)<=nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("releaseHoldback","Release holdback to seller")} className="h-11 rounded-2xl border border-[#46587A] px-5 text-sm font-semibold text-white disabled:opacity-50">Release holdback</button>}
+          {auction && auction.state===6 && auction.disputeDeadline>0n && Number(auction.disputeDeadline)<nowSec && <button type="button" disabled={Boolean(busy)} onClick={()=>simple("claimDisputeTimeout","Claim dispute timeout")} className="h-11 rounded-2xl border border-[#46587A] px-5 text-sm font-semibold text-white disabled:opacity-50">Claim dispute timeout</button>}
           {canRefund && (
             <button type="button" disabled={Boolean(busy)} onClick={refund}
               className="inline-flex h-11 items-center justify-center self-start rounded-2xl border border-[#344158] px-6 text-sm font-semibold text-white transition hover:border-[#46587A] hover:bg-[#1A2338] disabled:opacity-50">

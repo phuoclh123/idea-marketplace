@@ -63,6 +63,7 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         uint64 paymentDeadline;
         uint64 holdbackReleaseAt;
         uint64 disputeDeadline;
+        uint64 closeRevealDeadline;
         AuctionState state;
         address winner; // set at reveal, only if reserve met
         address[] bidders;
@@ -255,6 +256,7 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
             return;
         }
         a.state = AuctionState.ClosedPendingReveal;
+        a.closeRevealDeadline = uint64(block.timestamp) + revealWindow;
         a.encMeetsReserve = FHE.ge(a.encHighestBid, a.reserve);
         FHE.allowThis(a.encMeetsReserve);
         FHE.makePubliclyDecryptable(a.encWinnerIndex);
@@ -285,6 +287,17 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         a.state = AuctionState.AwaitingSettlement;
         a.settleDeadline = uint64(block.timestamp) + settleWindow;
         emit AuctionRevealedV3(auctionId, a.winner, true);
+    }
+
+    /// @notice If nobody submits the close reveal in time, collateral must
+    /// never be trapped: anyone can expire the auction to BelowReserve,
+    /// after which every bidder reclaims exact collateral.
+    function expireUnrevealedClose(uint256 auctionId) external {
+        Auction storage a = _auctions[auctionId];
+        if (a.state != AuctionState.ClosedPendingReveal) revert BadState();
+        if (block.timestamp <= a.closeRevealDeadline) revert RevealWindowOpen();
+        a.state = AuctionState.BelowReserve;
+        emit AuctionRevealedV3(auctionId, address(0), false);
     }
 
     /// @notice Winner pays an encrypted amount (typically their own bid;
@@ -501,6 +514,11 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
     {
         Auction storage a = _auctions[auctionId];
         return (a.encWinnerIndex, a.encMeetsReserve, a.encPaidEnough, a.encHighestBid);
+    }
+
+    function deadlines(uint256 auctionId) external view returns (uint64 holdbackReleaseAt, uint64 disputeDeadline, uint64 paymentDeadline, uint64 closeRevealDeadline) {
+        Auction storage a = _auctions[auctionId];
+        return (a.holdbackReleaseAt, a.disputeDeadline, a.paymentDeadline, a.closeRevealDeadline);
     }
 
     function bidderAt(uint256 auctionId, uint256 index) external view returns (address) {

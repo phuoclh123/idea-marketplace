@@ -179,4 +179,11 @@ export const auctionV3Abi = [
   { type: "function", name: "finalizeSettlement", stateMutability: "nonpayable",
     inputs: [{ type: "uint256" }, { type: "bytes" }, { type: "bytes" }], outputs: [] },
   { type: "function", name: "refundCollateral", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "deadlines", stateMutability: "view", inputs: [{ type: "uint256" }], outputs: [{ type: "uint64" }, { type: "uint64" }, { type: "uint64" }, { type: "uint64" }] },
+  { type: "function", name: "expireUnrevealedClose", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "refundPaymentTimeout", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "cancelExpired", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "disputeHoldback", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "releaseHoldback", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "claimDisputeTimeout", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
 ] as const;

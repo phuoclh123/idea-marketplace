@@ -135,3 +135,12 @@ Production notes:
 - Show the explorer transaction for a bid to prove no plaintext amount exists.
 - State the current limitations clearly: settlement reveal is KMS-verified on-chain in v2, but the creator must still publish the buyer-wrapped key (threshold/KMS key release is roadmap), ciphertext package v3 (document + media, no keys) pins to IPFS via Pinata (configured on production since 21/12/2026; local vault only as a labelled fallback), and payment uses tBNB at a fixed testnet conversion pending confidential-token (ERC-7984/cUSDT) settlement (see [`SECURITY_TRANSPARENCY.md`](./SECURITY_TRANSPARENCY.md)).
 - Differentiation line for judges: this is not another encrypted payroll or dark pool — it is confidential capital allocation for IP: sealed-bid price discovery plus progressive paid disclosure, so an idea can be priced and sold without being given away.
+
+## Submission package status (24 Dec 2026)
+
+- Codebase: https://github.com/phuoclh123/idea-marketplace
+- Live demo: https://idea-marketplace-zama.vercel.app (Judge: /judge, Evidence: /evidence)
+- X teaser (published 22 Dec 2026): https://x.com/phuoclh133/status/2135390076167459232 — this is a teaser, **not** the final submission thread.
+- 3-minute pitch video: **not recorded yet** — script in `docs/DEMO.md`; recording is pending final product freeze.
+- Final X thread/article with video: **not published yet**; planned with the video before the HackQuest deadline (06:59 ICT 16 Jan 2027; internal target 12 Jan 2027).
+- HackQuest submission: **not submitted yet**.

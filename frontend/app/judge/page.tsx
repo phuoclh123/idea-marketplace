@@ -3,8 +3,6 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { EVIDENCE } from "@/lib/evidence";
 import { Reveal } from "@/components/Motion";
-import PrivacyDiagram from "@/components/PrivacyDiagram";
-import MainnetReadiness from "@/components/MainnetReadiness";
 import V3Panel from "@/components/V3Panel";
 import V3AuctionPanel from "@/components/V3AuctionPanel";
 
@@ -32,6 +30,12 @@ export default function Judge() {
         </div>
       </Reveal>
 
+      <nav className="mt-6 flex flex-wrap gap-3" aria-label={t("p0.judgeQuick")}>
+        <a href="https://testnet.bscscan.com/tx/0x9fd6da6711cede196946002455f1c8f080fe5f1687bf1f736bbb1de966914192" target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white">1 · V3 finalize tx</a>
+        <Link href="/evidence" className="inline-flex h-11 items-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white">2 · All V3 transactions</Link>
+        <Link href="/trust" className="inline-flex h-11 items-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white">3 · Trust, gas &amp; limits</Link>
+        <Link href="/explore" className="inline-flex h-11 items-center rounded-2xl border border-emerald-400/40 px-5 text-sm font-semibold text-emerald-200">Try it →</Link>
+      </nav>
       <section className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-white">{t("p0.tryTitle")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-[#A5B1C2]">{t("p0.tryBody")}</p>
@@ -103,12 +107,7 @@ export default function Judge() {
             {t("judge.note", { idea: EVIDENCE.ideaId, auction: EVIDENCE.auctionId })}
           </p>
         </Reveal>
-        <Reveal className={card}>
-          <PrivacyDiagram compact />
-        </Reveal>
-        <Reveal className={card}>
-          <MainnetReadiness />
-        </Reveal>
+        <p className="text-sm text-[#A5B1C2]"><Link href="/trust" className="text-[#B7A6FF] hover:underline">Gas table, privacy architecture and mainnet readiness → Trust</Link></p>
       </div>
     </div>
   );
