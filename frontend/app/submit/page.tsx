@@ -90,6 +90,9 @@ export default function Submit() {
   const [files, setFiles] = useState<Attachment[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const formRef = useRef<HTMLElement | null>(null);
+  // Hard lock against double-click / re-listing the same idea: set before
+  // the first await, released only on failure — never after success.
+  const submitLock = useRef(false);
   const [pendingDraft, setPendingDraft] = useState<null | { savedAt: string; step: number; category: number | null; values: Record<string, string>; prices: { l1: string; l2: string; full: string }; publishPublic?: boolean; publicKeywords?: string }>(null);
   const draftLoaded = useRef(false);
   const DRAFT_KEY = "idea-submit-draft-v1";
@@ -187,6 +190,8 @@ export default function Submit() {
       if (category === null) { setStep(0); setStatus({ key: "submit.categoryMissing" }); return; }
       if (!pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
       if (!settleV3 && listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
+      if (submitLock.current || phase === 3) return;
+      submitLock.current = true;
       // Sealed document: all 19 fields, structured + readable.
       const profile: Record<string, string> = { category: CATEGORIES[category] };
       for (const f of FIELDS) profile[f.key] = (values[f.key] ?? "").trim();
@@ -256,6 +261,7 @@ export default function Submit() {
           const k = walletErrorKey(e);
           setStatus(k ? { key: k } : { raw: msg.slice(0, 200) });
         }
+        submitLock.current = false;
         return;
       }
       setPhase(2);
@@ -288,6 +294,7 @@ export default function Submit() {
       setStatus({ key: "submit.statusListed", vars: { hash } });
       try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
     } catch (e) {
+      submitLock.current = false;
       setPhase(0);
       const k = walletErrorKey(e); setStatus(k ? { key: k } : e instanceof Error ? { raw: (e as { shortMessage?: string }).shortMessage ?? e.message } : { key: "submit.statusFailed" });
     }
@@ -598,9 +605,9 @@ export default function Submit() {
                   </li>
                 ))}
               </ol>
-              <button onClick={submit} disabled={isPending || phase === 1}
-                className="btn-primary mt-4 w-full px-6 py-3.5">
-                {phase === 1 ? t("submit.btnEncrypting") : isPending || phase === 2 ? t("submit.btnListing") : t("submit.btnSubmit")}
+              <button onClick={submit} disabled={isPending || phase !== 0} aria-disabled={isPending || phase !== 0}
+                className={`btn-primary mt-4 w-full px-6 py-3.5 ${phase === 3 ? "!opacity-40 saturate-50 shadow-none" : ""}`}>
+                {phase === 3 ? t("submit.btnListed") : phase === 1 ? t("submit.btnEncrypting") : isPending || phase === 2 ? t("submit.btnListing") : t("submit.btnSubmit")}
               </button>
               {phase === 3 && (
                 <Link href="/explore" className="btn-ghost mt-3 w-full px-6 py-3 text-sm">{t("submit.seeExplore")}</Link>
