@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-25T07:10:57.317Z",
+  "chainId": 97,
+  "auctionV3": "0xbdc27678b8d97b38aac80d488cc13429893e4616",
+  "teamRun": true,
+  "txs": {
+    "mintA": "0x0d1b650593eeff1b2dad9402a51e80f64260c4fba6e56edac64a8317358fca25",
+    "approveA": "0xc279516bda8342af21cfc4ef843508a6a3f1418638880b45093a3b7691c89275",
+    "wrapA": "0x40e58a362ec92ea06f7eed5d98ef38d8fbba17f5cb18be034d95195f63725155",
+    "operatorA": "0xd5f1fd515092cd0102ecab034717134e2448143fca7e9edca828ca73bbc6bf44",
+    "mintB": "0xe0801d579950a3bf580b73c4ad2c01d0c27795e2cab159a46a82769a9faa1b8b",
+    "approveB": "0x452d9227c36ff5390c673b174bc82a7198cf95547d029e1dad18642042e59547",
+    "wrapB": "0x400565e42e10f7d2daadd80f035325d02250e80ed8daf83636eeec2edb0a7ba0",
+    "operatorB": "0xbe13c413b9b2bbc53164e15e922ed73c2fb6700ad3a869005d37546eca0bdf38",
+    "createAuction": "0x6b9c75180f070e3af72e96f20e1cba65049b30770b7e1c27652bb319e230280a",
+    "bidAUnderCollateral": "0x119b7d3f0a68384937d5e1e31522c6d1a4d0cf73062e76ba8611772e75b9d6e4",
+    "rebidATopup": "0x35ff8c54fb9d4d40597a848da577c8d381e8a9965b6837fb71efdda1cad09a86",
+    "bidB": "0x3cf9c7c1ae6e4720269657f85cd35ddd96efa9ff6c0719752fdd55e77c4962ba",
+    "raiseBZeroTopup": "0xf724cdb30c20e3cf5cf41618caf942713de6a0338b7e0f1b3636e99f1791eac0",
+    "closeAuction": "0x4293319653122dcd48935d1f8b78d1581aeb7cab6276409544571cf888ae82e7",
+    "revealClose": "0x19a8c42d87eaa1d0c2f4ef6d68c0fc91e99df9dffb63eabc8bffaa2005a40d22",
+    "settleWinner": "0x7c37d57e3a26a807dd03ebb05be21d320c7c279704ad33e679780c7a95689738",
+    "finalizeSettlement": "0x8b827236c8ed65b59e28d9fc664cb2b66b4bd8b1495f754757e5cdd197b7fc8a",
+    "refundA": "0x29d90d4423b02b29b4a6969d2158eb96c768f2770b04975f4c18d054ebb60555",
+    "refundB": "0x8e46be50dc135372f6128196184fb3d1ae9b4a74e0ddb387437ccc08416b473c"
+  },
+  "note": "Team-run BSC testnet re-bid proof, not traction. Amounts disclosed by team; on-chain only winner + booleans revealed, winning amount never publicly decryptable.",
+  "scenario": "A bid 20 pull collateral 1/2, A re-bid 25 pull +1, B bid 22 pull 2, B raise 30 pull 0, reserve 10 collateral 2 (cUSDC)",
+  "ciphertextURI": "ipfs://bafkreidbrig56lhfizzn4j4ihx6tojdb4p4ahwkwiut4e2qfbfhz36gt5a",
+  "auctionId": "2",
+  "bidderCount": 2,
+  "ownA": {
+    "bid": "25",
+    "collateral": "2"
+  },
+  "ownB": {
+    "bid": "30",
+    "collateral": "2"
+  },
+  "winnerIndex": 1,
+  "meetsReserve": true,
+  "winner": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+  "paidEnough": true,
+  "accessLevelWinner": 3,
+  "winnerKeyMatch": true,
+  "winnerFileSha256Match": true,
+  "loserKeyBlocked": true,
+  "winningAmountRevealedOnChain": false,
+  "gasTbnb": "0.0011424174",
+  "pass": true
+}

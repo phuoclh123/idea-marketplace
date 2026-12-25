@@ -38,6 +38,19 @@ export default function Evidence() {
     {label:"Refund collateral 2",hash:"0xf863fc9037c64a6c582f7ba2e7d1bd7a22102a040ddfc91bd73d3626d1a3b4ee"},
     {label:"Refund collateral 3",hash:"0x0cd5808d11ff820556756d568ba0e4704ed853336dcfff7a6e47ab6a1167254f"},
   ];
+  const rebidSteps = [
+    {label:"Create auction #2 (re-bid proof)",hash:"0x6b9c75180f070e3af72e96f20e1cba65049b30770b7e1c27652bb319e230280a"},
+    {label:"A bids, collateral under-pulled 1/2",hash:"0x119b7d3f0a68384937d5e1e31522c6d1a4d0cf73062e76ba8611772e75b9d6e4"},
+    {label:"A re-bids + tops up collateral",hash:"0x35ff8c54fb9d4d40597a848da577c8d381e8a9965b6837fb71efdda1cad09a86"},
+    {label:"B bids",hash:"0x3cf9c7c1ae6e4720269657f85cd35ddd96efa9ff6c0719752fdd55e77c4962ba"},
+    {label:"B raises, zero collateral top-up",hash:"0xf724cdb30c20e3cf5cf41618caf942713de6a0338b7e0f1b3636e99f1791eac0"},
+    {label:"Close auction",hash:"0x4293319653122dcd48935d1f8b78d1581aeb7cab6276409544571cf888ae82e7"},
+    {label:"Reveal winner/reserve only",hash:"0x19a8c42d87eaa1d0c2f4ef6d68c0fc91e99df9dffb63eabc8bffaa2005a40d22"},
+    {label:"Winner settles encrypted",hash:"0x7c37d57e3a26a807dd03ebb05be21d320c7c279704ad33e679780c7a95689738"},
+    {label:"Finalize paid-enough + keys",hash:"0x8b827236c8ed65b59e28d9fc664cb2b66b4bd8b1495f754757e5cdd197b7fc8a"},
+    {label:"Refund collateral A",hash:"0x29d90d4423b02b29b4a6969d2158eb96c768f2770b04975f4c18d054ebb60555"},
+    {label:"Refund collateral B",hash:"0x8e46be50dc135372f6128196184fb3d1ae9b4a74e0ddb387437ccc08416b473c"},
+  ];
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">
       <Reveal className="relative overflow-hidden rounded-2xl border border-[#273247] bg-[#111827] px-5 py-9 sm:px-8">
@@ -72,6 +85,13 @@ export default function Evidence() {
         <p className="mt-2 text-sm text-[#A5B1C2]">{t("p0.completed")}</p>
         <ol className="mt-4 space-y-3">
           {v3Steps.map((s,i)=>(<li key={s.hash} className="flex gap-3 text-sm"><span className="font-semibold text-[#B7A6FF]">{i+1}.</span><span className="min-w-0"><b className="text-white">{s.label}</b>{" "}<a className="break-all font-mono text-[12.5px] text-[#7E8CA3] hover:text-[#B7A6FF] hover:underline" href={`https://testnet.bscscan.com/tx/${s.hash}`} target="_blank" rel="noreferrer">{s.hash}</a></span></li>))}
+        </ol>
+      </section>
+      <section className="mt-6 rounded-2xl border border-[#273247] bg-[#141B2B] p-6 sm:p-8">
+        <h2 className="text-xl font-semibold text-white">Re-bid / top-up proof — Auction #2 (team-run testnet)</h2>
+        <p className="mt-2 text-sm text-[#A5B1C2]">A bid with under-pulled collateral, re-bid and topped up; B raised with zero top-up. bidderCount stayed 2, each wallet decrypted only its own bid/collateral (A 25/2, B 30/2 cUSDC, team-disclosed), winner B settled, loser ACL-blocked, winning amount never revealed on-chain. Full record: docs/v3-auction-rebid-evidence.json</p>
+        <ol className="mt-4 space-y-3">
+          {rebidSteps.map((s,i)=>(<li key={s.hash} className="flex gap-3 text-sm"><span className="font-semibold text-[#B7A6FF]">{i+1}.</span><span className="min-w-0"><b className="text-white">{s.label}</b>{" "}<a className="break-all font-mono text-[12.5px] text-[#7E8CA3] hover:text-[#B7A6FF] hover:underline" href={`https://testnet.bscscan.com/tx/${s.hash}`} target="_blank" rel="noreferrer">{s.hash}</a></span></li>))}
         </ol>
       </section>
       <h2 className="mt-10 text-2xl font-semibold tracking-tight text-white">{t("p0.history")}</h2>

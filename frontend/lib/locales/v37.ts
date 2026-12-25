@@ -1,0 +1,43 @@
+// Advisor round 25/12/2026 (6 tasks) T1: winner/bidder decrypts own bid.
+export const v37 = {
+  en: {
+    "auctionV3.myBidBtn": "Decrypt my bid",
+    "auctionV3.myBidBusy": "Decrypting your bid (sign in wallet, no transaction)…",
+    "auctionV3.myBidValue": "Your recorded bid: {p} cUSDC (only you can see this)",
+    "auctionV3.myBidInvalid": "Bid invalid or not recorded yet — nothing was filled in.",
+    "auctionV3.myBidError": "Could not decrypt your bid: {msg}. You can try again.",
+    "auctionV3.myBidRetry": "Try decrypting again",
+    "auctionV3.settleBelowBid": "Settlement must be at least your winning bid of {p} cUSDC — paying less would be refunded and not finalize. Excess is refunded.",
+    "auctionV3.settlePrefilled": "Pre-filled with your decrypted winning bid. You may pay more; excess is refunded.",
+  },
+  fr: {
+    "auctionV3.myBidBtn": "Déchiffrer mon offre",
+    "auctionV3.myBidBusy": "Déchiffrement de votre offre (signature, sans transaction)…",
+    "auctionV3.myBidValue": "Votre offre enregistrée : {p} cUSDC (visible par vous seul)",
+    "auctionV3.myBidInvalid": "Offre invalide ou non enregistrée — rien n'a été rempli.",
+    "auctionV3.myBidError": "Échec du déchiffrement : {msg}. Réessayez.",
+    "auctionV3.myBidRetry": "Réessayer le déchiffrement",
+    "auctionV3.settleBelowBid": "Le règlement doit être au moins votre offre gagnante de {p} cUSDC — payer moins serait remboursé sans finaliser. L'excédent est remboursé.",
+    "auctionV3.settlePrefilled": "Pré-rempli avec votre offre gagnante déchiffrée. Vous pouvez payer plus ; l'excédent est remboursé.",
+  },
+  zh: {
+    "auctionV3.myBidBtn": "解密我的出价",
+    "auctionV3.myBidBusy": "正在解密您的出价（钱包签名，无交易）…",
+    "auctionV3.myBidValue": "您已记录的出价：{p} cUSDC（仅您可见）",
+    "auctionV3.myBidInvalid": "出价无效或尚未记录——未填入任何金额。",
+    "auctionV3.myBidError": "无法解密您的出价：{msg}。您可以重试。",
+    "auctionV3.myBidRetry": "重试解密",
+    "auctionV3.settleBelowBid": "结算金额必须至少为您的中标价 {p} cUSDC——支付更少将被退还且无法完成。多付部分将退还。",
+    "auctionV3.settlePrefilled": "已预填您解密的中标价。您可以支付更多；多付部分将退还。",
+  },
+  vi: {
+    "auctionV3.myBidBtn": "Giải mã giá của tôi",
+    "auctionV3.myBidBusy": "Đang giải mã giá của bạn (ký ví, không gửi giao dịch)…",
+    "auctionV3.myBidValue": "Giá đã ghi của bạn: {p} cUSDC (chỉ mình bạn thấy)",
+    "auctionV3.myBidInvalid": "Lượt đặt giá không hợp lệ hoặc chưa có — chưa điền gì vào ô thanh toán.",
+    "auctionV3.myBidError": "Không giải mã được giá của bạn: {msg}. Bạn có thể thử lại.",
+    "auctionV3.myBidRetry": "Thử giải mã lại",
+    "auctionV3.settleBelowBid": "Thanh toán phải ít nhất bằng giá thắng {p} cUSDC của bạn — trả thấp hơn sẽ bị hoàn tiền và không chốt được. Phần dư được hoàn lại.",
+    "auctionV3.settlePrefilled": "Đã điền sẵn giá thắng bạn vừa giải mã. Bạn có thể trả cao hơn; phần dư được hoàn lại.",
+  },
+} as const;

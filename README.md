@@ -63,7 +63,7 @@ Deployed 17/12/2026. Source of truth: [`deployment.json`](./deployment.json).
 
 Wiring (`setEscrowManager`): tx `0x6420635384d6d9f03d1d9ecc2e22b056acab3bfecf47271ec4629988927e1c0b`.
 
-Transactions can be inspected on the BSC testnet explorer (testnet.bscscan.com) by hash. All three contracts are **source-verified on Sourcify (exact match, creation + runtime bytecode, chain 97)** — check any address at `https://sourcify.dev/server/v2/contract/97/<address>`. Sourcify also forwarded verification to BscScan; the BscScan display status has not been independently confirmed yet.
+Transactions can be inspected on the BSC testnet explorer (testnet.bscscan.com) by hash. All three contracts are **source-verified on Sourcify (exact match, creation + runtime bytecode, chain 97)** — check any address at `https://sourcify.dev/server/v2/contract/97/<address>`. Sourcify also forwarded verification to BscScan; the BscScan display status has not been independently confirmed yet (checked 25/12/2026: Sourcify API for current ConfidentialAuctionV3 `0xbdc27678b8d97b38aac80d488cc13429893e4616` returns match=exact_match, creationMatch=exact_match, runtimeMatch=exact_match, verifiedAt 2026-12-25T05:35:17Z; BscScan testnet page returned HTTP 403 to our checker, so its source display is CHƯA KIỂM / not independently confirmed).
 
 ## On-chain evidence (BSC testnet, real FHE — no simulation)
 

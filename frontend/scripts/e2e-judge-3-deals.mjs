@@ -18,6 +18,7 @@ import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? "https://bsc-testnet-dataseed.bnbchain.org";
 const V3 = "0x3eb281bcf19952e0ac1a1cc3449c1610b73b6709";
+// HISTORY: previous auction contract (23-25/12 evidence). Current: 0xbdc27678b8d97b38aac80d488cc13429893e4616 — do not reuse this script for new auctions.
 const AUCTION = "0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181";
 const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 const USDC = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";

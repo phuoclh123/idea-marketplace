@@ -53,6 +53,11 @@ export default function V3AuctionPanel() {
   const [legacy, setLegacy] = useState(false); // deployed contract predates T1/T2
   const [winnerDoc, setWinnerDoc] = useState("");
   const [winnerMedia, setWinnerMedia] = useState<Attachment[]>([]);
+  // T1: own decrypted bid — memory only, never localStorage/logged.
+  const [myBidAmount, setMyBidAmount] = useState<bigint | null>(null);
+  const [myBidMsg, setMyBidMsg] = useState("");
+  const [myBidBusy, setMyBidBusy] = useState(false);
+  useEffect(() => { setMyBidAmount(null); setMyBidMsg(""); }, [address, auctionId, selectedId]);
 
   const refresh = useCallback(async () => {
     if (!publicClient) return;
@@ -157,6 +162,9 @@ export default function V3AuctionPanel() {
     if (!address || !publicClient || auctionId === null) return;
     const pay = Math.round(Number(settleInput) * 1e6);
     if (!Number.isFinite(pay) || pay <= 0) return;
+    if (myBidAmount !== null && BigInt(pay) < myBidAmount) {
+      setError(t("auctionV3.settleBelowBid", { p: fmt(myBidAmount) })); return;
+    }
     setError(""); setDone("");
     try {
       await fundAndOperator(BigInt(pay));
@@ -212,6 +220,23 @@ export default function V3AuctionPanel() {
       await waitReceipt(await write({ address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "revealClose", args: [auctionId, proof.abiEncodedCleartexts, proof.decryptionProof] }, address));
       setDone("Winner revealed (amount stays sealed) ✓"); await refresh();
     } catch (e) { fail(e); } finally { setBusy(""); }
+  }
+  async function decryptMyBid() {
+    if (!address || !publicClient || auctionId === null) return;
+    setMyBidBusy(true); setMyBidMsg(""); setError("");
+    try {
+      const handle = await publicClient.readContract({
+        address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "bestBidHandle", args: [auctionId, address],
+      });
+      if (/^0x0+$/.test(handle)) { setMyBidAmount(null); setMyBidMsg(t("auctionV3.myBidInvalid")); return; }
+      const [value] = await userDecryptHandles([handle], AUCTION_V3_ADDRESS, address);
+      if (!value || value === 0n) { setMyBidAmount(null); setMyBidMsg(t("auctionV3.myBidInvalid")); return; }
+      setMyBidAmount(value);
+      if (canSettle) setSettleInput(String(Number(value) / 1e6));
+    } catch (e) {
+      const key = walletErrorKey(e);
+      setMyBidMsg(t("auctionV3.myBidError", { msg: key ? t(key) : (e instanceof Error ? e.message.slice(0, 160) : "") }));
+    } finally { setMyBidBusy(false); }
   }
   async function winnerDownload() {
     if (!address || !publicClient || !auction || auctionId === null) return;
@@ -281,7 +306,6 @@ export default function V3AuctionPanel() {
       {auction === null || auctionId === null ? (
         <div className="mt-4 rounded-2xl border border-[#344158] bg-[#111827] px-4 py-3 text-sm text-[#A5B1C2]" role="status">
           <p>{loadState==="loading"?t("p0.loading"):loadState==="error"?t("p0.rpcError"):loadState==="empty"?t("p0.empty"):t("p0.completed")}</p>
-          <p className="mt-2">{t("p0.completed")}</p>
           {loadState==="error" && <button type="button" onClick={()=>{setLoadState("loading");refresh();}} className="mt-3 h-11 rounded-2xl border border-[#46587A] px-5 font-semibold text-white">{t("p0.retry")}</button>}
         </div>
       ) : (
@@ -324,6 +348,16 @@ export default function V3AuctionPanel() {
               {t("auctionV3.alreadyBid")}
             </p>
           )}
+          {myBid && (
+            <div className="rounded-2xl border border-[#344158] bg-[#111827] px-4 py-4">
+              <button type="button" disabled={myBidBusy || Boolean(busy)} onClick={decryptMyBid}
+                className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-[#46587A] px-4 text-sm font-semibold text-white disabled:opacity-50">
+                {myBidBusy ? t("auctionV3.myBidBusy") : myBidMsg ? t("auctionV3.myBidRetry") : t("auctionV3.myBidBtn")}
+              </button>
+              {myBidAmount !== null && <p role="status" className="mt-3 text-sm font-semibold text-emerald-300">{t("auctionV3.myBidValue", { p: fmt(myBidAmount) })}</p>}
+              {myBidMsg && <p role="alert" className="mt-3 text-sm leading-relaxed text-rose-300">{myBidMsg}</p>}
+            </div>
+          )}
           {canSettle && (
             <div className="rounded-2xl border border-[#344158] bg-[#111827] px-4 py-4">
               <label className="text-sm font-semibold text-white" htmlFor="auction-v3-settle">{t("auctionV3.settleLabel")}</label>
@@ -331,6 +365,7 @@ export default function V3AuctionPanel() {
                 onChange={(e) => setSettleInput(e.target.value)}
                 className="mt-2 h-11 w-full rounded-2xl border border-[#344158] bg-[#0B1020] px-4 text-base text-white outline-none focus:border-[#7C5CFF]"
                 placeholder="35" />
+              {myBidAmount !== null && <p className="mt-2 text-[13px] leading-relaxed text-[#A5B1C2]">{t("auctionV3.settlePrefilled")}</p>}
               <button type="button" disabled={Boolean(busy) || !settleInput} onClick={settle}
                 className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-4 text-sm font-semibold text-white transition hover:from-[#8B6CFF] hover:to-[#22A8C9] disabled:opacity-50">
                 {t("auctionV3.settleBtn")}

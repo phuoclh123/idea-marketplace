@@ -15,7 +15,8 @@ Honest limits: tier prices are public so payment amount is inferable from price 
 
 - ConfidentialAuctionV3 current (BSC testnet 97, redeployed 25/12/2026 with T1/T2 fixes): `0xbdc27678b8d97b38aac80d488cc13429893e4616`
 - ConfidentialAuctionV3 previous (history, 23/12/2026 evidence): `0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181`
-- Deploy tx: `0x29d5fde68fc5b7ce0bdb3668a870f0f1076833cc215547add7c13528366d9d51`
+- Deploy tx (current): `0x79a29d642229590e775c6d6ebf12eb82b2372be51d181d9107a8ecc626c5d510`
+- Deploy tx (previous contract, history): `0x29d5fde68fc5b7ce0bdb3668a870f0f1076833cc215547add7c13528366d9d51`
 - Params: fee 5%, holdback 20% of seller proceeds, settle window 1d, payment reveal 1h, holdback 7d, dispute 3d.
 
 Mechanism: seller escrows the 12 AES key chunks under FHE at auction creation. Bidders encrypt bid + collateral in one bundle; collateral is pulled in cUSDC via operator + confidentialTransferFrom and a bid only counts homomorphically if the full collateral arrived (effectiveBid = select(collateralEnough, bid, 0)), so an under-collateralised whale bid can never win or grief. At close only the winner index and a meets-reserve boolean become publicly decryptable — the winning amount is never revealed. The winner pays an encrypted amount; the contract checks paid >= encHighestBid homomorphically and reveals only that boolean; finalisation splits 95/5 with 20% holdback computed from the still-sealed winning amount, refunds excess and every bidder's exact collateral, and ACL-grants all key levels to the winner (seller offline). Winner default past the settle deadline slashes collateral to the seller encrypted; short payment refunds in full with retry; below-reserve refunds all collateral.
