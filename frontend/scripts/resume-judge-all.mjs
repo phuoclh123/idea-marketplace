@@ -39,6 +39,7 @@ async function withRetry(label, fn, tries = 14) {
     try { const t = Date.now(); const r = await fn(); console.log(`${label} ok attempt ${i} ${Date.now()-t}ms`); return r; }
     catch (e) {
       last = e; console.log(`${label} attempt ${i}/${tries}: ${String(e.message || e).slice(0, 160)}`);
+      if (/not entitled/i.test(String(e.message || e))) throw e; // ACL-blocked by design, retrying never helps
       if (i < tries) await sleep(Math.min(45000, 6000 * i));
     }
   }
@@ -121,6 +122,7 @@ const ONLY = process.env.ONLY_DEAL ? Number(process.env.ONLY_DEAL) : null;
 for (let d = 0; d < 3; d++) {
   if (ONLY && d + 1 !== ONLY) continue;
   const deal = ev.deals[d], buyer = buyers[d], sdk = sdkFor(buyer);
+  if (deal.pass) { console.log(`\n=== DEAL ${d + 1} already pass=true, skip (staged checks only valid during progression) ===`); continue; }
   const ideaId = BigInt(deal.ideaId);
   const prices = deal.pricesCusdc.map((p) => BigInt(Math.round(Number(p) * 1e6)));
   deal.escrows = deal.escrows ?? {}; deal.checks = deal.checks ?? {};
@@ -247,7 +249,18 @@ const aChunks = aKeys.flatMap((k) => [0, 1, 2, 3].map((i) => BigInt("0x" + k.sub
 const sellerSdk = sdkFor(seller);
 const aEncKeys = await withRetry("auctionEncryptKeys", () => sellerSdk.encrypt({
   values: aChunks.map((value) => ({ value, type: "euint64" })), contractAddress: AUCTION, userAddress: seller.address }), 8);
-const RESERVE = 10_000_000n, COLLATERAL = 2_000_000n, DURATION = 90n;
+const RESERVE = 10_000_000n, COLLATERAL = 2_000_000n, DURATION = 240n;
+const BIDS = [20_000_000n, 35_000_000n, 28_000_000n];
+// Pre-fund + pre-encrypt bids BEFORE creating the auction: funding/encrypt
+// takes ~40s per bidder, which blew the old 90s duration (AuctionEnded on bid 3).
+const bidEncs = [];
+for (let i = 0; i < 3; i++) {
+  await ensureFunded(buyers[i], AUCTION, COLLATERAL, auction.txs, `bidder${i + 1}`);
+  const sdk = sdkFor(buyers[i]);
+  bidEncs.push(await withRetry(`bid${i + 1}Encrypt`, () => sdk.encrypt({
+    values: [{ value: BIDS[i], type: "euint64" }, { value: COLLATERAL, type: "euint64" }],
+    contractAddress: AUCTION, userAddress: buyers[i].address }), 8));
+}
 const auctionId = await read(AUCTION, auctionAbi, "nextAuctionId", []);
 await send(seller, AUCTION, auctionAbi, "createAuction",
   [aContentHash, aHookHash, aUri, 12, DURATION, RESERVE, COLLATERAL, aCommitments, aEncKeys.encryptedValues, aEncKeys.inputProof],
@@ -258,15 +271,10 @@ const created = await read(AUCTION, auctionAbi, "getAuction", [auctionId]);
 const endTime = Number(created[6]);
 console.log("auction", auction.auctionId, "ends", new Date(endTime * 1000).toISOString()); save();
 
-const BIDS = [20_000_000n, 35_000_000n, 28_000_000n];
 auction.bidsCusdcDisclosedByTeam = BIDS.map((b) => (Number(b) / 1e6).toString());
 auction.bidders = buyers.map((b) => b.address);
 for (let i = 0; i < 3; i++) {
-  await ensureFunded(buyers[i], AUCTION, COLLATERAL, auction.txs, `bidder${i + 1}`);
-  const sdk = sdkFor(buyers[i]);
-  const enc = await withRetry(`bid${i + 1}Encrypt`, () => sdk.encrypt({
-    values: [{ value: BIDS[i], type: "euint64" }, { value: COLLATERAL, type: "euint64" }],
-    contractAddress: AUCTION, userAddress: buyers[i].address }), 8);
+  const enc = bidEncs[i];
   await send(buyers[i], AUCTION, auctionAbi, "placeBid",
     [auctionId, enc.encryptedValues[0], enc.encryptedValues[1], enc.inputProof], `placeBid${i + 1}`, auction.txs);
 }

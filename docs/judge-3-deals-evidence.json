@@ -26,15 +26,49 @@
         "buyerSetOperatorV3": "0xc889dd3843bee9b764e81dd18851715febce259efdb361305817844446a64b2b",
         "buyerSetOperatorAuction": "0x7e6ab6b1737be032826f727f803fe31aa26a87bc4a12cb33a54b09eeb9c37d0a",
         "openUnlockL1": "0x5bfd75c89ff16dcf91ad2b3a2563b8cda910dada006bb1384d633d7fb5bdc34b",
-        "refundExpiredL1": "0x453ad0f4ea995885513b3984d760d81e61a32b4881a808273ed9649ad0fa3e91",
-        "resumeL1Mint": "0x33fbcd563dfaa5e8b2d4b6c56cf7870f018ce77776cbc4edbee7cc4f6be3cadb",
-        "resumeL1Approve": "0x85256daf678b0409fb6effcaaf5aa5055dec32778ec7fcc8dca3f1dc0b5ef5a5",
-        "resumeL1Wrap": "0x671d7bf59b600d92fc1bae7f7db2d6bd5b31ba17c6400af1f46d25465b71c430",
-        "resumeL1SetOperator": "0xe9e04af805ce762090c5343e0a50609115a39c7a8aa5bf71bffb24ba912dd914",
-        "openUnlockL1Resume": "0x4ef9914960c0a726cc2f2dbe067b7eb9b05024483c6ec20388c1623a0420d17b"
+        "refundExpiredL1": "0x3eca3c341c6280c0e300cefdd01fefaf07e4a7db9120812d77991b0117317820",
+        "resumeL1Mint": "0x00ff9b55349e1adb7d20b08a329b028c9fcf14cd7b10ed1c61d6d1d24644c40b",
+        "resumeL1Approve": "0x9c892c5ddcdb52e9bec4912d2a6684db198c488f0e21292881d773f684ec9ad0",
+        "resumeL1Wrap": "0xac27df6517619571d480ef1bc9cbbf2d63169b0882d4d6f767ed2a37cadb3655",
+        "resumeL1SetOperator": "0xeb4fcb0f58f744ae9be890f0c9230f6048b4096fa4d9f557506fdab0382216c4",
+        "openUnlockL1Resume": "0x173e575ac727fcfc55a1bd86ebfa8c09b7157ab3c50cf5b13a36bbd939ced2aa",
+        "finalizeUnlockL1": "0xaa4cfe7f986dd7f3679e7811df394e53d3829896aab6ecfec12e8ca6ccec21f7",
+        "resumeL2Mint": "0x6e03210fd60d2a93ef0f0e0c977ead795a59c5644cc900cffbe19bdb2a170744",
+        "resumeL2Approve": "0xc220a63d6222a6c3b90d1b63f6724d6dcb0fa13346d4805416d2cf1fc3815fbd",
+        "resumeL2Wrap": "0x6ef0369a193163d358bb379e336964a94fb75512965bc968e96551f61fecebae",
+        "openUnlockL2Resume": "0x2586cfbaf29cbdcb601d5390d65eb2fa72aab190b506db5f0f2d1576aff2c18c",
+        "finalizeUnlockL2": "0x7966435ed2db23dd70131ef71c8368ccf7461b57241def650ac1013f28ce7451",
+        "resumeL3Mint": "0xab6dbf3acb0b7c6307ea63394620d63b13bb188e5470015b4c3fc93f3890a514",
+        "resumeL3Approve": "0x5e8b2749929c2f1fe8606d9545f9367732463879e484a1f1ee144eb97909b550",
+        "resumeL3Wrap": "0x9f257a1462e63aaafcc1c3858e08f8516a51823e95adc024f2249ba5221c295e",
+        "openUnlockL3Resume": "0xf1c37415904ded930bad0e8e554a0b9a8ec280a5c59abcdfc738d0c7e6bee553",
+        "finalizeUnlockL3": "0x0b93a07484a67ce15fd9c3d700c54b8e0b4b7dbad6efd6846799c3180c5f5edb"
       },
       "checks": {
-        "ipfsFetchSha256Match": true
+        "ipfsFetchSha256Match": true,
+        "accessAfterL1": 1,
+        "keyL1CommitmentMatch": true,
+        "documentDecryptMatch": true,
+        "level2BlockedAtL1": true,
+        "accessAfterL2": 2,
+        "keyL2CommitmentMatch": true,
+        "l2Opened": [
+          "deal1-concept-1.png"
+        ],
+        "l2ImageSha256Match": true,
+        "level3BlockedAtL2": true,
+        "accessAfterL3": 3,
+        "keyL3CommitmentMatch": true,
+        "l3Opened": [
+          "deal1-concept-2.png",
+          "deal1-concept-3.png",
+          "deal1-concept-4.png",
+          "deal1-concept-5.png",
+          "deal1-plan.pdf",
+          "deal1-notes.txt",
+          "deal1-budget.csv"
+        ],
+        "l3AllSha256Match": true
       },
       "attachments": [
         {
@@ -114,8 +148,11 @@
       "link": "https://idea-marketplace-zama.vercel.app/idea/5?v=3",
       "gateway": "https://gateway.pinata.cloud/ipfs/",
       "escrows": {
-        "l1": "8"
-      }
+        "l1": "9",
+        "l2": "10",
+        "l3": "11"
+      },
+      "pass": true
     },
     {
       "deal": 2,
@@ -134,10 +171,50 @@
         "buyerWrapCusdc": "0x7c8ec6274ab6d2b09e616603b8a68d3c9eeae2abaf144473b294918e09673b9c",
         "buyerSetOperatorV3": "0xc3ec39746b4b1049278b0714665b640eacf639aaa28aab581b0037f7e648300d",
         "buyerSetOperatorAuction": "0xa5bb6b043f3989f5716e48dce49b9aa2ab06b1ba35c79edf03cd8f00deff6ccd",
-        "openUnlockL1": "0xe52e927bd1d18b3d054306107ece1e06a2741523d7eb5c7dabb7203de319fd15"
+        "openUnlockL1": "0xe52e927bd1d18b3d054306107ece1e06a2741523d7eb5c7dabb7203de319fd15",
+        "refundExpiredL1": "0x41f81f7776427f62476660675755e2003300e5d911bb5c2cd9dd1ce1eee1f82c",
+        "resumeL1Mint": "0x205679de1cf7ed65c0d825adcec34029b59f7dac736760a7e829ed5db1628b81",
+        "resumeL1Approve": "0xfff31f02cf3381f288d7c76b419173e8fef523ae6dbeae5c448742a34686fca1",
+        "resumeL1Wrap": "0xa7b4bd9eb04545417c3a5fc3d78c791bc330a4461621aa5a94c310459636c166",
+        "resumeL1SetOperator": "0x45cc00e50d041d36f70f2bdb425a1683193b2f277c6f601837fa4795d93955a0",
+        "openUnlockL1Resume": "0x3a7f81552de76a2a83a50e90d1cb45ceb15cd04f006c21438d966090c5726a94",
+        "finalizeUnlockL1": "0xe1bae8f42e5b086e9d17f47b7da04b75477751c04898e581de7b6d6540620e58",
+        "resumeL2Mint": "0x92b91f80833fc4fdc0ec15cfa88a1bb42b50c8102c5c8ca4db53c4e895651bec",
+        "resumeL2Approve": "0x59f58de0593b91b34e01c59554bf729deb782b02b62ab5eeea8caa05654e35c3",
+        "resumeL2Wrap": "0xbc41e5b98d02ef03a1eb6cd2d508c0149e19dfd12f34eacadda10215538f2c70",
+        "openUnlockL2Resume": "0xd7e078627fa90df4179a44fe32c0ef40d496af594a0653ea5bd79824dbc6a00a",
+        "finalizeUnlockL2": "0x14b23a560d1d9a280551f23ec625fbeaf5dce010e607e3d519f205dd213c3249",
+        "resumeL3Mint": "0x6ddae055169b12ddbc04b36c15fc60b077c75ef5d702c6ccf24f8301b373142b",
+        "resumeL3Approve": "0xde379dc216df5fed7cf39849439121db26fb2dfd0246dc1f0387254a321e72b1",
+        "resumeL3Wrap": "0x4fac5f9d22ce27088993a52505c446e39b18fe130650ed30d85d6249a6211a04",
+        "openUnlockL3Resume": "0x8ab9356ba35d4431ff8bb04d811fb17cee41d23459184cc7e8acdec146ee265a",
+        "finalizeUnlockL3": "0x0f93f4b591fb624e48c950da9e6a50f2ea7b4e00452794026531bc99fbfd7693"
       },
       "checks": {
-        "note": "L1 opened on-chain; finalize pending Zama relayer readiness (503)"
+        "ipfsFetchSha256Match": true,
+        "accessAfterL1": 1,
+        "keyL1CommitmentMatch": true,
+        "documentDecryptMatch": true,
+        "level2BlockedAtL1": true,
+        "accessAfterL2": 2,
+        "keyL2CommitmentMatch": true,
+        "l2Opened": [
+          "deal2-concept-1.png"
+        ],
+        "l2ImageSha256Match": true,
+        "level3BlockedAtL2": true,
+        "accessAfterL3": 3,
+        "keyL3CommitmentMatch": true,
+        "l3Opened": [
+          "deal2-concept-2.png",
+          "deal2-concept-3.png",
+          "deal2-concept-4.png",
+          "deal2-concept-5.png",
+          "deal2-plan.pdf",
+          "deal2-notes.txt",
+          "deal2-budget.csv"
+        ],
+        "l3AllSha256Match": true
       },
       "attachments": [
         {
@@ -216,10 +293,11 @@
       "ideaId": "6",
       "link": "https://idea-marketplace-zama.vercel.app/idea/6?v=3",
       "escrows": {
-        "l1": "6"
+        "l1": "12",
+        "l2": "13",
+        "l3": "14"
       },
-      "pendingReveal": true,
-      "pass": false
+      "pass": true
     },
     {
       "deal": 3,
@@ -238,10 +316,50 @@
         "buyerWrapCusdc": "0xe21ea71a17fbfe830cf442c42645f43893f69df60e29be6c309f816d88995fc7",
         "buyerSetOperatorV3": "0x31013925a5cc19e13552e7c9a0f7e7b272a642a684cc1dbf95767f5080059ea8",
         "buyerSetOperatorAuction": "0xb5671810cfb62749b4da250c98d1a31df34f0bb6f57a9ff99779d2bcf365eefb",
-        "openUnlockL1": "0x162cf5f5b7e37892d30291043d7fb40b2d56d5bf8fa93ffc48bb253280913c2c"
+        "openUnlockL1": "0x162cf5f5b7e37892d30291043d7fb40b2d56d5bf8fa93ffc48bb253280913c2c",
+        "refundExpiredL1": "0x0104a5e9412745800b85155c0e6ddf5ba16a2f5fe5131c00016f9b0b20d48198",
+        "resumeL1Mint": "0x033b2cc8424ab37ecfcd444dc1c6b7cd4a4cc53d9043bf190b40fe21d65b8a35",
+        "resumeL1Approve": "0x70af9e87976e7a0f0e195b4755260abfb09f9a403509ef7c332f94dd0bda5483",
+        "resumeL1Wrap": "0xf2ec47ce237ac69770184a423164a00bdc971d7b7d8b4c3af5bfb141f2ed1488",
+        "resumeL1SetOperator": "0xac078bc3c2aa7dfdcace5ae2e677eeba758113db11f78c032325569def8b272e",
+        "openUnlockL1Resume": "0x0eb26de52ccf51353efe861d8143595ff4b0d95446d13d3c60f13f0278c7e2c9",
+        "finalizeUnlockL1": "0x0f1787e01e07d049df4b39ef34e85f3b9bc6bbb6347cc2a8381f4d3eb6fe01d2",
+        "resumeL2Mint": "0x5ddeee162eea69d209ad89be10783ac4221e05904c90da024783de40f60f7b03",
+        "resumeL2Approve": "0xb2aefead135c55d11d682ce34aa9dba9da90ae787f832cd04900faaf7e879a5e",
+        "resumeL2Wrap": "0x374afce15df2f55d7151214e295950226baf8245d71673666902bf099cdaa08e",
+        "openUnlockL2Resume": "0x4c9c29a8295f49114888f3a7be65a9a2ab98175bc0d860b2761e4fefa36d2839",
+        "finalizeUnlockL2": "0x8fff827e7f50b167414d594d70a3e241ed6ab4a3f7541c2af5e9a650344085b2",
+        "resumeL3Mint": "0x43f009a0c243cb15ee1f35594ef5cdc8da9eea9103ba3611133605d8e5602d5e",
+        "resumeL3Approve": "0x4886f824a050ed77e48a47e76d01f72ad12d814a36e8c1d5cc7e5eeed485513f",
+        "resumeL3Wrap": "0x182a252eac0abf824d4cdfab3852adf0835ffa9881c4822b3891e9a280e63c7f",
+        "openUnlockL3Resume": "0x5a642894e7ae60ac5f9a0f94d9fcbbd4be5a166b420485454e9df158ecd5272a",
+        "finalizeUnlockL3": "0x77e4705caf1f293f13cedeabee4819ee85d3c3d392076eaec7d22393c8d97fd5"
       },
       "checks": {
-        "note": "L1 opened on-chain; finalize pending Zama relayer readiness (503)"
+        "ipfsFetchSha256Match": true,
+        "accessAfterL1": 1,
+        "keyL1CommitmentMatch": true,
+        "documentDecryptMatch": true,
+        "level2BlockedAtL1": true,
+        "accessAfterL2": 2,
+        "keyL2CommitmentMatch": true,
+        "l2Opened": [
+          "deal3-concept-1.png"
+        ],
+        "l2ImageSha256Match": true,
+        "level3BlockedAtL2": true,
+        "accessAfterL3": 3,
+        "keyL3CommitmentMatch": true,
+        "l3Opened": [
+          "deal3-concept-2.png",
+          "deal3-concept-3.png",
+          "deal3-concept-4.png",
+          "deal3-concept-5.png",
+          "deal3-plan.pdf",
+          "deal3-notes.txt",
+          "deal3-budget.csv"
+        ],
+        "l3AllSha256Match": true
       },
       "attachments": [
         {
@@ -320,30 +438,77 @@
       "ideaId": "7",
       "link": "https://idea-marketplace-zama.vercel.app/idea/7?v=3",
       "escrows": {
-        "l1": "7"
+        "l1": "15",
+        "l2": "16",
+        "l3": "17"
       },
-      "pendingReveal": true,
-      "pass": false
+      "pass": true
     }
   ],
-  "auction": null,
-  "gasTbnb": "0.0006741866",
-  "resumeDate": "2026-12-24T15:41:59.472Z",
-  "resumeGasTbnb": "0.0001322498",
-  "resumeAttempt": {
-    "date": "2026-12-24T15:53:27.779536+00:00",
-    "result": "BLOCKED_EXTERNAL_RELAYER",
-    "detail": "Deal1 escrow 8 reopened on-chain after refunding expired escrow 5; revealL1 503 readiness_check_timed_out on 6 attempts. Handles from escrows 5/6 (~3h old) also 503, so BSC testnet ciphertexts are not propagating to Zama gateway chain. Status page showed no incident (checked via search 24/12). Not a pass.",
-    "escrow8RevealDeadline": "2026-12-24T16:41:56Z",
-    "resumeCommand": "cd ~/workspace/idea-marketplace/frontend && node scripts/resume-judge-all.mjs",
-    "smoothFlowPatches": [
-      "frontend/lib/fhe.ts: decryptPublicValues retry with backoff on 503 readiness (12 attempts)",
-      "V3Panel/V3AuctionPanel: skip setOperator signature while grant valid, grant 2h",
-      "V3Panel: always finalizeUnlock (short payment refunded on-chain, retryable)",
-      "submit: signing/upload errors no longer misreported as attachment-size error",
-      "scripts/resume-judge-all.mjs: operator refresh, expired-escrow refund+reopen, L1/L2/L3 hash verify, auction 3 bids settle+refunds"
+  "auction": {
+    "txs": {
+      "bidder1Mint": "0xb0f6e8ca9aee2059866d12c5e0156d4c72caac146749ce6678de384f9b95d5a5",
+      "bidder1Approve": "0x1f9a4fdeb9b6ad5ffead40d3db43053a9d9fdf1a3ce2aaf6e76457f29bc36fcd",
+      "bidder1Wrap": "0x3a9cdc6b9e09a55cc10c0e0d4e7e95d72abbd48b793688e0ba41c2e4d4b4c6ce",
+      "bidder2Mint": "0x34a2ff203ab546bd999c48580bd94fa66eacba827750528779c22ab397ae9f9a",
+      "bidder2Approve": "0xad649681c27e576f0a93255aee49300556c422bfede103c66c6c257cb859df90",
+      "bidder2Wrap": "0x7af491edd59768b5ac047e4cae6fee59de133fa93c216867e4486657bdb88e21",
+      "bidder3Mint": "0x94e135d0032f17f322211cf7c27b46157c774ce040b607df06de8a6410715d3e",
+      "bidder3Approve": "0x34451200b4f704ff1a1726d57890d3a2a51544e31cf4048e1727adecbd2fc580",
+      "bidder3Wrap": "0x0e362ea06284aade147a6fef7436b64f91b4f69c08d967d01ee4e0bcb661cb67",
+      "createAuction": "0x4edc7bf616c9cb0097a67a597121a0e4975ccb4b432106c8594329bc609f6add",
+      "placeBid1": "0xd3395aefc3c7d339cad057da5a88ddc5d916b80a5fa10a79d4ab8566b74d6a17",
+      "placeBid2": "0xf52e9802a544a720caa3ca895d9783928660b0e4f968bcfb0da647ee5a9c2d67",
+      "placeBid3": "0xf34cecf935854830a20da98941379286c5424cf0a4b14a125930bb9a7e64f19b",
+      "closeAuction": "0x5feb045829388991f53e7aa3191a2e91c4da24173decc7819fd23c7380554a9b",
+      "revealClose": "0xf73a63f4b831bff126a9558201cc5a6b2e3b6a7b9b707bea8d0614b4468735ce",
+      "winnerSettleMint": "0xd69ccaca707790ad7ce6866de19accdd7c78bbe234bbbf7761f36684a5df5a3c",
+      "winnerSettleApprove": "0x48345d67b265f6c807f361d05381569ee537e9bfe61bb1989827d9bc520b86c3",
+      "winnerSettleWrap": "0x0e555eadacbece3b90a89c97812eaf141848713663584bd117bbec1cbcb49dc1",
+      "settle": "0xd44a1c96d033ddd9a5e8722349d585deed97f75c341daa6cc8c7728e1c9a47f6",
+      "finalizeSettlement": "0x6c6c3029f5e970837221cb722ad9bbfd2ba0ec4f543ae76e8cdaac059479644b",
+      "refundCollateral1": "0x1177f19f4537324eca5bbc5da285638fcf873c113ae35f62f1add51b500b3fdf",
+      "refundCollateral2": "0xcf131d300bfa2060cdc804eb6e3ab5af8adb93d1329d082ffa780a7cce1355c8",
+      "refundCollateral3": "0xe7a0750152e985da68b8b424b39ef14c49a9b58c002609e4e603e89cf8272130"
+    },
+    "checks": {
+      "winnerIndex": 1,
+      "meetsReserve": true,
+      "paidEnough": true,
+      "stateAfterFinalize": 5,
+      "accessLevelWinner": 3,
+      "keyLevel3CommitmentMatch": true,
+      "documentDecryptMatch": true,
+      "loserKeyBlocked": true,
+      "winningAmountRevealedOnChain": false
+    },
+    "link": "https://idea-marketplace-zama.vercel.app/auctions",
+    "ciphertextURI": "ipfs://bafkreidnd7rhsc42dzrhnlfk2t5ryg3hyht7tduusdnhndlalud73qcq4a",
+    "contentHash": "0x79eb8d2465528cd57c1ed233677640ce6e1a51e2af2bfcc921a9f95cbdc4a77b",
+    "auctionId": "3",
+    "reserveCusdc": "10",
+    "collateralCusdc": "2",
+    "bidsCusdcDisclosedByTeam": [
+      "20",
+      "35",
+      "28"
     ],
-    "qa": "tsc PASS, frontend tests 45/45 PASS, production build PASS; patches NOT deployed to Vercel yet"
+    "bidders": [
+      "0x339b628c7C445B034DA81796eE9663C05208B5f4",
+      "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+      "0x935225aFea895E2bbaF8052132E72fb9adE9a0E7"
+    ],
+    "winner": "0x59F54ce3AC3df3ed1FB7492242CA8BABDB625ebD",
+    "winnerPaidCusdcDisclosedByTeam": "40",
+    "pass": true
   },
-  "pass": false
+  "gasTbnb": "0.0006741866",
+  "resumeDate": "2026-12-25T03:47:27.863Z",
+  "resumeGasTbnb": "0.0011289126",
+  "resumeAttempt": {
+    "date": "2026-12-25",
+    "result": "PASS",
+    "note": "Zama relayer recovered overnight; escrow 8 handle decrypted in 2.5s on 25/12 morning probe. All 3 deals completed L1/L2/L3 and auction #3 settled. Auction #2 was abandoned mid-test (duration too short for bid 3, AuctionEnded) and superseded by auction #3."
+  },
+  "pass": true
 }

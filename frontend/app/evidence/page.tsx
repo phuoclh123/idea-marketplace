@@ -25,17 +25,18 @@ export default function Evidence() {
     { label: `${t("evidence.stepRefund")} · 3`, hash: tx.refund_bidder2 },
   ].filter((s) => s.hash);
   const v3Steps = [
-    {label:"Create auction",hash:"0x0d7d0ccb80a2cd5a9378428199eadb5db7adb38a5cdbfee1a655c4e34fa95943"},
-    {label:"Sealed bid 1 + collateral",hash:"0x775df4b6877752a8a2699ca845bac6596ca04e525d4769391ae548395f05d64b"},
-    {label:"Sealed bid 2 + collateral (winner)",hash:"0x8b663c1212f2da1edda3b7a83fe71e05b31750b1ba027b55aef120d3a9a70c1d"},
-    {label:"Sealed bid 3 + collateral",hash:"0x54e8134ae42fa02e20139330b590e16e6fd0bcb6d8cd3b8ed5012a8e73224f6d"},
-    {label:"Close auction",hash:"0x00d151484b592821348c9be34709ad4b872d3f84f7e632a348fe4488b9705230"},
-    {label:"Reveal winner/reserve booleans only",hash:"0x9644e6fe83794bc73c61649209b9fc1075265c42ab64cecd114e4a6398969462"},
-    {label:"Winner settles encrypted cUSDC",hash:"0x017fa6ae3566b498131d0ec9c5d1e227324b0477aa27705eb7e3c5d67dfd14b2"},
-    {label:"Finalize: paid-enough, 95/5 + holdback, L3 keys",hash:"0x9fd6da6711cede196946002455f1c8f080fe5f1687bf1f736bbb1de966914192"},
-    {label:"Refund collateral 1",hash:"0xbf1b6a1c7f8ecf2f949aba04d747aab90c5640829c011f763a4c8c6a957baa59"},
-    {label:"Refund collateral 2",hash:"0x2d529e2fe14dfb463b4cfe3ee4a6927d14af58e44ac3396d67dcaffd26bc7971"},
-    {label:"Refund collateral 3",hash:"0x0caffbd39167518b3c27d564ffe0c4b8ab4700e1a052bcf067f2221e68cb0529"}
+    {label:"Deploy ConfidentialAuctionV3 (T1/T2 fixes)",hash:"0x79a29d642229590e775c6d6ebf12eb82b2372be51d181d9107a8ecc626c5d510"},
+    {label:"Create auction #1",hash:"0xccb28726a46374d0e2392936228d46722d0e089a3feefee805dc5cf1a16e8fe6"},
+    {label:"Sealed bid 1 + collateral",hash:"0x7036e60e03cfdc323ae0931e50ba38d695e8fb2fae77f1fc640ececa1d612dc4"},
+    {label:"Sealed bid 2 + collateral (winner)",hash:"0x2d4915fddc2d34f45786abaf14ffe2de4dad276fd229d1d83c8af0b7aed02d10"},
+    {label:"Sealed bid 3 + collateral",hash:"0x86187720813a2b6938ea96da251b1fb07d9722d8217b484249c289c1d259ac9f"},
+    {label:"Close auction",hash:"0x5a5c4b95009dfed5e9fc98c0cd090b06b0a6f18021f06af2b5d1e0955ceca691"},
+    {label:"Reveal winner/reserve booleans only",hash:"0xb8a894091b70ce01157da5f516586a29bb474d7a6c10075344728a95f22372d8"},
+    {label:"Winner settles encrypted cUSDC",hash:"0x56de59fd6974ad403f4465839080d64e7d412434177bc5ea59efde24a400558d"},
+    {label:"Finalize: paid-enough, 95/5 + holdback, L3 keys",hash:"0x7e052eb39bc566994e28227be9fb5f4f661606416b764b9af36e530be1044398"},
+    {label:"Refund collateral 1",hash:"0x53278674f7fe625f0640589c795735f7fce8ae0fcf72879bdb90db5455ea064f"},
+    {label:"Refund collateral 2",hash:"0xf863fc9037c64a6c582f7ba2e7d1bd7a22102a040ddfc91bd73d3626d1a3b4ee"},
+    {label:"Refund collateral 3",hash:"0x0cd5808d11ff820556756d568ba0e4704ed853336dcfff7a6e47ab6a1167254f"},
   ];
   return (
     <div className="mx-auto w-full max-w-[1280px] min-w-0">

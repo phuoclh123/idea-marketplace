@@ -9,7 +9,9 @@ import { useAccount, usePublicClient } from "wagmi";
 import { bscTestnet } from "wagmi/chains";
 import { encodeAbiParameters, keccak256 } from "viem";
 import { useLang } from "@/lib/i18n";
-import { V3_ADDRESS, CUSDC_ADDRESS, USDC_MOCK_ADDRESS, v3Abi, cusdcAbi, usdcMockAbi } from "@/lib/contracts";
+import { V3_ADDRESS, v3Abi } from "@/lib/contracts";
+import { fundCusdcShortfall, markStep, type SignStep } from "@/lib/cusdcFunding";
+import SignSteps from "@/components/SignSteps";
 import { useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { encryptUint64For, publicDecryptProof, userDecryptHandles } from "@/lib/fhe";
 import { decryptDocument } from "@/lib/crypto";
@@ -38,6 +40,7 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
   // readiness): money is in escrow, buyer must be able to resume
   // finalize or refund after the deadline instead of hitting PendingExists.
   const [pending, setPending] = useState<{ id: bigint; level: number; deadline: number } | null>(null);
+  const [signSteps, setSignSteps] = useState<SignStep[]>([]);
 
   const refresh = useCallback(async () => {
     if (!publicClient) return;
@@ -182,23 +185,18 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
     if (!address || !publicClient || !prices) return;
     setError(""); setDoneLevel(null);
     try {
-      // 1) Fund: mint + shield 100 mock cUSDC (free, resume-friendly).
+      // 1) Fund only the shortfall (T3): user-decrypt the encrypted cUSDC
+      // balance, mint/approve/wrap just the missing amount (skipped when
+      // covered), operator only if not already granted. Steps are listed
+      // before sending; cancelling and retrying re-reads balances, so
+      // completed steps are not repeated.
       setBusy(t("v3.stepShield"));
-      const amount = 100_000_000n;
-      const bal = await publicClient.readContract({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "balanceOf", args: [address] });
-      if (bal < amount) await waitReceipt(await write({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "mint", args: [address, amount] }, address));
-      const allowance = await publicClient.readContract({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "allowance", args: [address, CUSDC_ADDRESS] });
-      if (allowance < amount) await waitReceipt(await write({ address: USDC_MOCK_ADDRESS, abi: usdcMockAbi, functionName: "approve", args: [CUSDC_ADDRESS, amount] }, address));
-      await waitReceipt(await write({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "wrap", args: [address, amount] }, address));
-      // 2) Operator grant so the escrow can pull the encrypted amount.
-      // Skip the extra signature while a previous grant is still valid;
-      // an expired grant is the NotOperator revert buyers used to hit.
-      const isOp = await publicClient.readContract({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "isOperator", args: [address, V3_ADDRESS] }).catch(() => false);
-      if (!isOp) {
-        setBusy(t("v3.stepOperator"));
-        const until = Math.floor(Date.now() / 1000) + 7200;
-        await waitReceipt(await write({ address: CUSDC_ADDRESS, abi: cusdcAbi, functionName: "setOperator", args: [V3_ADDRESS, until] }, address));
-      }
+      await fundCusdcShortfall({
+        publicClient: publicClient as never, address, operator: V3_ADDRESS,
+        need: prices[level - 1], write: write as never, waitReceipt,
+        onSteps: setSignSteps, extraSteps: ["fund.stepAction"],
+      });
+      setSignSteps((prev) => markStep(prev, "fund.stepAction", "running"));
       // 3) Open escrow with the amount encrypted for the v3 contract.
       setBusy(t("v3.stepOpen"));
       const escrowId = await publicClient.readContract({ address: V3_ADDRESS, abi: v3Abi, functionName: "nextEscrowId", args: [] });
@@ -267,6 +265,7 @@ export default function V3Panel({ ideaId = 1n, onAccessChange }: {
           </div>
         </div>
       )}
+      <SignSteps steps={signSteps} />
       {busy && <p role="status" className="mt-4 text-sm font-semibold text-[#B7A6FF]">{busy}</p>}
       {doneLevel !== null && <p role="status" className="mt-4 text-sm font-semibold text-emerald-300">✓ {t("v3.done", { n: doneLevel })}</p>}
       {error && <p role="alert" className="mt-4 text-sm font-semibold leading-relaxed text-rose-300">{error}</p>}

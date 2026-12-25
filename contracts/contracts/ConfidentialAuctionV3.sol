@@ -47,7 +47,8 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         Disputed,
         Completed,
         BelowReserve, // closed, reserve not met, collateral refundable
-        Cancelled // winner defaulted, collateral slashed, losers refundable
+        Cancelled, // winner defaulted, collateral slashed, losers refundable
+        SettlementTimeout // payment reveal timed out after max extensions: no slash, all collateral refundable
     }
 
     struct Auction {
@@ -74,6 +75,7 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         euint64 encPaid;
         ebool encPaidEnough;
         euint64 encHoldback;
+        uint8 paymentTimeoutExtensions; // max 2 settle-window extensions (T1)
     }
 
     IERC7984V3 public immutable token;
@@ -89,7 +91,9 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
     mapping(uint256 => Auction) private _auctions;
     mapping(uint256 => mapping(uint8 => euint64[4])) private _keyChunks;
     mapping(uint256 => mapping(address => bool)) public hasBid;
+    mapping(uint256 => mapping(address => uint256)) public bidderIndex;
     mapping(uint256 => mapping(address => euint64)) private _encCollateralOf;
+    mapping(uint256 => mapping(address => euint64)) private _encBestBidOf;
     mapping(uint256 => mapping(address => bool)) public collateralClaimed;
     mapping(uint256 => mapping(address => uint8)) public accessLevel;
 
@@ -230,7 +234,8 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         Auction storage a = _auctions[auctionId];
         if (a.state != AuctionState.Open || block.timestamp >= a.endTime) revert AuctionEnded();
         if (msg.sender == a.seller) revert NotSeller();
-        if (hasBid[auctionId][msg.sender]) revert AlreadyBid();
+        // Re-bids are allowed before endTime (T2): top up collateral and/or
+        // raise the bid. A re-bid can never lower the recorded bid.
         if (!token.isOperator(msg.sender, address(this))) revert NotOperator();
 
         euint64 bid = FHE.fromExternal(encBid, inputProof);
@@ -355,29 +360,45 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         emit AuctionSettledV3(auctionId, a.winner);
     }
 
-    /// @notice Payment reveal timeout: refund the pulled amount in full;
-    /// the winner may retry while the settle window is still open.
+    /// @notice Payment reveal timeout (T1): refund the pulled amount in
+    /// full and extend the settle window, at most twice per auction. The
+    /// contract cannot tell a relayer outage from winner delay, so after
+    /// the second extension a further timeout ends the auction with NO
+    /// slash: payment refunded, every bidder reclaims exact collateral.
+    /// A short payment finalised as paidEnough=false never extends.
     function refundPaymentTimeout(uint256 auctionId) external nonReentrant {
         Auction storage a = _auctions[auctionId];
         if (a.state != AuctionState.PendingSettlement) revert BadState();
         if (block.timestamp <= a.paymentDeadline) revert RevealWindowOpen();
-        a.state = AuctionState.AwaitingSettlement;
         _payEncrypted(a.winner, a.encPaid);
+        if (a.paymentTimeoutExtensions >= 2) {
+            a.state = AuctionState.SettlementTimeout;
+            emit SettlementRefundedV3(auctionId, a.winner, 2);
+            return;
+        }
+        a.paymentTimeoutExtensions += 1;
+        uint64 extended = uint64(block.timestamp) + settleWindow;
+        if (extended > a.settleDeadline) a.settleDeadline = extended;
+        a.state = AuctionState.AwaitingSettlement;
         emit SettlementRefundedV3(auctionId, a.winner, 1);
     }
 
-    /// @notice Winner defaulted past the settle deadline: slash their exact
-    /// collateral to the seller (encrypted), losers refund in full. Any
-    /// pulled-but-unfinalised payment is refunded first.
+    /// @notice Winner defaulted past the settle deadline WITHOUT paying:
+    /// slash at most the required collateral to the seller (encrypted),
+    /// refund any excess collateral to the winner, losers refund in full.
+    /// Only from AwaitingSettlement (T1): a winner who already paid
+    /// (PendingSettlement) can never be slashed for a slow KMS reveal —
+    /// that path exits via finalizeSettlement or refundPaymentTimeout.
     function cancelExpired(uint256 auctionId) external nonReentrant {
         Auction storage a = _auctions[auctionId];
-        if (a.state != AuctionState.AwaitingSettlement && a.state != AuctionState.PendingSettlement) revert BadState();
+        if (a.state != AuctionState.AwaitingSettlement) revert BadState();
         if (block.timestamp <= a.settleDeadline) revert SettleWindowOpen();
-        bool hadPendingPayment = a.state == AuctionState.PendingSettlement;
         a.state = AuctionState.Cancelled;
-        if (hadPendingPayment) _payEncrypted(a.winner, a.encPaid);
         collateralClaimed[auctionId][a.winner] = true;
-        _payEncrypted(a.seller, _encCollateralOf[auctionId][a.winner]);
+        euint64 total = _encCollateralOf[auctionId][a.winner];
+        euint64 slash = FHE.min(total, FHE.asEuint64(a.collateral));
+        _payEncrypted(a.seller, slash);
+        _payEncrypted(a.winner, FHE.sub(total, slash));
         emit AuctionCancelledV3(auctionId, a.winner);
     }
 
@@ -388,7 +409,7 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
         AuctionState s = a.state;
         if (
             s != AuctionState.Holdback && s != AuctionState.Disputed && s != AuctionState.Completed &&
-            s != AuctionState.BelowReserve && s != AuctionState.Cancelled
+            s != AuctionState.BelowReserve && s != AuctionState.Cancelled && s != AuctionState.SettlementTimeout
         ) revert BadState();
         if (!hasBid[auctionId][msg.sender] || collateralClaimed[auctionId][msg.sender]) revert NothingToRefund();
         collateralClaimed[auctionId][msg.sender] = true;
@@ -436,17 +457,42 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
 
 
     function _recordBid(uint256 auctionId, Auction storage a, euint64 bid, euint64 transferred) internal {
-        // Effective bid is zero unless full collateral arrived and the bid
-        // is within the overflow-safe cap — checked homomorphically, so an
-        // under-collateralised bid never wins and nothing is revealed.
-        ebool valid = FHE.and(FHE.ge(transferred, a.collateral), FHE.le(bid, MAX_BID));
+        // Cumulative collateral (T2): a re-bid tops up the encrypted total
+        // instead of replacing it, so an initially under-collateralised
+        // bidder is not locked out. Effective bid is zero unless the TOTAL
+        // collateral covers the requirement and the bid is within the
+        // overflow-safe cap — checked homomorphically, nothing revealed.
+        bool firstBid = !hasBid[auctionId][msg.sender];
+        uint256 myIndex;
+        euint64 totalCollateral;
+        euint64 previousBest;
+        if (firstBid) {
+            myIndex = a.bidders.length;
+            a.bidders.push(msg.sender);
+            hasBid[auctionId][msg.sender] = true;
+            bidderIndex[auctionId][msg.sender] = myIndex;
+            totalCollateral = transferred;
+            previousBest = FHE.asEuint64(0);
+        } else {
+            myIndex = bidderIndex[auctionId][msg.sender];
+            totalCollateral = FHE.add(_encCollateralOf[auctionId][msg.sender], transferred);
+            previousBest = _encBestBidOf[auctionId][msg.sender];
+        }
+        FHE.allowThis(totalCollateral);
+        FHE.allow(totalCollateral, msg.sender); // bidder may decrypt own collateral total
+        _encCollateralOf[auctionId][msg.sender] = totalCollateral;
+
+        ebool valid = FHE.and(FHE.ge(totalCollateral, a.collateral), FHE.le(bid, MAX_BID));
         euint64 effectiveBid = FHE.select(valid, bid, FHE.asEuint64(0));
-        uint256 myIndex = a.bidders.length;
-        a.bidders.push(msg.sender);
-        hasBid[auctionId][msg.sender] = true;
-        _encCollateralOf[auctionId][msg.sender] = transferred;
-        ebool isHigher = FHE.gt(effectiveBid, a.encHighestBid);
-        a.encHighestBid = FHE.select(isHigher, effectiveBid, a.encHighestBid);
+        // Monotonic per bidder: a re-bid can raise, never lower, the
+        // recorded bid (stated on the UI).
+        euint64 ownBest = FHE.max(previousBest, effectiveBid);
+        FHE.allowThis(ownBest);
+        FHE.allow(ownBest, msg.sender);
+        _encBestBidOf[auctionId][msg.sender] = ownBest;
+
+        ebool isHigher = FHE.gt(ownBest, a.encHighestBid);
+        a.encHighestBid = FHE.select(isHigher, ownBest, a.encHighestBid);
         a.encWinnerIndex = FHE.select(isHigher, FHE.asEuint64(uint64(myIndex)), a.encWinnerIndex);
         FHE.allowThis(a.encHighestBid);
         FHE.allowThis(a.encWinnerIndex);
@@ -519,6 +565,21 @@ contract ConfidentialAuctionV3 is ZamaMultiChainConfig {
     function deadlines(uint256 auctionId) external view returns (uint64 holdbackReleaseAt, uint64 disputeDeadline, uint64 paymentDeadline, uint64 closeRevealDeadline) {
         Auction storage a = _auctions[auctionId];
         return (a.holdbackReleaseAt, a.disputeDeadline, a.paymentDeadline, a.closeRevealDeadline);
+    }
+
+    /// @notice Caller's own encrypted collateral total handle (ACL granted
+    /// to the bidder at bid time) so the UI can decrypt it and send a zero
+    /// top-up when collateral is already sufficient (T2/T3).
+    function collateralHandle(uint256 auctionId, address bidder) external view returns (euint64) {
+        return _encCollateralOf[auctionId][bidder];
+    }
+
+    function bestBidHandle(uint256 auctionId, address bidder) external view returns (euint64) {
+        return _encBestBidOf[auctionId][bidder];
+    }
+
+    function paymentTimeoutExtensions(uint256 auctionId) external view returns (uint8) {
+        return _auctions[auctionId].paymentTimeoutExtensions;
     }
 
     function bidderAt(uint256 auctionId, uint256 index) external view returns (address) {

@@ -85,3 +85,11 @@ testnet receipts do not meter HCU.
   per-buyer ECDH wrapped keys published only after paid access.
 - Cost per bid is two orders of magnitude below typical IP deal values
   even at stress gas prices.
+
+## Exclusivity lock (T5, 25/12/2026)
+Option (b) approved and live in wording: full access = seller-promised
+exclusivity enforced by holdback/dispute/reputation; no cross-contract lock
+between layer sale and auction today, and a content hash proves existence,
+not ownership or uniqueness. Roadmap for mainnet: shared `ExclusiveLock`
+keyed by contentHash claimed atomically by both contracts (note: hash lock
+does not stop a byte-tweaked re-listing under a new hash).

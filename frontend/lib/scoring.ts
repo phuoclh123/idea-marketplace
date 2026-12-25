@@ -279,7 +279,7 @@ export function scoreListing(l: Listing): IdeaScore {
   if (l.complexity === "High") risks.push("High stated complexity: build cost and timeline may overrun");
   if (earlyStage) risks.push("Early readiness stage: concept is not yet validated with users");
   if (l.dealType === "auction") risks.push("Auction deal: price discovery depends on bidder liquidity");
-  if (l.dealType === "exclusive") risks.push("Exclusive deal: value rests on a single buyer; verify rights transfer terms");
+  if (l.dealType === "exclusive") risks.push("Full-access deal: value rests on a single buyer; verify seller-promised exclusivity and rights transfer terms in writing");
   if (l.status !== "active") risks.push(`Listing status is ${l.status}, not active`);
   // Kept out of `risks` so the 5-item cap below can never slice the honesty
   // disclaimer away on exactly the riskiest listings (demo + High + early +
@@ -293,7 +293,7 @@ export function scoreListing(l: Listing): IdeaScore {
   if (earlyStage) nextSteps.push("Validate with a small prototype or pilot before paying for full rights");
   if (l.complexity === "High") nextSteps.push("Run a short technical spike on the hardest component first");
   if (l.dealType === "auction") nextSteps.push("Check the reserve price and bidder count before bidding");
-  if (l.dealType === "license") nextSteps.push("Confirm license scope, territory and exclusivity terms in writing");
+  if (l.dealType === "license") nextSteps.push("Confirm license scope, territory and exclusivity terms (seller promise, no cross-contract lock) in writing");
   nextSteps.push("Unlock the Level-2 preview and verify it matches the public claims before any full purchase");
 
   return {

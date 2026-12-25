@@ -127,6 +127,8 @@ export const v3Abi = [
 ] as const;
 
 export const cusdcAbi = [
+  { type: "function", name: "confidentialBalanceOf", stateMutability: "view",
+    inputs: [{ name: "account", type: "address" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "wrap", stateMutability: "nonpayable",
     inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "setOperator", stateMutability: "nonpayable",
@@ -146,13 +148,13 @@ export const usdcMockAbi = [
     inputs: [{ name: "owner", type: "address" }, { name: "spender", type: "address" }], outputs: [{ type: "uint256" }] },
 ] as const;
 
-// --- Auction V3: sealed bids + cUSDC collateral/settlement (23/12/2026) ---
+// --- Auction V3: sealed bids + cUSDC collateral/settlement (redeployed 25/12/2026, T1/T2 fixes; previous 0x19268f…ceb2181 is history) ---
 // ConfidentialAuctionV3 runs parallel to the v2 tBNB auction; v2 evidence
 // (87 ideas / 100 auctions / Auction #100) is untouched. The winning amount
 // is never made publicly decryptable — only winner index, meets-reserve and
 // paid-enough booleans are revealed.
 export const AUCTION_V3_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_V3_ADDRESS ??
-  "0x19268f6393cb60ec9f5c3fd99f2cc91007cf2181") as `0x${string}`;
+  "0xbdc27678b8d97b38aac80d488cc13429893e4616") as `0x${string}`;
 
 export const auctionV3Abi = [
   { type: "function", name: "nextAuctionId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
@@ -188,4 +190,19 @@ export const auctionV3Abi = [
   { type: "function", name: "disputeHoldback", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
   { type: "function", name: "releaseHoldback", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
   { type: "function", name: "claimDisputeTimeout", stateMutability: "nonpayable", inputs: [{ type: "uint256" }], outputs: [] },
+  { type: "function", name: "createAuction", stateMutability: "nonpayable",
+    inputs: [{ name: "contentHash", type: "bytes32" }, { name: "hookHash", type: "bytes32" },
+      { name: "ciphertextURI", type: "string" }, { name: "category", type: "uint8" },
+      { name: "durationSeconds", type: "uint64" }, { name: "reserve", type: "uint64" },
+      { name: "collateral", type: "uint64" }, { name: "keyCommitments", type: "bytes32[3]" },
+      { name: "keyChunks", type: "bytes32[12]" }, { name: "inputProof", type: "bytes" }],
+    outputs: [{ type: "uint256" }] },
+  { type: "function", name: "collateralHandle", stateMutability: "view",
+    inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "bestBidHandle", stateMutability: "view",
+    inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "paymentTimeoutExtensions", stateMutability: "view",
+    inputs: [{ type: "uint256" }], outputs: [{ type: "uint8" }] },
+  { type: "function", name: "bidderIndex", stateMutability: "view",
+    inputs: [{ type: "uint256" }, { type: "address" }], outputs: [{ type: "uint256" }] },
 ] as const;

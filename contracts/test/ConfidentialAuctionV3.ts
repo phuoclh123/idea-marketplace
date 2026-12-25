@@ -62,7 +62,7 @@ async function placeBid(auction: any, bidder: any, id: bigint, bid: bigint, coll
     userAddress: bidder.address,
   });
   const tx = await auction.connect(bidder).placeBid(id, enc.encryptedValues[0], enc.encryptedValues[1], enc.inputProof);
-  await tx.wait();
+  return tx.wait();
 }
 
 async function increaseTime(seconds: number) {
@@ -208,7 +208,7 @@ describe("ConfidentialAuctionV3 (sealed bids + cUSDC collateral/settlement)", fu
     expect(await balanceOf(token, bidderB.address)).to.eq(100_000_000n);
   });
 
-  it("guards: seller cannot bid, double bid blocked, close before end blocked, non-winner cannot settle", async function () {
+  it("guards: seller cannot bid, re-bid allowed without double-counting, close before end blocked, non-winner cannot settle", async function () {
     const { seller, bidderA, bidderB, token, auction } = await deployAll();
     const id = await createAuction(auction, seller);
     await fundAndApprove(token, auction, bidderA, 100_000_000n);
@@ -226,9 +226,9 @@ describe("ConfidentialAuctionV3 (sealed bids + cUSDC collateral/settlement)", fu
       values: [{ type: "euint64", value: 21_000_000n }, { type: "euint64", value: COLLATERAL }],
       contractAddress: await auction.getAddress(), userAddress: bidderA.address,
     });
-    await expect(
-      auction.connect(bidderA).placeBid(id, encAgain.encryptedValues[0], encAgain.encryptedValues[1], encAgain.inputProof),
-    ).to.be.revertedWithCustomError(auction, "AlreadyBid");
+    // T2: re-bid is allowed (raise/top-up), bidderCount must not double.
+    await (await auction.connect(bidderA).placeBid(id, encAgain.encryptedValues[0], encAgain.encryptedValues[1], encAgain.inputProof)).wait();
+    expect((await auction.getAuction(id)).bidderCount).to.eq(1n);
     await expect(auction.closeAuction(id)).to.be.revertedWithCustomError(auction, "AuctionNotEnded");
     await placeBid(auction, bidderB, id, 18_000_000n);
     await increaseTime(601);
@@ -239,5 +239,104 @@ describe("ConfidentialAuctionV3 (sealed bids + cUSDC collateral/settlement)", fu
     await expect(
       auction.connect(bidderB).settle(id, encPay.externalEuint64, encPay.inputProof),
     ).to.be.revertedWithCustomError(auction, "NotWinner");
+  });
+
+  it("T1: settle near deadline cannot be slashed; payment timeout extends and retry succeeds", async function () {
+    const { seller, bidderA, token, auction } = await deployAll();
+    const id = await createAuction(auction, seller);
+    await fundAndApprove(token, auction, bidderA, 100_000_000n);
+    await placeBid(auction, bidderA, id, 20_000_000n);
+    await increaseTime(601);
+    await closeAndReveal(auction, id);
+    const deadlineBefore = (await auction.getAuction(id)).settleDeadline;
+    await increaseTime(3590); // settle 10s before settleDeadline
+    const enc = await fhevm.helpers.encryptUint64({ value: 20_000_000n, contractAddress: await auction.getAddress(), userAddress: bidderA.address });
+    await (await auction.connect(bidderA).settle(id, enc.externalEuint64, enc.inputProof)).wait();
+    await increaseTime(20); // past settleDeadline, payment reveal still pending
+    await expect(auction.cancelExpired(id)).to.be.revertedWithCustomError(auction, "BadState");
+    await increaseTime(3600); // past paymentDeadline
+    await (await auction.refundPaymentTimeout(id)).wait();
+    const a = await auction.getAuction(id);
+    expect(a.state).to.eq(3n);
+    expect(a.settleDeadline).to.be.gt(deadlineBefore);
+    expect(await balanceOf(token, bidderA.address)).to.eq(98_000_000n);
+    // operator grant may have expired with time travel; renew then retry
+    await fundAndApprove(token, auction, bidderA, 0n);
+    expect(await settleAndFinalize(auction, bidderA, id, 20_000_000n)).to.eq(true);
+  });
+
+  it("T1: after 2 payment-timeout extensions, third timeout ends with no slash and collateral reclaimable", async function () {
+    const { seller, bidderA, bidderB, token, auction } = await deployAll();
+    const id = await createAuction(auction, seller);
+    await fundAndApprove(token, auction, bidderA, 100_000_000n);
+    await fundAndApprove(token, auction, bidderB, 100_000_000n);
+    await placeBid(auction, bidderA, id, 20_000_000n);
+    await placeBid(auction, bidderB, id, 15_000_000n);
+    await increaseTime(601);
+    await closeAndReveal(auction, id);
+    for (let round = 0; round < 3; round++) {
+      await fundAndApprove(token, auction, bidderA, 0n);
+      const enc = await fhevm.helpers.encryptUint64({ value: 20_000_000n, contractAddress: await auction.getAddress(), userAddress: bidderA.address });
+      await (await auction.connect(bidderA).settle(id, enc.externalEuint64, enc.inputProof)).wait();
+      await increaseTime(3601);
+      await (await auction.refundPaymentTimeout(id)).wait();
+      if (round < 2) expect((await auction.getAuction(id)).state).to.eq(3n);
+    }
+    expect((await auction.getAuction(id)).state).to.eq(10n); // SettlementTimeout, no penalty
+    expect(await balanceOf(token, seller.address)).to.eq(0n);
+    await (await auction.connect(bidderA).refundCollateral(id)).wait();
+    await (await auction.connect(bidderB).refundCollateral(id)).wait();
+    expect(await balanceOf(token, bidderA.address)).to.eq(100_000_000n);
+    expect(await balanceOf(token, bidderB.address)).to.eq(100_000_000n);
+  });
+
+  it("T2: under-collateralised bidder can top up and re-bid; bidderCount does not double", async function () {
+    const { seller, bidderA, bidderB, token, auction } = await deployAll();
+    const id = await createAuction(auction, seller);
+    await fundAndApprove(token, auction, bidderA, 100_000_000n);
+    await fundAndApprove(token, auction, bidderB, 1_000_000n);
+    await placeBid(auction, bidderA, id, 20_000_000n);
+    await placeBid(auction, bidderB, id, 900_000_000n); // only 1 of 2 collateral arrives -> effective 0
+    await token.mintForTest(bidderB.address, 99_000_000n);
+    await placeBid(auction, bidderB, id, 30_000_000n, 1_000_000n); // top up to exactly 2
+    expect((await auction.getAuction(id)).bidderCount).to.eq(2n);
+    await increaseTime(601);
+    await closeAndReveal(auction, id);
+    expect((await auction.getAuction(id)).winner).to.eq(bidderB.address);
+    expect(await settleAndFinalize(auction, bidderB, id, 30_000_000n)).to.eq(true);
+    await (await auction.connect(bidderB).refundCollateral(id)).wait();
+    expect(await balanceOf(token, bidderB.address)).to.eq(70_000_000n); // 100 - 30, collateral back
+  });
+
+  it("T2: re-bid can raise but never lower own recorded bid; zero top-up when collateral already enough", async function () {
+    const { seller, bidderA, bidderB, token, auction } = await deployAll();
+    const id = await createAuction(auction, seller);
+    await fundAndApprove(token, auction, bidderA, 100_000_000n);
+    await fundAndApprove(token, auction, bidderB, 100_000_000n);
+    const firstReceipt = await placeBid(auction, bidderA, id, 20_000_000n);
+    console.log(`    [gas] placeBid first gasUsed=${firstReceipt.gasUsed}`);
+    await placeBid(auction, bidderB, id, 25_000_000n);
+    const rebidReceipt = await placeBid(auction, bidderA, id, 15_000_000n, 0n); // lower attempt: recorded stays 20
+    console.log(`    [gas] placeBid re-bid gasUsed=${rebidReceipt.gasUsed}`);
+    await placeBid(auction, bidderA, id, 30_000_000n, 0n); // raise with no extra collateral
+    expect((await auction.getAuction(id)).bidderCount).to.eq(2n);
+    expect(await balanceOf(token, bidderA.address)).to.eq(98_000_000n); // only first collateral pulled
+    await increaseTime(601);
+    await closeAndReveal(auction, id);
+    expect((await auction.getAuction(id)).winner).to.eq(bidderA.address);
+    expect(await settleAndFinalize(auction, bidderA, id, 30_000_000n)).to.eq(true);
+  });
+
+  it("T2: slash takes at most collateral, excess returned to defaulting winner", async function () {
+    const { seller, bidderA, token, auction } = await deployAll();
+    const id = await createAuction(auction, seller);
+    await fundAndApprove(token, auction, bidderA, 100_000_000n);
+    await placeBid(auction, bidderA, id, 30_000_000n, 5_000_000n); // over-collateralised: 5 vs required 2
+    await increaseTime(601);
+    await closeAndReveal(auction, id);
+    await increaseTime(3601);
+    await (await auction.cancelExpired(id)).wait();
+    expect(await balanceOf(token, seller.address)).to.eq(COLLATERAL);
+    expect(await balanceOf(token, bidderA.address)).to.eq(98_000_000n); // 100 - 5 + 3 excess
   });
 });

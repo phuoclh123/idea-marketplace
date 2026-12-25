@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract } from "wagmi";
+import { useAccount, usePublicClient, useReadContract } from "wagmi";
+import { bscTestnet } from "wagmi/chains";
 import { useWalletSign, useWalletWrite, walletErrorKey } from "@/lib/walletWrite";
 import { saveSellerKeys, storeCiphertextPackage, type SealedPackageV3 } from "@/lib/keystore";
 import { formatEther, keccak256, parseEther, parseUnits } from "viem";
 import { encryptKeyChunks } from "@/lib/fhe";
 import { CATEGORIES, categoryName } from "@/lib/categories";
-import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, registryAbi, v3Abi } from "@/lib/contracts";
+import { AUCTION_V3_ADDRESS, CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, auctionV3Abi, registryAbi, v3Abi } from "@/lib/contracts";
 import { encryptDocument, hookHash } from "@/lib/crypto";
 import CategoryArt, { CategoryIcon, categoryArt } from "@/components/CategoryArt";
 import { SellerAvatar, shortAddr } from "@/components/ui";
@@ -69,6 +70,7 @@ export default function Submit() {
   const { lang, t } = useLang();
   const fieldLabel = (k: FieldKey) => t(`qf.${k}`);
   const { address, isConnected } = useAccount();
+  const publicClient = usePublicClient({ chainId: bscTestnet.id });
   const { write: writeContractAsync, isPending } = useWalletWrite();
   const { sign } = useWalletSign();
   const { data: listingFee } = useReadContract({
@@ -86,6 +88,10 @@ export default function Submit() {
   const [images, setImages] = useState<Attachment[]>([]);
   const [publishPublic, setPublishPublic] = useState(false);
   const [settleV3] = useState(true); // V3 only: paid = open immediately, seller offline
+  const [saleMode, setSaleMode] = useState<"layer" | "auction">("layer");
+  const [auctionForm, setAuctionForm] = useState({ duration: "86400", reserve: "", collateral: "" });
+  const [createdAuctionId, setCreatedAuctionId] = useState<string | null>(null);
+  const [listedHash, setListedHash] = useState<string | null>(null);
   const [publicKeywords, setPublicKeywords] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -138,6 +144,16 @@ export default function Submit() {
       return [prices.l1, prices.l2, prices.full].every((p) => p.trim() !== "" && parseEther(p) > 0n && (!settleV3 || parseUnits(p, 6) > 0n));
     } catch { return false; }
   }, [prices, settleV3]);
+  const auctionValid = useMemo(() => {
+    try {
+      const duration = Number(auctionForm.duration);
+      const reserve = parseUnits(auctionForm.reserve, 6);
+      const collateral = parseUnits(auctionForm.collateral, 6);
+      const MAX_BID = 1_000_000_000_000_000n;
+      return Number.isInteger(duration) && duration >= 60 && duration <= 90 * 24 * 3600
+        && reserve > 0n && reserve <= MAX_BID && collateral > 0n && collateral <= MAX_BID;
+    } catch { return false; }
+  }, [auctionForm]);
   const art = categoryArt(category ?? 0);
   const hook = (values.hook ?? "").trim();
 
@@ -188,7 +204,8 @@ export default function Submit() {
         return;
       }
       if (category === null) { setStep(0); setStatus({ key: "submit.categoryMissing" }); return; }
-      if (!pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
+      if (saleMode === "layer" && !pricesValid) { setStatus({ key: "submit.statusPrices" }); return; }
+      if (saleMode === "auction" && !auctionValid) { setStatus({ key: "submit.auctionInvalid" }); return; }
       if (!settleV3 && listingFee === undefined) { setStatus({ key: "submit.statusFeeLoading" }); return; }
       if (submitLock.current || phase === 3) return;
       submitLock.current = true;
@@ -266,7 +283,32 @@ export default function Submit() {
       }
       setPhase(2);
       let hash: `0x${string}`;
-      if (settleV3) {
+      let newAuctionId: string | null = null;
+      if (saleMode === "auction") {
+        // Sealed auction (T4): same sealed document/media flow, but the 12
+        // key chunks are FHE-escrowed to the auction contract.
+        setStatus({ key: "submit.statusEncryptingKeys" });
+        const dummy = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+        const levelKeys: [string, string, string] = [enc.keyB64, l2Bundle?.keyB64 ?? dummy(), l3Bundle?.keyB64 ?? dummy()];
+        const commitments = levelKeys.map((k) =>
+          keccak256(Uint8Array.from(atob(k), (c) => c.charCodeAt(0)))) as [`0x${string}`, `0x${string}`, `0x${string}`];
+        const encKeys = await encryptKeyChunks(levelKeys, AUCTION_V3_ADDRESS, address!);
+        setStatus({ key: "submit.statusListing" });
+        hash = await writeContractAsync({
+          address: AUCTION_V3_ADDRESS, abi: auctionV3Abi, functionName: "createAuction",
+          args: [enc.contentHash, hookHash(values.hook ?? ""), uri, category,
+            BigInt(auctionForm.duration), parseUnits(auctionForm.reserve, 6),
+            parseUnits(auctionForm.collateral, 6), commitments,
+            encKeys.encryptedValues as [`0x${string}`, ...`0x${string}`[]] as never, encKeys.inputProof],
+        });
+        // Read the real auction id from the AuctionCreatedV3 log.
+        try {
+          const receipt = await publicClient?.waitForTransactionReceipt({ hash });
+          const topic = keccak256(new TextEncoder().encode("AuctionCreatedV3(uint256,address,uint64,uint64,uint64)"));
+          const log = receipt?.logs.find((l) => l.topics[0] === topic);
+          if (log?.topics[1]) { newAuctionId = BigInt(log.topics[1]).toString(); setCreatedAuctionId(newAuctionId); }
+        } catch { /* hash link below still proves creation */ }
+      } else if (settleV3) {
         // V3: FHE-escrow the 3 level keys at listing (dummy keys for tiers
         // without media, uniform deposit per contract design).
         setStatus({ key: "submit.statusEncryptingKeys" });
@@ -290,8 +332,10 @@ export default function Submit() {
           value: listingFee,
         });
       }
-      setPhase(3);
-      setStatus({ key: "submit.statusListed", vars: { hash } });
+      setPhase(3); setListedHash(hash);
+      setStatus(saleMode === "auction"
+        ? { key: "submit.auctionCreated", vars: { id: newAuctionId ?? createdAuctionId ?? "?", hash } }
+        : { key: "submit.statusListed", vars: { hash } });
       try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
     } catch (e) {
       submitLock.current = false;
@@ -460,6 +504,32 @@ export default function Submit() {
             <div className="anim-rise">
               <h2 className="text-lg font-extrabold text-white">{t("submit.step4Title")}</h2>
               <p className="mt-1 text-sm text-slate-400">{t(settleV3 ? "submit.step4SubV3" : "submit.step4Sub")}</p>
+              <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.modeTitle")}</h3>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("submit.modeTitle")}>
+                {([["layer", "submit.modeLayer"], ["auction", "submit.modeAuction"]] as const).map(([v, lk]) => (
+                  <button key={v} type="button" role="radio" aria-checked={saleMode === v}
+                    onClick={() => { if (phase === 0) setSaleMode(v); }} disabled={phase !== 0}
+                    className={`rounded-2xl border p-4 text-left transition disabled:opacity-50 ${saleMode === v ? "border-accent/80 bg-accent/[.14]" : "border-white/[.09] bg-ink/50 hover:border-accent/40"}`}>
+                    <span className="block text-sm font-extrabold text-white">{t(lk)}</span>
+                  </button>
+                ))}
+              </div>
+              {saleMode === "auction" && (
+                <div className="mt-4 rounded-2xl border border-white/[.09] bg-ink/50 p-4">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {([["duration", "submit.auctionDuration"], ["reserve", "submit.auctionReserve"], ["collateral", "submit.auctionCollateral"]] as const).map(([k, lk]) => (
+                      <label key={k} className="block">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t(lk)}</span>
+                        <input value={auctionForm[k]} inputMode="decimal" aria-label={t(lk)}
+                          onChange={(e) => setAuctionForm({ ...auctionForm, [k]: e.target.value })}
+                          className="input mt-2" placeholder={k === "duration" ? "86400" : k === "reserve" ? "10" : "2"} />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[13px] leading-relaxed text-slate-400">{t("submit.auctionNote")}</p>
+                  {!auctionValid && <p className="mt-2 text-sm text-amber-300">{t("submit.auctionInvalid")}</p>}
+                </div>
+              )}
               <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.settleTitle")}</h3>
               <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("submit.settleTitle")}>
                 {([[true, "submit.settleV3", "submit.settleV3Sub"]] as const).map(([v, lk, sk]) => (
@@ -470,6 +540,7 @@ export default function Submit() {
                   </button>
                 ))}
               </div>
+              {saleMode === "layer" && (<>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 {([
                   ["l1", t("submit.priceL1Label"), t("submit.priceL1Sub")],
@@ -503,6 +574,7 @@ export default function Submit() {
                 <span className="text-[12.5px] text-slate-500">{t(settleV3 ? "submit.priceNoteV3" : "submit.priceUsdNote")}</span>
               </div>
               {!pricesValid && <p className="mt-3 text-sm text-amber-300">{t(settleV3 ? "submit.pricesInvalidV3" : "submit.pricesInvalid")}</p>}
+              </>)}
 
               {/* full 19-field preview */}
               <h3 className="mt-6 text-sm font-extrabold text-white">{t("submit.previewFieldsTitle")}</h3>
@@ -607,10 +679,13 @@ export default function Submit() {
               </ol>
               <button onClick={submit} disabled={isPending || phase !== 0} aria-disabled={isPending || phase !== 0}
                 className={`btn-primary mt-4 w-full px-6 py-3.5 ${phase === 3 ? "!opacity-40 saturate-50 shadow-none" : ""}`}>
-                {phase === 3 ? t("submit.btnListed") : phase === 1 ? t("submit.btnEncrypting") : isPending || phase === 2 ? t("submit.btnListing") : t("submit.btnSubmit")}
+                {phase === 3 ? t(saleMode === "auction" ? "submit.btnAuctionCreated" : "submit.btnListed") : phase === 1 ? t("submit.btnEncrypting") : isPending || phase === 2 ? t("submit.btnListing") : t(saleMode === "auction" ? "submit.btnCreateAuction" : "submit.btnSubmit")}
               </button>
+              {phase === 3 && listedHash && (
+                <a href={`https://testnet.bscscan.com/tx/${listedHash}`} target="_blank" rel="noreferrer" className="mt-3 block break-all text-center text-[13px] font-semibold text-accent hover:underline">BscScan: {listedHash}</a>
+              )}
               {phase === 3 && (
-                <Link href="/explore" className="btn-ghost mt-3 w-full px-6 py-3 text-sm">{t("submit.seeExplore")}</Link>
+                <Link href={saleMode === "auction" ? "/auctions" : "/explore"} className="btn-ghost mt-3 w-full px-6 py-3 text-sm">{t(saleMode === "auction" ? "submit.viewAuction" : "submit.seeExplore")}</Link>
               )}
             </div>
           )}
