@@ -1,8 +1,22 @@
 # Submission package — IDEA MARKETPLACE (Zama track, BNB Privacy Hackathon)
 
-Status 25/12/2026: draft for Le to film/post/submit himself. Nothing here
-is recorded, posted or submitted yet. Deadline 15/01/2027 23:59 UTC
-(06:59 16/01/2027 Vietnam).
+Status 26/12/2026: **package NOT complete yet — 2 of 4 links still missing.**
+Video file produced locally
+(`video-20261225/idea-marketplace-zama-demo-final.mp4`, 2:54.7, 1920×1080,
+English AI voiceover + burned captions; assembled from slides/screenshots,
+not a live wallet screen recording). It has **not been uploaded**, so no
+real video URL exists yet. The X thread below is drafted but **not posted**,
+so no real thread URL exists yet (the 22/12 teaser
+https://x.com/phuoclh133/status/2135390076167459232 is a teaser, not the
+submission thread). Placeholders below stay until upload/posting actually
+happen — no fake links. Next steps, in order: (1) Le approves the video,
+(2) upload video and paste its URL, (3) post the X thread with the video
+link, paste thread URL, (4) submit on HackQuest. Deadline 15/01/2027
+23:59 UTC (06:59 16/01/2027 Vietnam); internal target 12/01/2027.
+Live /judge verified 25/12/2026: shows current auction contract
+`0xbdc27678b8d97b38aac80d488cc13429893e4616`, no old `0x19268f…` address.
+Dispute wording fixed 25/12/2026 (see 2:30–3:00 segment): dispute flow
+already exists in code; adjudication is still run by the platform.
 
 ## The 4 HackQuest links
 1. Codebase: https://github.com/phuoclh123/idea-marketplace
@@ -46,8 +60,11 @@ is recorded, posted or submitted yet. Deadline 15/01/2027 23:59 UTC
   "Honest limits: this is BSC testnet with mock tokens and team-run
   evidence — no audit, no mainnet, no real users yet. Reserve,
   collateral and addresses are public, and exclusivity is a seller
-  promise, not yet a cross-contract lock. Next: Zama on BNB mainnet,
-  threshold/KMS hardening, dispute flow, independent audit. Where ideas
+  promise, not yet a cross-contract lock. The dispute flow already
+  exists in code — holdback freeze, platform resolution, timeout refund
+  to the buyer — but adjudication is still run by the platform, not a
+  decentralised court. Next: Zama on BNB mainnet, threshold/KMS
+  hardening, independent audit. Where ideas
   can be valued without being exposed." Show demo + repo links.
 
 ## X thread (English, each post ≤ 280 characters — count before posting)
