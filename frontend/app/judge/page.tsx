@@ -30,6 +30,7 @@ export default function Judge() {
         </div>
       </Reveal>
 
+      <nav className="mt-6 flex flex-wrap gap-3" aria-label="replay"><Link href="/replay" className="inline-flex h-11 items-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white">{t("replay.cta")} →</Link></nav>
       <nav className="mt-6 flex flex-wrap gap-3" aria-label={t("p0.judgeQuick")}>
         <a href="https://testnet.bscscan.com/tx/0x7e052eb39bc566994e28227be9fb5f4f661606416b764b9af36e530be1044398" target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-2xl bg-gradient-to-r from-[#7C5CFF] to-[#6D5DF6] px-5 text-sm font-semibold text-white">1 · V3 finalize tx</a>
         <Link href="/evidence" className="inline-flex h-11 items-center rounded-2xl border border-[#344158] px-5 text-sm font-semibold text-white">2 · All V3 transactions</Link>

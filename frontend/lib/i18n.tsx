@@ -27,6 +27,7 @@ import { v34 } from "./locales/v34";
 import { v35 } from "./locales/v35";
 import { v36 } from "./locales/v36";
 import { v37 } from "./locales/v37";
+import { v38 } from "./locales/v38";
 
 export type Lang = "en" | "fr" | "zh" | "vi";
 export const LANGS: { code: Lang; label: string; short: string }[] = [
@@ -36,7 +37,7 @@ export const LANGS: { code: Lang; label: string; short: string }[] = [
   { code: "vi", label: "Tiếng Việt", short: "VI" },
 ];
 
-const fragments = [common, home, explore, detail, auctions, submit, phase12, v21, v22, auth, media, keys, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37] as const;
+const fragments = [common, home, explore, detail, auctions, submit, phase12, v21, v22, auth, media, keys, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38] as const;
 type Dict = Record<string, string>;
 const DICTS: Record<Lang, Dict> = { en: {}, fr: {}, zh: {}, vi: {} };
 for (const f of fragments) {

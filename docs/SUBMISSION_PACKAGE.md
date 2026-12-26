@@ -34,6 +34,10 @@ already exists in code; adjudication is still run by the platform.
   holdback/dispute/reputation. A content hash proves existence, not
   ownership or uniqueness. FHE cannot stop copying after authorised unlock.
 
+## No-wallet replay
+
+Judges without a wallet: https://idea-marketplace-zama.vercel.app/replay — step-by-step replay of the real 25/12/2026 BSC testnet auction (evidence `docs/v3-auction-t6t7-evidence.json`), four perspectives (outsider/seller/winner/loser), BscScan link per step. Show this URL on screen during the video.
+
 ## Video script — max 3:00, English voiceover, screen capture
 - **0:00–0:30 Problem.** Screen: home + sealed listing cards.
   "Selling an idea usually means giving it away: buyers won't pay for
