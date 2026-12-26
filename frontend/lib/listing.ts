@@ -19,6 +19,9 @@ export type Listing = {
   publicScore: number | null;
   sellerLabel: string;
   sellerAddress?: string;
+  /** On-chain hook commitment, when read from a registry. Used only to
+   *  collapse exact duplicate re-listings on storefront surfaces. */
+  hookHash?: string;
   deals: number | null;
   status: "active" | "sold" | "inactive";
   createdAt?: number; // unix seconds, on-chain only
@@ -84,6 +87,53 @@ export function applyPublicMetadata(base: Listing, meta: PublicMetadata): Listin
     dealType,
   };
   return { ...merged, publicScore: scoreListing(merged).overall };
+}
+
+const trimPrice = (v: number) => Number(v.toFixed(6)).toString();
+
+/**
+ * Price label in the listing's own settlement unit. V3 prices are cUSDC
+ * (6dp, already divided in useListings) and must NEVER go through the
+ * tBNB display formatter — that appended "tBNB" to cUSDC amounts (and
+ * would have multiplied them by the BNB/USD rate for stablecoin display
+ * currencies). Legacy V2/demo prices keep the tBNB formatter.
+ */
+export function formatListingPrice(
+  listing: Pick<Listing, "version">,
+  value: number,
+  fmtTbnb: (v: number) => string,
+): string {
+  return listing.version === "v3" ? `${trimPrice(value)} cUSDC` : fmtTbnb(value);
+}
+
+/**
+ * Collapse exact duplicate V3 re-listings (same seller, hook commitment,
+ * category and all three prices — e.g. V3-9 re-submitted 48s after V3-8
+ * when the list button stayed enabled) to the earliest listing on
+ * storefront surfaces. Nothing is deleted on-chain: the duplicate's
+ * detail URL still resolves. Non-V3 listings and listings without a
+ * hook commitment are never collapsed.
+ */
+export function dedupeDuplicateListings(listings: Listing[]): Listing[] {
+  const keepIdByKey = new Map<string, number>();
+  for (const l of listings) {
+    if (l.version !== "v3" || !l.sellerAddress || !l.hookHash || /^0x0+$/.test(l.hookHash)) continue;
+    const key = [
+      l.sellerAddress.toLowerCase(), l.hookHash.toLowerCase(), l.categoryIndex,
+      l.price.l1, l.price.l2, l.price.full,
+    ].join("|");
+    const kept = keepIdByKey.get(key);
+    if (kept === undefined || l.id < kept) keepIdByKey.set(key, l.id);
+  }
+  if (keepIdByKey.size === 0) return listings;
+  return listings.filter((l) => {
+    if (l.version !== "v3" || !l.sellerAddress || !l.hookHash || /^0x0+$/.test(l.hookHash)) return true;
+    const key = [
+      l.sellerAddress.toLowerCase(), l.hookHash.toLowerCase(), l.categoryIndex,
+      l.price.l1, l.price.l2, l.price.full,
+    ].join("|");
+    return keepIdByKey.get(key) === l.id;
+  });
 }
 
 export const listingKey = (l: Listing) => `${l.version ?? "v2"}-${l.id}`;

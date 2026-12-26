@@ -60,7 +60,7 @@ function ExploreInner() {
   };
 
   const { listings: all, count, loading, rpcError, refetch: refetchCount } = useListings(50);
-  const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
+  const unit = CONTRACTS_DEPLOYED ? "cUSDC (V3) / tBNB (V2)" : "USD";
 
   const catCounts = useMemo(() => {
     const m = new Map<number, number>();

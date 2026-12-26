@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CategoryArt, { categoryArt } from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
-import type { Listing } from "@/lib/listing";
+import { formatListingPrice, listingHref, type Listing } from "@/lib/listing";
 import { categoryName } from "@/lib/categories";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
@@ -85,9 +85,9 @@ export default function IdeaList({
     <div className="max-w-full min-w-0 overflow-hidden rounded-2xl border border-[#273247] bg-[#141B2B]">
       <div className="grid gap-2.5 p-3 sm:hidden">
         {listings.map((l) => (
-          <Link key={`m-${l.id}`} href={`/idea/${l.id}`} className="block rounded-2xl border border-[#273247] bg-[#111827] p-4">
+          <Link key={`m-${l.version ?? "v2"}-${l.id}`} href={listingHref(l)} className="block rounded-2xl border border-[#273247] bg-[#111827] p-4">
             <span className="flex items-center justify-between gap-3">
-              <span className="font-mono text-sm font-bold text-white">#{l.id}</span>
+              <span className="font-mono text-sm font-bold text-white">{l.version === "v3" ? `#V3-${l.id}` : `#${l.id}`}</span>
               <span className="text-[13px] font-semibold text-[#B8AEFF]">{l.publicScore !== null ? `${l.publicScore}/100` : "—"}</span>
             </span>
             <span className="mt-1.5 block text-sm leading-relaxed text-[#D6DEE9]">{l.hook}</span>
@@ -153,10 +153,10 @@ export default function IdeaList({
                       <span className="text-xs text-[#7E8CA3]">{t("explore.publicScoreNA")}</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{fmt(l.price.l1)}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{fmt(l.price.l2)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{formatListingPrice(l, l.price.l1, fmt)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-[13px] font-medium text-white">{formatListingPrice(l, l.price.l2, fmt)}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right">
-                    <span className="inline-block rounded-full border border-[#344158] bg-[#1A2338] px-2.5 py-1 font-mono text-[13px] font-semibold text-white">{fmt(l.price.full)}</span>
+                    <span className="inline-block rounded-full border border-[#344158] bg-[#1A2338] px-2.5 py-1 font-mono text-[13px] font-semibold text-white">{formatListingPrice(l, l.price.full, fmt)}</span>
                   </td>
                   <td className="hidden max-w-[180px] px-2 py-2.5 2xl:table-cell">
                     <span className="flex min-w-0 items-center gap-2">

@@ -4,7 +4,7 @@ import { useReadContract, useReadContracts } from "wagmi";
 import { keepPreviousData } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { DEMO_IDEAS, demoById } from "@/lib/demoIdeas";
-import { applyPublicMetadata, demoToListing, type Listing } from "@/lib/listing";
+import { applyPublicMetadata, dedupeDuplicateListings, demoToListing, type Listing } from "@/lib/listing";
 import { isSeedListing } from "@/lib/seedListing";
 import { fetchPublicMetadata, parsePublicPointer, type PublicMetadata } from "@/lib/publicMetadata";
 import { CONTRACTS_DEPLOYED, REGISTRY_ADDRESS, V3_ADDRESS, registryAbi, v3Abi } from "@/lib/contracts";
@@ -109,6 +109,7 @@ export function useListings(limit = 50) {
       const idea = r.result as unknown as
         | {
             creator: string;
+            hookHash?: string;
             contentHash: string;
             ciphertextURI: string;
             category: number;
@@ -134,6 +135,7 @@ export function useListings(limit = 50) {
         publicScore: null,
         sellerLabel: demo ? demo.seller : shortAddr(idea.creator),
         sellerAddress: idea.creator,
+        hookHash: idea.hookHash,
         deals: demo ? demo.deals : null,
         status: idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive",
         createdAt: Number(idea.createdAt),
@@ -161,7 +163,7 @@ export function useListings(limit = 50) {
     const v3Out: Listing[] = [];
     (v3Ideas ?? []).forEach((r, i) => {
       const idea = r.result as unknown as {
-        creator: string; category: number; prices: readonly bigint[];
+        creator: string; hookHash?: string; category: number; prices: readonly bigint[];
         createdAt: bigint; active: boolean; soldExclusive: boolean;
       } | undefined;
       if (!idea || idea.creator === ZERO) return;
@@ -170,7 +172,7 @@ export function useListings(limit = 50) {
         id: i + 1, version: "v3", categoryIndex: idea.category,
         hook: t("explore.sealedHook", { id: `V3-${i + 1}` }),
         isDemo: false, publicScore: null,
-        sellerLabel: shortAddr(idea.creator), sellerAddress: idea.creator,
+        sellerLabel: shortAddr(idea.creator), sellerAddress: idea.creator, hookHash: idea.hookHash,
         deals: null,
         status: idea.soldExclusive ? "sold" : idea.active ? "active" : "inactive",
         createdAt: Number(idea.createdAt),
@@ -185,7 +187,9 @@ export function useListings(limit = 50) {
       const meta = publicMeta[`v3-${i + 1}`];
       v3Out.push(meta ? applyPublicMetadata(scored, meta) : scored);
     });
-    return [...v3Out.reverse(), ...out];
+    // Earliest copy wins for exact duplicate re-listings (V3-8 over V3-9);
+    // the duplicate stays on-chain and reachable by its direct URL.
+    return dedupeDuplicateListings([...v3Out.reverse(), ...out]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ideas, v3Ideas, lang, publicMeta]);
 

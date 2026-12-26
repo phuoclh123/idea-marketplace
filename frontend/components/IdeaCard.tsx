@@ -2,7 +2,7 @@
 import Link from "next/link";
 import CategoryArt from "./CategoryArt";
 import { DemoBadge, SellerAvatar, StatusBadge, shortAddr } from "./ui";
-import { listingHref, type Listing } from "@/lib/listing";
+import { formatListingPrice, listingHref, type Listing } from "@/lib/listing";
 import { useLang } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import BookmarkButton from "./BookmarkButton";
@@ -148,7 +148,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
                 {t("card.preview")}
               </p>
               <p className={`truncate font-semibold text-white ${compact ? "text-sm" : "text-base"}`}>
-                {fmt(listing.price.l2)}
+                {formatListingPrice(listing, listing.price.l2, fmt)}
               </p>
             </div>
             <div className="min-w-0 text-right">
@@ -159,7 +159,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
                 {t("card.fullAccess")}
               </p>
               <p className={`truncate font-semibold text-white ${compact ? "text-sm" : "text-base"}`}>
-                {fmt(listing.price.full)}
+                {formatListingPrice(listing, listing.price.full, fmt)}
               </p>
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function IdeaCard({ listing, compact = false }: { listing: Listin
               <span className="truncate">{t("card.viewIdea")}</span>
             </Link>
             <Link
-              href={`/idea/${listing.id}#unlock`}
+              href={`${listingHref(listing)}#unlock`}
               className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#7C5CFF] px-3 text-sm font-semibold text-white transition duration-200 hover:bg-[#8B6CFF]"
             >
               <svg

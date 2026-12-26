@@ -54,7 +54,7 @@ export default function Hunter() {
   const [p, setP] = useState<Profile>(EMPTY);
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const { listings, loading, rpcError, refetch } = useListings(50);
-  const unit = CONTRACTS_DEPLOYED ? "tBNB" : "USD";
+  const unit = CONTRACTS_DEPLOYED ? "cUSDC (V3) / tBNB (V2)" : "USD";
   const set = (patch: Partial<Profile>) => setP((prev) => ({ ...prev, ...patch }));
 
   const hasInput = Boolean(
@@ -159,9 +159,9 @@ export default function Hunter() {
         possible += 20;
         if (l.price.full <= capital) {
           score += 20;
-          reasons.push(t("hunter.reasonPrice", { price: l.price.full, capital, unit }));
+          reasons.push(t("hunter.reasonPrice", { price: l.price.full, capital, unit: l.version === "v3" ? "cUSDC" : "tBNB" }));
         } else {
-          reasons.push(t("hunter.reasonOverCapital", { price: l.price.full, capital, unit }));
+          reasons.push(t("hunter.reasonOverCapital", { price: l.price.full, capital, unit: l.version === "v3" ? "cUSDC" : "tBNB" }));
         }
       }
       if (capital !== null && Number.isFinite(capital) && capital > 0) snap("hunter.bdCapital", 20);
@@ -345,7 +345,7 @@ export default function Hunter() {
                       <tr className="border-b border-white/[.06]"><td className="py-2 pr-3">{t("hunter.matchScore")}</td>
                         {compareIds.map((id) => <td key={id} className="py-2 pr-3 font-mono font-bold text-white">{ranked.find((r) => r.listing.id === id)?.score ?? "—"}/100</td>)}</tr>
                       <tr className="border-b border-white/[.06]"><td className="py-2 pr-3">{t("card.reserve")}</td>
-                        {compareIds.map((id) => { const l = ranked.find((r) => r.listing.id === id)?.listing; return <td key={id} className="py-2 pr-3 font-mono">{l ? `${l.price.full} ${unit}` : "—"}</td>; })}</tr>
+                        {compareIds.map((id) => { const l = ranked.find((r) => r.listing.id === id)?.listing; return <td key={id} className="py-2 pr-3 font-mono">{l ? `${l.price.full} ${l.version === "v3" ? "cUSDC" : "tBNB"}` : "—"}</td>; })}</tr>
                       <tr className="border-b border-white/[.06]"><td className="py-2 pr-3">{t("explore.complexity")}</td>
                         {compareIds.map((id) => { const l = ranked.find((r) => r.listing.id === id)?.listing; return <td key={id} className="py-2 pr-3">{l?.complexity ? t(`complexity.${l.complexity.toLowerCase()}`) : t("hunter.bdNoData")}</td>; })}</tr>
                       <tr><td className="py-2 pr-3">{t("hunter.bdTimeline")}</td>
