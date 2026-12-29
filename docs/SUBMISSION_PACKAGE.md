@@ -1,28 +1,23 @@
 # Submission package — IDEA MARKETPLACE (Zama track, BNB Privacy Hackathon)
 
-Status 26/12/2026: **package NOT complete yet — 2 of 4 links still missing.**
-Video file produced locally
-(`video-20261225/idea-marketplace-zama-demo-final.mp4`, 2:54.7, 1920×1080,
-English AI voiceover + burned captions; assembled from slides/screenshots,
-not a live wallet screen recording). It has **not been uploaded**, so no
-real video URL exists yet. The X thread below is drafted but **not posted**,
-so no real thread URL exists yet (the 22/12 teaser
-https://x.com/phuoclh133/status/2135390076167459232 is a teaser, not the
-submission thread). Placeholders below stay until upload/posting actually
-happen — no fake links. Next steps, in order: (1) Le approves the video,
-(2) upload video and paste its URL, (3) post the X thread with the video
-link, paste thread URL, (4) submit on HackQuest. Deadline 15/01/2027
-23:59 UTC (06:59 16/01/2027 Vietnam); internal target 12/01/2027.
-Live /judge verified 25/12/2026: shows current auction contract
-`0xbdc27678b8d97b38aac80d488cc13429893e4616`, no old `0x19268f…` address.
-Dispute wording fixed 25/12/2026 (see 2:30–3:00 segment): dispute flow
-already exists in code; adjudication is still run by the platform.
+Status 29/12/2026: **submitted on HackQuest — package complete, all 4 links live.**
+Video published 29/12/2026: https://youtu.be/TMfKFwaThWM (1:46, 1920×1080,
+English voiceover + burned captions; real screen recording with live cursor
+clicks through home, /replay perspectives, /auctions and /judge, replaying the
+real BSC testnet auction evidence — not slides). X thread published 29/12/2026
+(7 posts, final post links the video):
+https://x.com/phuoclh133/status/2137762370768543821
+HackQuest submission sent 29/12/2026 (Zama track); editable until the deadline
+15/01/2027 23:59 UTC (06:59 16/01/2027 Vietnam).
+Live /judge verified: current auction contract
+`0xbdc27678b8d97b38aac80d488cc13429893e4616`.
+Dispute flow exists in code; adjudication is still run by the platform.
 
 ## The 4 HackQuest links
 1. Codebase: https://github.com/phuoclh123/idea-marketplace
 2. Website: https://idea-marketplace-zama.vercel.app
-3. X post/thread: [CHƯA LÀM — paste the real thread URL here after posting]
-4. Video (3 min): [CHƯA LÀM — paste the real video URL here after uploading]
+3. X post/thread: https://x.com/phuoclh133/status/2137762370768543821
+4. Video (1:46): https://youtu.be/TMfKFwaThWM
 
 ## Honest status (say exactly this, in video and thread)
 - BSC **testnet** (chain 97), mock cUSDC, team-run evidence.
@@ -38,7 +33,7 @@ already exists in code; adjudication is still run by the platform.
 
 Judges without a wallet: https://idea-marketplace-zama.vercel.app/replay — step-by-step replay of the real 25/12/2026 BSC testnet auction (evidence `docs/v3-auction-t6t7-evidence.json`), four perspectives (outsider/seller/winner/loser), BscScan link per step. Show this URL on screen during the video.
 
-## Video script — max 3:00, English voiceover, screen capture
+## Video script (as published, 1:46) — English voiceover, real screen recording
 - **0:00–0:30 Problem.** Screen: home + sealed listing cards.
   "Selling an idea usually means giving it away: buyers won't pay for
   what they can't evaluate, and sellers won't reveal before payment.
@@ -71,7 +66,7 @@ Judges without a wallet: https://idea-marketplace-zama.vercel.app/replay — ste
   hardening, independent audit. Where ideas
   can be valued without being exposed." Show demo + repo links.
 
-## X thread (English, each post ≤ 280 characters — count before posting)
+## X thread (published 29/12/2026, 7 posts)
 1. Selling an idea usually means giving it away. IDEA MARKETPLACE on
    @zama FHE + BNB Chain testnet lets people trade IP without exposing
    what makes it valuable. 🧵
@@ -91,16 +86,16 @@ Judges without a wallet: https://idea-marketplace-zama.vercel.app/replay — ste
 6. Judge tour + every transaction: https://idea-marketplace-zama.vercel.app/judge
    https://idea-marketplace-zama.vercel.app/evidence
    Code: https://github.com/phuoclh123/idea-marketplace
-7. Video demo (3 min) 👇 [attach video — CHƯA LÀM]
+7. Video demo 👇 https://youtu.be/TMfKFwaThWM
 
 Tag @zama @BNBCHAIN, hashtag #ZamaDeveloperProgram (encouraged, not scored).
 
 ## Submission checklist
-- [ ] 4 links above filled with real URLs (no placeholders).
-- [ ] Every link opens in an incognito window (no login wall).
-- [ ] Repo public, README matches live contract addresses.
-- [ ] Website deployed from the final commit (check footer/evidence).
-- [ ] Video ≤ 3:00, thread posted, both say testnet/no-audit/no-users.
-- [ ] HackQuest form: Zama track selected, same GitHub account as the
+- [x] 4 links above filled with real URLs (no placeholders).
+- [x] Every link opens in an incognito window (no login wall).
+- [x] Repo public, README matches live contract addresses.
+- [x] Website deployed from the final commit (check footer/evidence).
+- [x] Video 1:46 published, thread posted, both say testnet/no-audit/no-users.
+- [x] HackQuest form submitted 29/12/2026: Zama track selected, same GitHub account as the
       previous season (bonus-pool eligibility), wallet for any prize
       designated by Le himself.
