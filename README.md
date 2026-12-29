@@ -188,4 +188,4 @@ USD scenarios, HCU estimate) and the full mainnet-readiness roadmap:
 - X teaser (published 22 Dec 2026): https://x.com/phuoclh133/status/2135390076167459232 — this is a teaser, **not** the final submission thread.
 - Demo video (published 29 Dec 2026): https://youtu.be/TMfKFwaThWM
 - Final X thread/article with video: **published 29 Dec 2026 (7 posts)**: https://x.com/phuoclh133/status/2137762370768543821. (HackQuest deadline HackQuest deadline (06:59 ICT 16 Jan 2027; internal target 12 Jan 2027).
-- HackQuest submission: **not submitted yet**.
+- HackQuest submission: **submitted 29 Dec 2026** (BNB Privacy Hackathon, Zama track, 4 links: codebase, website, X thread, video)video).
