@@ -1,5 +1,7 @@
 # IDEA MARKETPLACE — Link demo
 
+> **Synced 31/12/2026:** official live demo https://idea-marketplace-zama.vercel.app (Judge /judge, Evidence /evidence, Replay /replay). HackQuest submitted 29/12/2026, video 2:27 https://youtu.be/hb5Apsq-RhU, prize wallet confirmed 10/10 on 31/12/2026. Historical notes below (17–18/12 tunnel/hosting) are kept for audit only and are superseded.
+
 ## Link tạm để Le mở ngay (pinggy, cập nhật 16:57 VN 17/12/2026 — đã có đa ngôn ngữ EN/FR/中文/VI)
 
 **https://nkasu-2606-54c1-1-cd8--582-1e.free.pinggy.net**
